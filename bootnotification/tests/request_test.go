@@ -40,7 +40,11 @@ func TestReq_Valid_RequiredOnly(t *testing.T) {
 	}
 
 	if req.ChargePointVendor.Value() != vendorABC {
-		t.Errorf(testutil.ErrorMismatch, vendorABC, req.ChargePointVendor.Value())
+		t.Errorf(
+			testutil.ErrorMismatch,
+			vendorABC,
+			req.ChargePointVendor.Value(),
+		)
 	}
 
 	if req.ChargePointModel.Value() != modelXYZ {

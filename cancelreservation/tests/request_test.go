@@ -28,7 +28,11 @@ func TestReq_Valid_Zero(t *testing.T) {
 	}
 
 	if req.ReservationId.Value() != valueZero {
-		t.Errorf(testutil.ErrorMismatchValue, valueZero, req.ReservationId.Value())
+		t.Errorf(
+			testutil.ErrorMismatchValue,
+			valueZero,
+			req.ReservationId.Value(),
+		)
 	}
 }
 

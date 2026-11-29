@@ -28,10 +28,6 @@ const (
 	retryIntervalNotNil = "RetryInterval should not be nil"
 )
 
-func intPtr(v int) *int {
-	return &v
-}
-
 func TestReq_Valid_RequiredFieldsOnly(t *testing.T) {
 	t.Parallel()
 
@@ -46,7 +42,11 @@ func TestReq_Valid_RequiredFieldsOnly(t *testing.T) {
 	}
 
 	if req.Location.Value() != validLocationValue {
-		t.Errorf(testutil.ErrorMismatch, validLocationValue, req.Location.Value())
+		t.Errorf(
+			testutil.ErrorMismatch,
+			validLocationValue,
+			req.Location.Value(),
+		)
 	}
 
 	if req.Retries != nil {
@@ -64,7 +64,7 @@ func TestReq_Valid_WithRetries(t *testing.T) {
 	req, err := uf.Req(uf.ReqInput{
 		Location:      validLocationValue,
 		RetrieveDate:  validRetrieveDateValue,
-		Retries:       intPtr(valueThree),
+		Retries:       new(valueThree),
 		RetryInterval: nil,
 	})
 	if err != nil {
@@ -86,7 +86,7 @@ func TestReq_Valid_WithRetriesZero(t *testing.T) {
 	req, err := uf.Req(uf.ReqInput{
 		Location:      validLocationValue,
 		RetrieveDate:  validRetrieveDateValue,
-		Retries:       intPtr(valueZero),
+		Retries:       new(valueZero),
 		RetryInterval: nil,
 	})
 	if err != nil {
@@ -109,7 +109,7 @@ func TestReq_Valid_WithRetryInterval(t *testing.T) {
 		Location:      validLocationValue,
 		RetrieveDate:  validRetrieveDateValue,
 		Retries:       nil,
-		RetryInterval: intPtr(valueSixty),
+		RetryInterval: new(valueSixty),
 	})
 	if err != nil {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
@@ -132,15 +132,19 @@ func TestReq_Valid_WithAllFields(t *testing.T) {
 	req, err := uf.Req(uf.ReqInput{
 		Location:      validLocationValue,
 		RetrieveDate:  validRetrieveDateValue,
-		Retries:       intPtr(valueThree),
-		RetryInterval: intPtr(valueSixty),
+		Retries:       new(valueThree),
+		RetryInterval: new(valueSixty),
 	})
 	if err != nil {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Location.Value() != validLocationValue {
-		t.Errorf(testutil.ErrorMismatch, validLocationValue, req.Location.Value())
+		t.Errorf(
+			testutil.ErrorMismatch,
+			validLocationValue,
+			req.Location.Value(),
+		)
 	}
 
 	if req.Retries == nil {
@@ -212,7 +216,7 @@ func TestReq_Invalid_NegativeRetries(t *testing.T) {
 	_, err := uf.Req(uf.ReqInput{
 		Location:      validLocationValue,
 		RetrieveDate:  validRetrieveDateValue,
-		Retries:       intPtr(valueNegative),
+		Retries:       new(valueNegative),
 		RetryInterval: nil,
 	})
 	if err == nil {
@@ -230,7 +234,7 @@ func TestReq_Invalid_RetriesExceedsMax(t *testing.T) {
 	_, err := uf.Req(uf.ReqInput{
 		Location:      validLocationValue,
 		RetrieveDate:  validRetrieveDateValue,
-		Retries:       intPtr(valueExceedsMax),
+		Retries:       new(valueExceedsMax),
 		RetryInterval: nil,
 	})
 	if err == nil {
@@ -249,7 +253,7 @@ func TestReq_Invalid_NegativeRetryInterval(t *testing.T) {
 		Location:      validLocationValue,
 		RetrieveDate:  validRetrieveDateValue,
 		Retries:       nil,
-		RetryInterval: intPtr(valueNegative),
+		RetryInterval: new(valueNegative),
 	})
 	if err == nil {
 		t.Errorf(testutil.ErrorWantNil, "negative RetryInterval")
@@ -267,7 +271,7 @@ func TestReq_Invalid_RetryIntervalExceedsMax(t *testing.T) {
 		Location:      validLocationValue,
 		RetrieveDate:  validRetrieveDateValue,
 		Retries:       nil,
-		RetryInterval: intPtr(valueExceedsMax),
+		RetryInterval: new(valueExceedsMax),
 	})
 	if err == nil {
 		t.Errorf(testutil.ErrorWantNil, "RetryInterval exceeds max")
@@ -284,8 +288,8 @@ func TestReq_Invalid_MultipleErrors(t *testing.T) {
 	_, err := uf.Req(uf.ReqInput{
 		Location:      "",
 		RetrieveDate:  invalidDateTimeValue,
-		Retries:       intPtr(valueNegative),
-		RetryInterval: intPtr(valueNegative),
+		Retries:       new(valueNegative),
+		RetryInterval: new(valueNegative),
 	})
 	if err == nil {
 		t.Errorf(testutil.ErrorWantNil, "multiple invalid fields")

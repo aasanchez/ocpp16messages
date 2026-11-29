@@ -59,7 +59,11 @@ func TestReq_Valid_MinimalInput(t *testing.T) {
 	}
 
 	if req.ConnectorId.Value() != valueZero {
-		t.Errorf(testutil.ErrorMismatchValue, valueZero, req.ConnectorId.Value())
+		t.Errorf(
+			testutil.ErrorMismatchValue,
+			valueZero,
+			req.ConnectorId.Value(),
+		)
 	}
 }
 

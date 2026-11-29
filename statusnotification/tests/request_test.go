@@ -43,18 +43,26 @@ func TestReq_Valid(t *testing.T) {
 
 	if req.ConnectorId.Value() != testConnectorIdOne {
 		t.Errorf(
-			testutil.ErrorMismatchValue, testConnectorIdOne, req.ConnectorId.Value(),
+			testutil.ErrorMismatchValue,
+			testConnectorIdOne,
+			req.ConnectorId.Value(),
 		)
 	}
 
 	if req.ErrorCode.String() != testErrorCodeNoError {
 		t.Errorf(
-			testutil.ErrorMismatch, testErrorCodeNoError, req.ErrorCode.String(),
+			testutil.ErrorMismatch,
+			testErrorCodeNoError,
+			req.ErrorCode.String(),
 		)
 	}
 
 	if req.Status.String() != testStatusAvailable {
-		t.Errorf(testutil.ErrorMismatch, testStatusAvailable, req.Status.String())
+		t.Errorf(
+			testutil.ErrorMismatch,
+			testStatusAvailable,
+			req.Status.String(),
+		)
 	}
 }
 
@@ -76,7 +84,9 @@ func TestReq_ValidConnectorIdZero(t *testing.T) {
 
 	if req.ConnectorId.Value() != testConnectorIdZero {
 		t.Errorf(
-			testutil.ErrorMismatchValue, testConnectorIdZero, req.ConnectorId.Value(),
+			testutil.ErrorMismatchValue,
+			testConnectorIdZero,
+			req.ConnectorId.Value(),
 		)
 	}
 }
@@ -98,7 +108,11 @@ func TestReq_ValidCharging(t *testing.T) {
 	}
 
 	if req.Status.String() != testStatusCharging {
-		t.Errorf(testutil.ErrorMismatch, testStatusCharging, req.Status.String())
+		t.Errorf(
+			testutil.ErrorMismatch,
+			testStatusCharging,
+			req.Status.String(),
+		)
 	}
 }
 

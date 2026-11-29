@@ -85,7 +85,11 @@ func TestConf_ValidUnknownVendor(t *testing.T) {
 	}
 
 	if conf.Status.String() != statusUnknownVendor {
-		t.Errorf(testutil.ErrorMismatch, statusUnknownVendor, conf.Status.String())
+		t.Errorf(
+			testutil.ErrorMismatch,
+			statusUnknownVendor,
+			conf.Status.String(),
+		)
 	}
 }
 

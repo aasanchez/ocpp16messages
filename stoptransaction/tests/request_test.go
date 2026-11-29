@@ -59,7 +59,11 @@ func TestReq_Valid(t *testing.T) {
 
 	expectedMeterStop := uint32(testMeterStop5000)
 	if req.MeterStop.Value() != expectedMeterStop {
-		t.Errorf(testutil.ErrorMismatchValue, expectedMeterStop, req.MeterStop.Value())
+		t.Errorf(
+			testutil.ErrorMismatchValue,
+			expectedMeterStop,
+			req.MeterStop.Value(),
+		)
 	}
 }
 
@@ -227,7 +231,9 @@ func TestReq_ValidWithEmptyTransactionData(t *testing.T) {
 
 	if len(req.TransactionData) != testTxDataLenZero {
 		t.Errorf(
-			testutil.ErrorMismatchValue, testTxDataLenZero, len(req.TransactionData),
+			testutil.ErrorMismatchValue,
+			testTxDataLenZero,
+			len(req.TransactionData),
 		)
 	}
 }
@@ -248,7 +254,11 @@ func TestReq_TransactionIdZero(t *testing.T) {
 	}
 
 	if req.TransactionId.Value() != testValueZero {
-		t.Errorf(testutil.ErrorMismatchValue, testValueZero, req.TransactionId.Value())
+		t.Errorf(
+			testutil.ErrorMismatchValue,
+			testValueZero,
+			req.TransactionId.Value(),
+		)
 	}
 }
 
@@ -288,7 +298,11 @@ func TestReq_MeterStopZero(t *testing.T) {
 	}
 
 	if req.MeterStop.Value() != testValueZero {
-		t.Errorf(testutil.ErrorMismatchValue, testValueZero, req.MeterStop.Value())
+		t.Errorf(
+			testutil.ErrorMismatchValue,
+			testValueZero,
+			req.MeterStop.Value(),
+		)
 	}
 }
 
@@ -530,7 +544,11 @@ func TestReq_Complete(t *testing.T) {
 
 	expectedTxId := uint32(testTransactionId12345)
 	if req.TransactionId.Value() != expectedTxId {
-		t.Errorf(testutil.ErrorMismatchValue, expectedTxId, req.TransactionId.Value())
+		t.Errorf(
+			testutil.ErrorMismatchValue,
+			expectedTxId,
+			req.TransactionId.Value(),
+		)
 	}
 
 	if req.IdTag == nil {
@@ -539,7 +557,11 @@ func TestReq_Complete(t *testing.T) {
 
 	expectedMeterStop := uint32(testMeterStop5000)
 	if req.MeterStop.Value() != expectedMeterStop {
-		t.Errorf(testutil.ErrorMismatchValue, expectedMeterStop, req.MeterStop.Value())
+		t.Errorf(
+			testutil.ErrorMismatchValue,
+			expectedMeterStop,
+			req.MeterStop.Value(),
+		)
 	}
 
 	if req.Reason == nil {

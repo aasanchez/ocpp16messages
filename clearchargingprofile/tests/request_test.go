@@ -27,14 +27,6 @@ const (
 	valueExceedsMax = 2147483648
 )
 
-func intPtr(v int) *int {
-	return &v
-}
-
-func strPtr(v string) *string {
-	return &v
-}
-
 func TestReq_Valid_NoFields(t *testing.T) {
 	t.Parallel()
 
@@ -70,7 +62,7 @@ func TestReq_Valid_WithId(t *testing.T) {
 	t.Parallel()
 
 	req, err := ccp.Req(ccp.ReqInput{
-		Id:                     intPtr(valueId),
+		Id:                     new(valueId),
 		ConnectorId:            nil,
 		ChargingProfilePurpose: nil,
 		StackLevel:             nil,
@@ -92,7 +84,7 @@ func TestReq_Valid_WithIdZero(t *testing.T) {
 	t.Parallel()
 
 	req, err := ccp.Req(ccp.ReqInput{
-		Id:                     intPtr(valueZero),
+		Id:                     new(valueZero),
 		ConnectorId:            nil,
 		ChargingProfilePurpose: nil,
 		StackLevel:             nil,
@@ -115,7 +107,7 @@ func TestReq_Valid_WithConnectorId(t *testing.T) {
 
 	req, err := ccp.Req(ccp.ReqInput{
 		Id:                     nil,
-		ConnectorId:            intPtr(valueOne),
+		ConnectorId:            new(valueOne),
 		ChargingProfilePurpose: nil,
 		StackLevel:             nil,
 	})
@@ -137,7 +129,7 @@ func TestReq_Valid_WithConnectorIdZero(t *testing.T) {
 
 	req, err := ccp.Req(ccp.ReqInput{
 		Id:                     nil,
-		ConnectorId:            intPtr(valueZero),
+		ConnectorId:            new(valueZero),
 		ChargingProfilePurpose: nil,
 		StackLevel:             nil,
 	})
@@ -150,7 +142,11 @@ func TestReq_Valid_WithConnectorIdZero(t *testing.T) {
 	}
 
 	if req.ConnectorId.Value() != valueZero {
-		t.Errorf(testutil.ErrorMismatchValue, valueZero, req.ConnectorId.Value())
+		t.Errorf(
+			testutil.ErrorMismatchValue,
+			valueZero,
+			req.ConnectorId.Value(),
+		)
 	}
 }
 
@@ -160,7 +156,7 @@ func TestReq_Valid_WithPurpose_ChargePointMaxProfile(t *testing.T) {
 	req, err := ccp.Req(ccp.ReqInput{
 		Id:                     nil,
 		ConnectorId:            nil,
-		ChargingProfilePurpose: strPtr("ChargePointMaxProfile"),
+		ChargingProfilePurpose: new("ChargePointMaxProfile"),
 		StackLevel:             nil,
 	})
 	if err != nil {
@@ -183,7 +179,7 @@ func TestReq_Valid_WithPurpose_TxDefaultProfile(t *testing.T) {
 	req, err := ccp.Req(ccp.ReqInput{
 		Id:                     nil,
 		ConnectorId:            nil,
-		ChargingProfilePurpose: strPtr("TxDefaultProfile"),
+		ChargingProfilePurpose: new("TxDefaultProfile"),
 		StackLevel:             nil,
 	})
 	if err != nil {
@@ -206,7 +202,7 @@ func TestReq_Valid_WithPurpose_TxProfile(t *testing.T) {
 	req, err := ccp.Req(ccp.ReqInput{
 		Id:                     nil,
 		ConnectorId:            nil,
-		ChargingProfilePurpose: strPtr("TxProfile"),
+		ChargingProfilePurpose: new("TxProfile"),
 		StackLevel:             nil,
 	})
 	if err != nil {
@@ -230,7 +226,7 @@ func TestReq_Valid_WithStackLevel(t *testing.T) {
 		Id:                     nil,
 		ConnectorId:            nil,
 		ChargingProfilePurpose: nil,
-		StackLevel:             intPtr(valueFive),
+		StackLevel:             new(valueFive),
 	})
 	if err != nil {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
@@ -249,10 +245,10 @@ func TestReq_Valid_AllFields_Id(t *testing.T) {
 	t.Parallel()
 
 	req, err := ccp.Req(ccp.ReqInput{
-		Id:                     intPtr(valueOne),
-		ConnectorId:            intPtr(valueTwo),
-		ChargingProfilePurpose: strPtr("TxProfile"),
-		StackLevel:             intPtr(valueThree),
+		Id:                     new(valueOne),
+		ConnectorId:            new(valueTwo),
+		ChargingProfilePurpose: new("TxProfile"),
+		StackLevel:             new(valueThree),
 	})
 	if err != nil {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
@@ -267,10 +263,10 @@ func TestReq_Valid_AllFields_ConnectorId(t *testing.T) {
 	t.Parallel()
 
 	req, err := ccp.Req(ccp.ReqInput{
-		Id:                     intPtr(valueOne),
-		ConnectorId:            intPtr(valueTwo),
-		ChargingProfilePurpose: strPtr("TxProfile"),
-		StackLevel:             intPtr(valueThree),
+		Id:                     new(valueOne),
+		ConnectorId:            new(valueTwo),
+		ChargingProfilePurpose: new("TxProfile"),
+		StackLevel:             new(valueThree),
 	})
 	if err != nil {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
@@ -285,10 +281,10 @@ func TestReq_Valid_AllFields_Purpose(t *testing.T) {
 	t.Parallel()
 
 	req, err := ccp.Req(ccp.ReqInput{
-		Id:                     intPtr(valueOne),
-		ConnectorId:            intPtr(valueTwo),
-		ChargingProfilePurpose: strPtr("TxProfile"),
-		StackLevel:             intPtr(valueThree),
+		Id:                     new(valueOne),
+		ConnectorId:            new(valueTwo),
+		ChargingProfilePurpose: new("TxProfile"),
+		StackLevel:             new(valueThree),
 	})
 	if err != nil {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
@@ -307,10 +303,10 @@ func TestReq_Valid_AllFields_StackLevel(t *testing.T) {
 	t.Parallel()
 
 	req, err := ccp.Req(ccp.ReqInput{
-		Id:                     intPtr(valueOne),
-		ConnectorId:            intPtr(valueTwo),
-		ChargingProfilePurpose: strPtr("TxProfile"),
-		StackLevel:             intPtr(valueThree),
+		Id:                     new(valueOne),
+		ConnectorId:            new(valueTwo),
+		ChargingProfilePurpose: new("TxProfile"),
+		StackLevel:             new(valueThree),
 	})
 	if err != nil {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
@@ -325,7 +321,7 @@ func TestReq_Invalid_NegativeId(t *testing.T) {
 	t.Parallel()
 
 	_, err := ccp.Req(ccp.ReqInput{
-		Id:                     intPtr(valueNegative),
+		Id:                     new(valueNegative),
 		ConnectorId:            nil,
 		ChargingProfilePurpose: nil,
 		StackLevel:             nil,
@@ -343,7 +339,7 @@ func TestReq_Invalid_IdExceedsMax(t *testing.T) {
 	t.Parallel()
 
 	_, err := ccp.Req(ccp.ReqInput{
-		Id:                     intPtr(valueExceedsMax),
+		Id:                     new(valueExceedsMax),
 		ConnectorId:            nil,
 		ChargingProfilePurpose: nil,
 		StackLevel:             nil,
@@ -362,7 +358,7 @@ func TestReq_Invalid_NegativeConnectorId(t *testing.T) {
 
 	_, err := ccp.Req(ccp.ReqInput{
 		Id:                     nil,
-		ConnectorId:            intPtr(valueNegative),
+		ConnectorId:            new(valueNegative),
 		ChargingProfilePurpose: nil,
 		StackLevel:             nil,
 	})
@@ -380,7 +376,7 @@ func TestReq_Invalid_ConnectorIdExceedsMax(t *testing.T) {
 
 	_, err := ccp.Req(ccp.ReqInput{
 		Id:                     nil,
-		ConnectorId:            intPtr(valueExceedsMax),
+		ConnectorId:            new(valueExceedsMax),
 		ChargingProfilePurpose: nil,
 		StackLevel:             nil,
 	})
@@ -399,7 +395,7 @@ func TestReq_Invalid_Purpose(t *testing.T) {
 	_, err := ccp.Req(ccp.ReqInput{
 		Id:                     nil,
 		ConnectorId:            nil,
-		ChargingProfilePurpose: strPtr("Invalid"),
+		ChargingProfilePurpose: new("Invalid"),
 		StackLevel:             nil,
 	})
 	if err == nil {
@@ -417,7 +413,7 @@ func TestReq_Invalid_PurposeEmpty(t *testing.T) {
 	_, err := ccp.Req(ccp.ReqInput{
 		Id:                     nil,
 		ConnectorId:            nil,
-		ChargingProfilePurpose: strPtr(""),
+		ChargingProfilePurpose: new(""),
 		StackLevel:             nil,
 	})
 	if err == nil {
@@ -435,7 +431,7 @@ func TestReq_Invalid_PurposeLowercase(t *testing.T) {
 	_, err := ccp.Req(ccp.ReqInput{
 		Id:                     nil,
 		ConnectorId:            nil,
-		ChargingProfilePurpose: strPtr("txprofile"),
+		ChargingProfilePurpose: new("txprofile"),
 		StackLevel:             nil,
 	})
 	if err == nil {
@@ -454,7 +450,7 @@ func TestReq_Invalid_NegativeStackLevel(t *testing.T) {
 		Id:                     nil,
 		ConnectorId:            nil,
 		ChargingProfilePurpose: nil,
-		StackLevel:             intPtr(valueNegative),
+		StackLevel:             new(valueNegative),
 	})
 	if err == nil {
 		t.Errorf(testutil.ErrorWantNil, "negative StackLevel")
@@ -472,7 +468,7 @@ func TestReq_Invalid_StackLevelExceedsMax(t *testing.T) {
 		Id:                     nil,
 		ConnectorId:            nil,
 		ChargingProfilePurpose: nil,
-		StackLevel:             intPtr(valueExceedsMax),
+		StackLevel:             new(valueExceedsMax),
 	})
 	if err == nil {
 		t.Errorf(testutil.ErrorWantNil, "StackLevel exceeds max")
@@ -487,10 +483,10 @@ func TestReq_Invalid_MultipleErrors(t *testing.T) {
 	t.Parallel()
 
 	_, err := ccp.Req(ccp.ReqInput{
-		Id:                     intPtr(valueNegative),
-		ConnectorId:            intPtr(valueNegative),
-		ChargingProfilePurpose: strPtr("Invalid"),
-		StackLevel:             intPtr(valueNegative),
+		Id:                     new(valueNegative),
+		ConnectorId:            new(valueNegative),
+		ChargingProfilePurpose: new("Invalid"),
+		StackLevel:             new(valueNegative),
 	})
 	if err == nil {
 		t.Errorf(testutil.ErrorWantNil, "multiple invalid fields")
