@@ -32,14 +32,6 @@ const (
 	stopTimeNotNil      = "StopTime should not be nil"
 )
 
-func strPtr(v string) *string {
-	return &v
-}
-
-func intPtr(v int) *int {
-	return &v
-}
-
 func TestReq_Valid_RequiredFieldsOnly(t *testing.T) {
 	t.Parallel()
 
@@ -55,7 +47,11 @@ func TestReq_Valid_RequiredFieldsOnly(t *testing.T) {
 	}
 
 	if req.Location.Value() != validLocationValue {
-		t.Errorf(testutil.ErrorMismatch, validLocationValue, req.Location.Value())
+		t.Errorf(
+			testutil.ErrorMismatch,
+			validLocationValue,
+			req.Location.Value(),
+		)
 	}
 
 	if req.Retries != nil {
@@ -80,7 +76,7 @@ func TestReq_Valid_WithRetries(t *testing.T) {
 
 	req, err := gd.Req(gd.ReqInput{
 		Location:      validLocationValue,
-		Retries:       intPtr(valueThree),
+		Retries:       new(valueThree),
 		RetryInterval: nil,
 		StartTime:     nil,
 		StopTime:      nil,
@@ -103,7 +99,7 @@ func TestReq_Valid_WithRetriesZero(t *testing.T) {
 
 	req, err := gd.Req(gd.ReqInput{
 		Location:      validLocationValue,
-		Retries:       intPtr(valueZero),
+		Retries:       new(valueZero),
 		RetryInterval: nil,
 		StartTime:     nil,
 		StopTime:      nil,
@@ -127,7 +123,7 @@ func TestReq_Valid_WithRetryInterval(t *testing.T) {
 	req, err := gd.Req(gd.ReqInput{
 		Location:      validLocationValue,
 		Retries:       nil,
-		RetryInterval: intPtr(valueSixty),
+		RetryInterval: new(valueSixty),
 		StartTime:     nil,
 		StopTime:      nil,
 	})
@@ -155,7 +151,7 @@ func TestReq_Valid_WithStartTime(t *testing.T) {
 		Location:      validLocationValue,
 		Retries:       nil,
 		RetryInterval: nil,
-		StartTime:     strPtr(validStartTimeValue),
+		StartTime:     new(validStartTimeValue),
 		StopTime:      nil,
 	})
 	if err != nil {
@@ -175,7 +171,7 @@ func TestReq_Valid_WithStopTime(t *testing.T) {
 		Retries:       nil,
 		RetryInterval: nil,
 		StartTime:     nil,
-		StopTime:      strPtr(validStopTimeValue),
+		StopTime:      new(validStopTimeValue),
 	})
 	if err != nil {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
@@ -191,17 +187,21 @@ func TestReq_Valid_WithAllFields(t *testing.T) {
 
 	req, err := gd.Req(gd.ReqInput{
 		Location:      validLocationValue,
-		Retries:       intPtr(valueThree),
-		RetryInterval: intPtr(valueSixty),
-		StartTime:     strPtr(validStartTimeValue),
-		StopTime:      strPtr(validStopTimeValue),
+		Retries:       new(valueThree),
+		RetryInterval: new(valueSixty),
+		StartTime:     new(validStartTimeValue),
+		StopTime:      new(validStopTimeValue),
 	})
 	if err != nil {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Location.Value() != validLocationValue {
-		t.Errorf(testutil.ErrorMismatch, validLocationValue, req.Location.Value())
+		t.Errorf(
+			testutil.ErrorMismatch,
+			validLocationValue,
+			req.Location.Value(),
+		)
 	}
 
 	if req.Retries == nil {
@@ -245,7 +245,7 @@ func TestReq_Invalid_NegativeRetries(t *testing.T) {
 
 	_, err := gd.Req(gd.ReqInput{
 		Location:      validLocationValue,
-		Retries:       intPtr(valueNegative),
+		Retries:       new(valueNegative),
 		RetryInterval: nil,
 		StartTime:     nil,
 		StopTime:      nil,
@@ -264,7 +264,7 @@ func TestReq_Invalid_RetriesExceedsMax(t *testing.T) {
 
 	_, err := gd.Req(gd.ReqInput{
 		Location:      validLocationValue,
-		Retries:       intPtr(valueExceedsMax),
+		Retries:       new(valueExceedsMax),
 		RetryInterval: nil,
 		StartTime:     nil,
 		StopTime:      nil,
@@ -284,7 +284,7 @@ func TestReq_Invalid_NegativeRetryInterval(t *testing.T) {
 	_, err := gd.Req(gd.ReqInput{
 		Location:      validLocationValue,
 		Retries:       nil,
-		RetryInterval: intPtr(valueNegative),
+		RetryInterval: new(valueNegative),
 		StartTime:     nil,
 		StopTime:      nil,
 	})
@@ -303,7 +303,7 @@ func TestReq_Invalid_RetryIntervalExceedsMax(t *testing.T) {
 	_, err := gd.Req(gd.ReqInput{
 		Location:      validLocationValue,
 		Retries:       nil,
-		RetryInterval: intPtr(valueExceedsMax),
+		RetryInterval: new(valueExceedsMax),
 		StartTime:     nil,
 		StopTime:      nil,
 	})
@@ -323,7 +323,7 @@ func TestReq_Invalid_InvalidStartTime(t *testing.T) {
 		Location:      validLocationValue,
 		Retries:       nil,
 		RetryInterval: nil,
-		StartTime:     strPtr(invalidTimeValue),
+		StartTime:     new(invalidTimeValue),
 		StopTime:      nil,
 	})
 	if err == nil {
@@ -343,7 +343,7 @@ func TestReq_Invalid_InvalidStopTime(t *testing.T) {
 		Retries:       nil,
 		RetryInterval: nil,
 		StartTime:     nil,
-		StopTime:      strPtr(invalidTimeValue),
+		StopTime:      new(invalidTimeValue),
 	})
 	if err == nil {
 		t.Errorf(testutil.ErrorWantNil, "invalid StopTime")
@@ -359,10 +359,10 @@ func TestReq_Invalid_MultipleErrors(t *testing.T) {
 
 	_, err := gd.Req(gd.ReqInput{
 		Location:      "",
-		Retries:       intPtr(valueNegative),
-		RetryInterval: intPtr(valueNegative),
-		StartTime:     strPtr(invalidTimeValue),
-		StopTime:      strPtr(invalidTimeValue),
+		Retries:       new(valueNegative),
+		RetryInterval: new(valueNegative),
+		StartTime:     new(invalidTimeValue),
+		StopTime:      new(invalidTimeValue),
 	})
 	if err == nil {
 		t.Errorf(testutil.ErrorWantNil, "multiple invalid fields")

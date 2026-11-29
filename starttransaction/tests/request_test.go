@@ -40,7 +40,9 @@ func TestReq_Valid(t *testing.T) {
 
 	if req.ConnectorId.Value() != testConnectorIdOne {
 		t.Errorf(
-			testutil.ErrorMismatchValue, testConnectorIdOne, req.ConnectorId.Value(),
+			testutil.ErrorMismatchValue,
+			testConnectorIdOne,
+			req.ConnectorId.Value(),
 		)
 	}
 
@@ -50,7 +52,9 @@ func TestReq_Valid(t *testing.T) {
 
 	if req.MeterStart.Value() != testMeterStart1000 {
 		t.Errorf(
-			testutil.ErrorMismatchValue, testMeterStart1000, req.MeterStart.Value(),
+			testutil.ErrorMismatchValue,
+			testMeterStart1000,
+			req.MeterStart.Value(),
 		)
 	}
 }
@@ -100,7 +104,11 @@ func TestReq_ConnectorIdZero(t *testing.T) {
 	}
 
 	if req.ConnectorId.Value() != testValueZero {
-		t.Errorf(testutil.ErrorMismatchValue, testValueZero, req.ConnectorId.Value())
+		t.Errorf(
+			testutil.ErrorMismatchValue,
+			testValueZero,
+			req.ConnectorId.Value(),
+		)
 	}
 }
 
@@ -201,7 +209,11 @@ func TestReq_MeterStartZero(t *testing.T) {
 	}
 
 	if req.MeterStart.Value() != testValueZero {
-		t.Errorf(testutil.ErrorMismatchValue, testValueZero, req.MeterStart.Value())
+		t.Errorf(
+			testutil.ErrorMismatchValue,
+			testValueZero,
+			req.MeterStart.Value(),
+		)
 	}
 }
 

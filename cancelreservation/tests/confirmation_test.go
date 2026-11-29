@@ -91,7 +91,10 @@ func TestConf_InvalidStatus_Pending(t *testing.T) {
 
 	_, err := cr.Conf(cr.ConfInput{Status: "Pending"})
 	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "Pending (invalid for CancelReservation)")
+		t.Errorf(
+			testutil.ErrorWantNil,
+			"Pending (invalid for CancelReservation)",
+		)
 	}
 
 	if !strings.Contains(err.Error(), errStatus) {

@@ -67,7 +67,11 @@ func TestReq_ValidDownloadFailed(t *testing.T) {
 	}
 
 	if req.Status.String() != statusDownloadFailed {
-		t.Errorf(testutil.ErrorMismatch, statusDownloadFailed, req.Status.String())
+		t.Errorf(
+			testutil.ErrorMismatch,
+			statusDownloadFailed,
+			req.Status.String(),
+		)
 	}
 }
 

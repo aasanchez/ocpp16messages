@@ -51,7 +51,11 @@ func TestReq_ValidUploadFailed(t *testing.T) {
 	}
 
 	if req.Status.String() != statusUploadFailed {
-		t.Errorf(testutil.ErrorMismatch, statusUploadFailed, req.Status.String())
+		t.Errorf(
+			testutil.ErrorMismatch,
+			statusUploadFailed,
+			req.Status.String(),
+		)
 	}
 }
 

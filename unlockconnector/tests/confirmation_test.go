@@ -118,7 +118,10 @@ func TestConf_InvalidStatus_Accepted(t *testing.T) {
 		Status: "Accepted",
 	})
 	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "Accepted (invalid for UnlockConnector)")
+		t.Errorf(
+			testutil.ErrorWantNil,
+			"Accepted (invalid for UnlockConnector)",
+		)
 	}
 
 	if !strings.Contains(err.Error(), errStatus) {

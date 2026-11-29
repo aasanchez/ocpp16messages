@@ -34,7 +34,11 @@ func TestReq_Valid_ConnectorZero_Inoperative(t *testing.T) {
 	}
 
 	if req.ConnectorId.Value() != valueZero {
-		t.Errorf(testutil.ErrorMismatchValue, valueZero, req.ConnectorId.Value())
+		t.Errorf(
+			testutil.ErrorMismatchValue,
+			valueZero,
+			req.ConnectorId.Value(),
+		)
 	}
 
 	if req.Type != types.AvailabilityTypeInoperative {
@@ -83,7 +87,9 @@ func TestReq_Valid_MaxConnectorId(t *testing.T) {
 
 	if req.ConnectorId.Value() != valueMaxInteger {
 		t.Errorf(
-			testutil.ErrorMismatchValue, valueMaxInteger, req.ConnectorId.Value(),
+			testutil.ErrorMismatchValue,
+			valueMaxInteger,
+			req.ConnectorId.Value(),
 		)
 	}
 }

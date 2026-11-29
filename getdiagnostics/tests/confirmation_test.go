@@ -67,7 +67,11 @@ func TestConf_Valid_WithFileName(t *testing.T) {
 	}
 
 	if conf.FileName.Value() != validFileNameValue {
-		t.Errorf(testutil.ErrorMismatch, validFileNameValue, conf.FileName.Value())
+		t.Errorf(
+			testutil.ErrorMismatch,
+			validFileNameValue,
+			conf.FileName.Value(),
+		)
 	}
 }
 
@@ -88,7 +92,11 @@ func TestConf_Valid_WithShortFileName(t *testing.T) {
 	}
 
 	if conf.FileName.Value() != shortFileNameValue {
-		t.Errorf(testutil.ErrorMismatch, shortFileNameValue, conf.FileName.Value())
+		t.Errorf(
+			testutil.ErrorMismatch,
+			shortFileNameValue,
+			conf.FileName.Value(),
+		)
 	}
 }
 

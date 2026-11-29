@@ -92,7 +92,8 @@ func TestConf_InvalidStatus_Rejected(t *testing.T) {
 	_, err := ccp.Conf(ccp.ConfInput{Status: "Rejected"})
 	if err == nil {
 		t.Errorf(
-			testutil.ErrorWantNil, "Rejected (invalid for ClearChargingProfile)",
+			testutil.ErrorWantNil,
+			"Rejected (invalid for ClearChargingProfile)",
 		)
 	}
 

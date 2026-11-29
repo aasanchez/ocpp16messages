@@ -54,7 +54,8 @@ func ExampleReq_zeroId() {
 	// ReservationId: 0
 }
 
-// ExampleReq_maxValue demonstrates the maximum valid reservation ID (2147483647).
+// ExampleReq_maxValue demonstrates the maximum valid reservation ID
+// (2147483647).
 func ExampleReq_maxValue() {
 	req, err := cancelreservation.Req(cancelreservation.ReqInput{
 		ReservationId: 2147483647,

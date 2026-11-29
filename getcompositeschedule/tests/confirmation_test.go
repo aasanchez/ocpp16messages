@@ -25,10 +25,6 @@ const (
 	chargingScheduleNotNil = "ChargingSchedule should not be nil"
 )
 
-func intPtr(v int) *int {
-	return &v
-}
-
 func TestConf_Valid_AcceptedOnly(t *testing.T) {
 	t.Parallel()
 
@@ -93,7 +89,7 @@ func TestConf_Valid_WithConnectorId(t *testing.T) {
 
 	conf, err := gcs.Conf(gcs.ConfInput{
 		Status:           "Accepted",
-		ConnectorId:      intPtr(valueOne),
+		ConnectorId:      new(valueOne),
 		ScheduleStart:    nil,
 		ChargingSchedule: nil,
 	})
@@ -106,7 +102,11 @@ func TestConf_Valid_WithConnectorId(t *testing.T) {
 	}
 
 	if conf.ConnectorId.Value() != valueOne {
-		t.Errorf(testutil.ErrorMismatchValue, valueOne, conf.ConnectorId.Value())
+		t.Errorf(
+			testutil.ErrorMismatchValue,
+			valueOne,
+			conf.ConnectorId.Value(),
+		)
 	}
 }
 
@@ -115,7 +115,7 @@ func TestConf_Valid_WithConnectorIdZero(t *testing.T) {
 
 	conf, err := gcs.Conf(gcs.ConfInput{
 		Status:           "Accepted",
-		ConnectorId:      intPtr(valueZero),
+		ConnectorId:      new(valueZero),
 		ScheduleStart:    nil,
 		ChargingSchedule: nil,
 	})
@@ -128,7 +128,11 @@ func TestConf_Valid_WithConnectorIdZero(t *testing.T) {
 	}
 
 	if conf.ConnectorId.Value() != valueZero {
-		t.Errorf(testutil.ErrorMismatchValue, valueZero, conf.ConnectorId.Value())
+		t.Errorf(
+			testutil.ErrorMismatchValue,
+			valueZero,
+			conf.ConnectorId.Value(),
+		)
 	}
 }
 
@@ -198,7 +202,7 @@ func TestConf_Valid_WithAllFields(t *testing.T) {
 
 	conf, err := gcs.Conf(gcs.ConfInput{
 		Status:        "Accepted",
-		ConnectorId:   intPtr(valueOne),
+		ConnectorId:   new(valueOne),
 		ScheduleStart: &scheduleStart,
 		ChargingSchedule: &types.ChargingScheduleInput{
 			Duration:         &duration,
@@ -298,7 +302,7 @@ func TestConf_Invalid_NegativeConnectorId(t *testing.T) {
 
 	_, err := gcs.Conf(gcs.ConfInput{
 		Status:           "Accepted",
-		ConnectorId:      intPtr(valueNegative),
+		ConnectorId:      new(valueNegative),
 		ScheduleStart:    nil,
 		ChargingSchedule: nil,
 	})
@@ -316,7 +320,7 @@ func TestConf_Invalid_ConnectorIdExceedsMax(t *testing.T) {
 
 	_, err := gcs.Conf(gcs.ConfInput{
 		Status:           "Accepted",
-		ConnectorId:      intPtr(valueExceedsMax),
+		ConnectorId:      new(valueExceedsMax),
 		ScheduleStart:    nil,
 		ChargingSchedule: nil,
 	})
@@ -380,7 +384,7 @@ func TestConf_Invalid_MultipleErrors(t *testing.T) {
 
 	_, err := gcs.Conf(gcs.ConfInput{
 		Status:        "Invalid",
-		ConnectorId:   intPtr(valueNegative),
+		ConnectorId:   new(valueNegative),
 		ScheduleStart: &scheduleStart,
 		ChargingSchedule: &types.ChargingScheduleInput{
 			Duration:               nil,

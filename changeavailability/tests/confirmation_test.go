@@ -108,7 +108,10 @@ func TestConf_InvalidStatus_Pending(t *testing.T) {
 
 	_, err := ca.Conf(ca.ConfInput{Status: "Pending"})
 	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "Pending (invalid for ChangeAvailability)")
+		t.Errorf(
+			testutil.ErrorWantNil,
+			"Pending (invalid for ChangeAvailability)",
+		)
 	}
 
 	if !strings.Contains(err.Error(), errStatus) {

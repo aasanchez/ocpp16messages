@@ -34,7 +34,11 @@ func TestReq_Valid_VendorIdOnly(t *testing.T) {
 	}
 
 	if req.VendorId.Value() != testValidVendorId {
-		t.Errorf(testutil.ErrorMismatch, testValidVendorId, req.VendorId.Value())
+		t.Errorf(
+			testutil.ErrorMismatch,
+			testValidVendorId,
+			req.VendorId.Value(),
+		)
 	}
 
 	if req.MessageId != nil {
@@ -67,7 +71,11 @@ func TestReq_Valid_WithMessageId(t *testing.T) {
 	}
 
 	if req.MessageId.Value() != testValidMessageId {
-		t.Errorf(testutil.ErrorMismatch, testValidMessageId, req.MessageId.Value())
+		t.Errorf(
+			testutil.ErrorMismatch,
+			testValidMessageId,
+			req.MessageId.Value(),
+		)
 	}
 }
 
@@ -112,7 +120,11 @@ func TestReq_Valid_Complete(t *testing.T) {
 	}
 
 	if req.VendorId.Value() != testValidVendorId {
-		t.Errorf(testutil.ErrorMismatch, testValidVendorId, req.VendorId.Value())
+		t.Errorf(
+			testutil.ErrorMismatch,
+			testValidVendorId,
+			req.VendorId.Value(),
+		)
 	}
 
 	if req.MessageId == nil {
@@ -122,7 +134,11 @@ func TestReq_Valid_Complete(t *testing.T) {
 	}
 
 	if req.MessageId.Value() != testValidMessageId {
-		t.Errorf(testutil.ErrorMismatch, testValidMessageId, req.MessageId.Value())
+		t.Errorf(
+			testutil.ErrorMismatch,
+			testValidMessageId,
+			req.MessageId.Value(),
+		)
 	}
 
 	if req.Data == nil {

@@ -24,10 +24,6 @@ const (
 	chargingRateUnitNotNil = "ChargingRateUnit should not be nil"
 )
 
-func strPtr(v string) *string {
-	return &v
-}
-
 func TestReq_Valid_RequiredFieldsOnly(t *testing.T) {
 	t.Parallel()
 
@@ -45,7 +41,11 @@ func TestReq_Valid_RequiredFieldsOnly(t *testing.T) {
 	}
 
 	if req.Duration.Value() != valueThreeHund {
-		t.Errorf(testutil.ErrorMismatchValue, valueThreeHund, req.Duration.Value())
+		t.Errorf(
+			testutil.ErrorMismatchValue,
+			valueThreeHund,
+			req.Duration.Value(),
+		)
 	}
 
 	if req.ChargingRateUnit != nil {
@@ -66,7 +66,11 @@ func TestReq_Valid_ConnectorIdZero(t *testing.T) {
 	}
 
 	if req.ConnectorId.Value() != valueZero {
-		t.Errorf(testutil.ErrorMismatchValue, valueZero, req.ConnectorId.Value())
+		t.Errorf(
+			testutil.ErrorMismatchValue,
+			valueZero,
+			req.ConnectorId.Value(),
+		)
 	}
 }
 
@@ -76,7 +80,7 @@ func TestReq_Valid_WithChargingRateUnitWatts(t *testing.T) {
 	req, err := gcs.Req(gcs.ReqInput{
 		ConnectorId:      valueOne,
 		Duration:         valueThreeHund,
-		ChargingRateUnit: strPtr("W"),
+		ChargingRateUnit: new("W"),
 	})
 	if err != nil {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
@@ -101,7 +105,7 @@ func TestReq_Valid_WithChargingRateUnitAmperes(t *testing.T) {
 	req, err := gcs.Req(gcs.ReqInput{
 		ConnectorId:      valueOne,
 		Duration:         valueSixHund,
-		ChargingRateUnit: strPtr("A"),
+		ChargingRateUnit: new("A"),
 	})
 	if err != nil {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
@@ -194,7 +198,7 @@ func TestReq_Invalid_ChargingRateUnit(t *testing.T) {
 	_, err := gcs.Req(gcs.ReqInput{
 		ConnectorId:      valueOne,
 		Duration:         valueThreeHund,
-		ChargingRateUnit: strPtr("X"),
+		ChargingRateUnit: new("X"),
 	})
 	if err == nil {
 		t.Errorf(testutil.ErrorWantNil, "invalid ChargingRateUnit")
@@ -211,7 +215,7 @@ func TestReq_Invalid_EmptyChargingRateUnit(t *testing.T) {
 	_, err := gcs.Req(gcs.ReqInput{
 		ConnectorId:      valueOne,
 		Duration:         valueThreeHund,
-		ChargingRateUnit: strPtr(""),
+		ChargingRateUnit: new(""),
 	})
 	if err == nil {
 		t.Errorf(testutil.ErrorWantNil, "empty ChargingRateUnit")
@@ -228,7 +232,7 @@ func TestReq_Invalid_LowercaseChargingRateUnit(t *testing.T) {
 	_, err := gcs.Req(gcs.ReqInput{
 		ConnectorId:      valueOne,
 		Duration:         valueThreeHund,
-		ChargingRateUnit: strPtr("w"),
+		ChargingRateUnit: new("w"),
 	})
 	if err == nil {
 		t.Errorf(testutil.ErrorWantNil, "lowercase ChargingRateUnit")
@@ -245,7 +249,7 @@ func TestReq_Invalid_MultipleErrors(t *testing.T) {
 	_, err := gcs.Req(gcs.ReqInput{
 		ConnectorId:      valueNegative,
 		Duration:         valueNegative,
-		ChargingRateUnit: strPtr("X"),
+		ChargingRateUnit: new("X"),
 	})
 	if err == nil {
 		t.Errorf(testutil.ErrorWantNil, "multiple invalid fields")

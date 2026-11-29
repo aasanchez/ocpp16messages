@@ -266,7 +266,9 @@ func TestConf_Complete(t *testing.T) {
 
 	if conf.IdTagInfo.Status().String() != "Accepted" {
 		t.Errorf(
-			testutil.ErrorMismatch, "Accepted", conf.IdTagInfo.Status().String(),
+			testutil.ErrorMismatch,
+			"Accepted",
+			conf.IdTagInfo.Status().String(),
 		)
 	}
 

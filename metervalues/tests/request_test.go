@@ -24,11 +24,6 @@ const (
 	invalidTransactionId = -1
 )
 
-// Helper function to create int pointer.
-func intPtr(i int) *int {
-	return &i
-}
-
 func TestReq_ValidMinimalInput(t *testing.T) {
 	t.Parallel()
 
@@ -80,7 +75,7 @@ func TestReq_ValidWithTransactionId(t *testing.T) {
 
 	input := metervalues.ReqInput{
 		ConnectorId:   validConnectorId,
-		TransactionId: intPtr(validTransactionId),
+		TransactionId: new(validTransactionId),
 		MeterValue: []types.MeterValueInput{
 			{
 				Timestamp: validTimestampReq,
@@ -246,7 +241,7 @@ func TestReq_NegativeTransactionId(t *testing.T) {
 
 	input := metervalues.ReqInput{
 		ConnectorId:   validConnectorId,
-		TransactionId: intPtr(invalidTransactionId),
+		TransactionId: new(invalidTransactionId),
 		MeterValue: []types.MeterValueInput{
 			{
 				Timestamp: validTimestampReq,
@@ -352,7 +347,7 @@ func TestReq_MultipleErrors(t *testing.T) {
 
 	input := metervalues.ReqInput{
 		ConnectorId:   negativeConnectorId,
-		TransactionId: intPtr(invalidTransactionId),
+		TransactionId: new(invalidTransactionId),
 		MeterValue:    nil,
 	}
 
