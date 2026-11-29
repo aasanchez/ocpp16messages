@@ -1,7 +1,6 @@
 package setchargingprofile_test
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
@@ -10,27 +9,17 @@ import (
 )
 
 const (
-	errConnectorId        = "connectorId"
-	errCsChargingProfiles = "csChargingProfiles"
-
-	valueZero        = 0
-	valueOne         = 1
-	valueTwo         = 2
-	valueNegative    = -1
-	valueExceedsMax  = 2147483648
-	valueLimitThirty = 30.0
+	overallLimit  = 0
+	testProfileId = 100
+	testLimit     = 32.0
 )
 
-func validChargingProfile() types.ChargingProfile {
-	return testutil.ChargingProfile(validChargingProfileInput())
-}
-
-func validChargingProfileInput() testutil.ChargingProfileInput {
-	return testutil.ChargingProfileInput{
-		ChargingProfileId:      valueOne,
+func profile() types.ChargingProfile {
+	return testutil.ChargingProfile(testutil.ChargingProfileInput{
+		ChargingProfileId:      testProfileId,
 		TransactionId:          nil,
-		StackLevel:             valueZero,
-		ChargingProfilePurpose: "TxDefaultProfile",
+		StackLevel:             0,
+		ChargingProfilePurpose: "ChargePointMaxProfile",
 		ChargingProfileKind:    "Absolute",
 		RecurrencyKind:         nil,
 		ValidFrom:              nil,
@@ -39,180 +28,49 @@ func validChargingProfileInput() testutil.ChargingProfileInput {
 			Duration:         nil,
 			ChargingRateUnit: "W",
 			ChargingSchedulePeriod: []testutil.ChargingSchedulePeriodInput{
-				{
-					StartPeriod:  valueZero,
-					Limit:        valueLimitThirty,
-					NumberPhases: nil,
-				},
+				{StartPeriod: 0, Limit: testLimit, NumberPhases: nil},
 			},
 			MinChargingRate: nil,
 			StartSchedule:   nil,
 		},
-	}
+	})
 }
 
-func TestReq_Valid_MinimalInput(t *testing.T) {
+// connectorId 0 sets an overall limit for the Charge Point (section 6.43).
+func TestNewReq(t *testing.T) {
 	t.Parallel()
 
-	req, err := setchargingprofile.Req(setchargingprofile.ReqInput{
-		ConnectorId:        valueZero,
-		CsChargingProfiles: validChargingProfile(),
+	req, err := setchargingprofile.NewReq(setchargingprofile.ReqFields{
+		ConnectorId:        testutil.Integer(overallLimit),
+		CsChargingProfiles: profile(),
 	})
 	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
+		t.Fatalf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if req.ConnectorId.Value() != valueZero {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			valueZero,
-			req.ConnectorId.Value(),
-		)
-	}
-}
-
-func TestReq_Valid_WithConnectorId(t *testing.T) {
-	t.Parallel()
-
-	req, err := setchargingprofile.Req(setchargingprofile.ReqInput{
-		ConnectorId:        valueTwo,
-		CsChargingProfiles: validChargingProfile(),
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
+	if got := req.ConnectorId().Value(); got != overallLimit {
+		t.Errorf(testutil.ErrorMismatchValue, overallLimit, got)
 	}
 
-	if req.ConnectorId.Value() != valueTwo {
-		t.Errorf(testutil.ErrorMismatchValue, valueTwo, req.ConnectorId.Value())
+	id := req.CsChargingProfiles().ChargingProfileId().Value()
+	if id != testProfileId {
+		t.Errorf(testutil.ErrorMismatchValue, testProfileId, id)
 	}
 }
 
-func TestReq_Valid_ChargingProfileId(t *testing.T) {
+func TestNewReq_ZeroChargingProfile(t *testing.T) {
 	t.Parallel()
 
-	req, err := setchargingprofile.Req(setchargingprofile.ReqInput{
-		ConnectorId:        valueZero,
-		CsChargingProfiles: validChargingProfile(),
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if req.CsChargingProfiles.ChargingProfileId().Value() != valueOne {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			valueOne,
-			req.CsChargingProfiles.ChargingProfileId().Value(),
-		)
-	}
-}
-
-func TestReq_Valid_StackLevel(t *testing.T) {
-	t.Parallel()
-
-	req, err := setchargingprofile.Req(setchargingprofile.ReqInput{
-		ConnectorId:        valueZero,
-		CsChargingProfiles: validChargingProfile(),
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if req.CsChargingProfiles.StackLevel().Value() != valueZero {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			valueZero,
-			req.CsChargingProfiles.StackLevel().Value(),
-		)
-	}
-}
-
-func TestReq_Valid_ChargingProfilePurpose(t *testing.T) {
-	t.Parallel()
-
-	req, err := setchargingprofile.Req(setchargingprofile.ReqInput{
-		ConnectorId:        valueZero,
-		CsChargingProfiles: validChargingProfile(),
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	purpose := req.CsChargingProfiles.ChargingProfilePurpose()
-	if purpose != types.ChargingProfilePurposeTypeTxDefaultProfile {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			types.ChargingProfilePurposeTypeTxDefaultProfile,
-			purpose,
-		)
-	}
-}
-
-func TestReq_Valid_ChargingProfileKind(t *testing.T) {
-	t.Parallel()
-
-	req, err := setchargingprofile.Req(setchargingprofile.ReqInput{
-		ConnectorId:        valueZero,
-		CsChargingProfiles: validChargingProfile(),
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if req.CsChargingProfiles.ChargingProfileKind() !=
-		types.ChargingProfileKindTypeAbsolute {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			types.ChargingProfileKindTypeAbsolute,
-			req.CsChargingProfiles.ChargingProfileKind(),
-		)
-	}
-}
-
-// The spec gives this field the type integer with no other rule, so a
-// negative value is valid.
-func TestReq_Valid_NegativeConnectorId(t *testing.T) {
-	t.Parallel()
-
-	_, err := setchargingprofile.Req(setchargingprofile.ReqInput{
-		ConnectorId:        valueNegative,
-		CsChargingProfiles: validChargingProfile(),
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-}
-
-func TestReq_Invalid_ConnectorIdExceedsMax(t *testing.T) {
-	t.Parallel()
-
-	_, err := setchargingprofile.Req(setchargingprofile.ReqInput{
-		ConnectorId:        valueExceedsMax,
-		CsChargingProfiles: validChargingProfile(),
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "ConnectorId exceeds max")
-	}
-
-	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
-	}
-}
-
-// The zero value of types.ChargingProfile has no purpose, kind or schedule,
-// so the message rejects it.
-func TestReq_Invalid_ZeroChargingProfile(t *testing.T) {
-	t.Parallel()
-
-	_, err := setchargingprofile.Req(setchargingprofile.ReqInput{
-		ConnectorId:        valueZero,
+	_, err := setchargingprofile.NewReq(setchargingprofile.ReqFields{
+		ConnectorId:        testutil.Integer(overallLimit),
 		CsChargingProfiles: types.ChargingProfile{},
 	})
-	if err == nil {
-		t.Fatal("Req() error = nil, want error for zero charging profile")
-	}
 
-	if !strings.Contains(err.Error(), errCsChargingProfiles) {
-		t.Errorf(testutil.ErrorWantContains, err, errCsChargingProfiles)
-	}
+	testutil.AssertFields(
+		t, err, types.ErrEmptyValue,
+		"csChargingProfiles.chargingProfilePurpose",
+		"csChargingProfiles.chargingProfileKind",
+		"csChargingProfiles.chargingSchedule.chargingRateUnit",
+		"csChargingProfiles.chargingSchedule.chargingSchedulePeriod",
+	)
 }

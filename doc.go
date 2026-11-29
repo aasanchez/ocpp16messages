@@ -32,13 +32,7 @@
 // constructor without an error. A message without fields, such as
 // Heartbeat.req, has a constructor without arguments.
 //
-// The packages of the Core profile use this API: authorize,
-// bootnotification, changeavailability, changeconfiguration, clearcache,
-// datatransfer, getconfiguration, heartbeat, metervalues,
-// remotestarttransaction, remotestoptransaction, reset, starttransaction,
-// statusnotification, stoptransaction and unlockconnector. The other
-// packages still use the Req and Conf functions with ReqInput and ConfInput
-// structs; they move to NewReq and NewConf before v1.1.0.
+// All 28 message packages use this API.
 //
 // Example:
 //

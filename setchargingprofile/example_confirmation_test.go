@@ -4,15 +4,14 @@ import (
 	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/setchargingprofile"
+	types "github.com/aasanchez/ocpp16types"
 )
 
-const fmtStatus = "Status: %s\n"
-
-// ExampleConf demonstrates creating a valid SetChargingProfile.conf message
-// with an Accepted status.
-func ExampleConf() {
-	conf, err := setchargingprofile.Conf(setchargingprofile.ConfInput{
-		Status: "Accepted",
+// ExampleNewConf builds a SetChargingProfile.conf message with status
+// Accepted.
+func ExampleNewConf() {
+	conf, err := setchargingprofile.NewConf(setchargingprofile.ConfFields{
+		Status: types.ChargingProfileStatusAccepted,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -20,54 +19,22 @@ func ExampleConf() {
 		return
 	}
 
-	fmt.Printf(fmtStatus, conf.Status.String())
+	fmt.Println("status:", conf.Status())
 	// Output:
-	// Status: Accepted
+	// status: Accepted
 }
 
-// ExampleConf_rejected demonstrates creating a SetChargingProfile.conf message
-// with a Rejected status.
-func ExampleConf_rejected() {
-	conf, err := setchargingprofile.Conf(setchargingprofile.ConfInput{
-		Status: "Rejected",
+// ExampleNewConf_invalidStatus shows the error for a status that is not a
+// value of ChargingProfileStatus. Use [types.ParseChargingProfileStatus] to
+// turn text into a ChargingProfileStatus.
+func ExampleNewConf_invalidStatus() {
+	_, err := setchargingprofile.NewConf(setchargingprofile.ConfFields{
+		Status: "Invalid",
 	})
-	if err != nil {
-		fmt.Println(err)
 
-		return
-	}
-
-	fmt.Printf(fmtStatus, conf.Status.String())
-	// Output:
-	// Status: Rejected
-}
-
-// ExampleConf_notSupported demonstrates creating a SetChargingProfile.conf
-// message with a NotSupported status.
-func ExampleConf_notSupported() {
-	conf, err := setchargingprofile.Conf(setchargingprofile.ConfInput{
-		Status: "NotSupported",
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Printf(fmtStatus, conf.Status.String())
-	// Output:
-	// Status: NotSupported
-}
-
-// ExampleConf_invalidStatus demonstrates the error returned when
-// an invalid status is provided.
-func ExampleConf_invalidStatus() {
-	_, err := setchargingprofile.Conf(setchargingprofile.ConfInput{
-		Status: "Unknown",
-	})
-	if err != nil {
-		fmt.Println("Error: invalid status")
+	for _, validationErr := range types.ValidationErrors(err) {
+		fmt.Println(validationErr.Field, validationErr.Section)
 	}
 	// Output:
-	// Error: invalid status
+	// status 7.11
 }

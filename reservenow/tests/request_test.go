@@ -1,445 +1,75 @@
 package reservenow_test
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	"github.com/aasanchez/ocpp16messages/reservenow"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 const (
-	testValidIdTag            = "RFID-TAG-12345"
-	testValidParentIdTag      = "PARENT-12345"
-	testValidExpiryDate       = "2025-01-15T10:00:00Z"
-	testReservationIdOne      = 1
-	testReservationIdZero     = 0
-	testReservationIdMax      = 2147483647
-	testReservationIdOver     = 2147483648
-	testReservationIdNeg      = -1
-	testConnectorIdOne        = 1
-	testConnectorIdZero       = 0
-	testConnectorIdMax        = 2147483647
-	testConnectorIdOver       = 2147483648
-	testConnectorIdNeg        = -1
-	errReservationId          = "reservationId"
-	errConnectorId            = "connectorId"
-	errIdTag                  = "idTag"
-	errExpiryDate             = "expiryDate"
-	errParentIdTag            = "parentIdTag"
-	errExceedsMaxLength       = "maximum length of"
-	errNonPrintableASCII      = "only printable ASCII allowed"
-	fieldNameParentIdTag      = "ParentIdTag"
-	wantParentIdTagNilMsg     = "ParentIdTag should be nil"
-	testIdTagTooLong          = "RFID-ABC123456789012345"
-	testParentIdTagTooLong    = "PARENT-1234567890123456"
-	testInvalidExpiryDate     = "invalid-date"
-	testIdTagWithNullByte     = "RFID\x00ABC"
-	testParentTagWithNullByte = "PARENT\x00ABC"
+	anyConnector      = 0
+	negative          = -1
+	testExpiryDate    = "2025-01-02T16:00:00Z"
+	testIdTag         = "RFID-ABC123"
+	testParentIdTag   = "PARENT-1"
+	testChangedIdTag  = "OTHER"
+	testReservationId = 42
 )
 
-func TestReq_Valid_RequiredFieldsOnly(t *testing.T) {
+func fields(connectorId int, parentIdTag *types.IdToken) reservenow.ReqFields {
+	return reservenow.ReqFields{
+		ConnectorId:   testutil.Integer(connectorId),
+		ExpiryDate:    testutil.DateTime(testExpiryDate),
+		IdTag:         testutil.IdToken(testIdTag),
+		ParentIdTag:   parentIdTag,
+		ReservationId: testutil.Integer(testReservationId),
+	}
+}
+
+// connectorId 0 means that the reservation is not for a specific connector
+// (section 6.37). A change to the pointer the caller passed in, or to the
+// pointer the accessor returned, does not change the message.
+func TestNewReq(t *testing.T) {
 	t.Parallel()
 
-	req, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: testReservationIdOne,
-		ConnectorId:   testConnectorIdOne,
-		IdTag:         testValidIdTag,
-		ExpiryDate:    testValidExpiryDate,
-		ParentIdTag:   nil,
-	})
+	parentIdTag := testutil.IdToken(testParentIdTag)
+	input := fields(anyConnector, &parentIdTag)
+
+	req, err := reservenow.NewReq(input)
 	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
+		t.Fatalf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if req.ReservationId.Value() != int32(testReservationIdOne) {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			int32(testReservationIdOne),
-			req.ReservationId.Value(),
-		)
+	*input.ParentIdTag = testutil.IdToken(testChangedIdTag)
+	*req.ParentIdTag() = testutil.IdToken(testChangedIdTag)
+
+	if got := req.ParentIdTag().String(); got != testParentIdTag {
+		t.Errorf(testutil.ErrorMismatch, testParentIdTag, got)
 	}
 
-	if req.ConnectorId.Value() != int32(testConnectorIdOne) {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			int32(testConnectorIdOne),
-			req.ConnectorId.Value(),
-		)
+	if got := req.IdTag().String(); got != testIdTag {
+		t.Errorf(testutil.ErrorMismatch, testIdTag, got)
 	}
 
-	if req.IdTag.Value() != testValidIdTag {
-		t.Errorf(testutil.ErrorMismatch, testValidIdTag, req.IdTag.Value())
+	if got := req.ExpiryDate().String(); got != testExpiryDate {
+		t.Errorf(testutil.ErrorMismatch, testExpiryDate, got)
 	}
 
-	if req.ParentIdTag != nil {
-		t.Errorf(testutil.ErrorWantNonNil, wantParentIdTagNilMsg)
-	}
-}
-
-func TestReq_Valid_WithParentIdTag(t *testing.T) {
-	t.Parallel()
-
-	parentIdTag := testValidParentIdTag
-
-	req, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: testReservationIdOne,
-		ConnectorId:   testConnectorIdOne,
-		IdTag:         testValidIdTag,
-		ExpiryDate:    testValidExpiryDate,
-		ParentIdTag:   &parentIdTag,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
+	if got := req.ReservationId().Value(); got != testReservationId {
+		t.Errorf(testutil.ErrorMismatchValue, testReservationId, got)
 	}
 
-	if req.ParentIdTag == nil {
-		t.Errorf(testutil.ErrorWantNonNil, fieldNameParentIdTag)
-	}
-
-	if req.ParentIdTag.Value() != testValidParentIdTag {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			testValidParentIdTag,
-			req.ParentIdTag.Value(),
-		)
+	if got := req.ConnectorId().Value(); got != anyConnector {
+		t.Errorf(testutil.ErrorMismatchValue, anyConnector, got)
 	}
 }
 
-func TestReq_Valid_ReservationIdZero(t *testing.T) {
+func TestNewReq_NegativeConnectorId(t *testing.T) {
 	t.Parallel()
 
-	req, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: testReservationIdZero,
-		ConnectorId:   testConnectorIdOne,
-		IdTag:         testValidIdTag,
-		ExpiryDate:    testValidExpiryDate,
-		ParentIdTag:   nil,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
+	_, err := reservenow.NewReq(fields(negative, nil))
 
-	if req.ReservationId.Value() != int32(testReservationIdZero) {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			int32(testReservationIdZero),
-			req.ReservationId.Value(),
-		)
-	}
-}
-
-func TestReq_Valid_ReservationIdMax(t *testing.T) {
-	t.Parallel()
-
-	req, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: testReservationIdMax,
-		ConnectorId:   testConnectorIdOne,
-		IdTag:         testValidIdTag,
-		ExpiryDate:    testValidExpiryDate,
-		ParentIdTag:   nil,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if req.ReservationId.Value() != int32(testReservationIdMax) {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			int32(testReservationIdMax),
-			req.ReservationId.Value(),
-		)
-	}
-}
-
-func TestReq_Valid_ConnectorIdZero(t *testing.T) {
-	t.Parallel()
-
-	req, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: testReservationIdOne,
-		ConnectorId:   testConnectorIdZero,
-		IdTag:         testValidIdTag,
-		ExpiryDate:    testValidExpiryDate,
-		ParentIdTag:   nil,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if req.ConnectorId.Value() != int32(testConnectorIdZero) {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			int32(testConnectorIdZero),
-			req.ConnectorId.Value(),
-		)
-	}
-}
-
-func TestReq_Valid_ConnectorIdMax(t *testing.T) {
-	t.Parallel()
-
-	req, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: testReservationIdOne,
-		ConnectorId:   testConnectorIdMax,
-		IdTag:         testValidIdTag,
-		ExpiryDate:    testValidExpiryDate,
-		ParentIdTag:   nil,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if req.ConnectorId.Value() != int32(testConnectorIdMax) {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			int32(testConnectorIdMax),
-			req.ConnectorId.Value(),
-		)
-	}
-}
-
-// The spec gives this field the type integer with no other rule, so a
-// negative value is valid.
-func TestReq_ReservationIdNegativeAccepted(t *testing.T) {
-	t.Parallel()
-
-	_, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: testReservationIdNeg,
-		ConnectorId:   testConnectorIdOne,
-		IdTag:         testValidIdTag,
-		ExpiryDate:    testValidExpiryDate,
-		ParentIdTag:   nil,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-}
-
-func TestReq_ReservationIdExceedsMax(t *testing.T) {
-	t.Parallel()
-
-	_, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: testReservationIdOver,
-		ConnectorId:   testConnectorIdOne,
-		IdTag:         testValidIdTag,
-		ExpiryDate:    testValidExpiryDate,
-		ParentIdTag:   nil,
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "reservationId exceeds max")
-	}
-
-	if !strings.Contains(err.Error(), errReservationId) {
-		t.Errorf(testutil.ErrorWantContains, err, errReservationId)
-	}
-}
-
-func TestReq_ConnectorIdNegative(t *testing.T) {
-	t.Parallel()
-
-	_, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: testReservationIdOne,
-		ConnectorId:   testConnectorIdNeg,
-		IdTag:         testValidIdTag,
-		ExpiryDate:    testValidExpiryDate,
-		ParentIdTag:   nil,
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "negative connectorId")
-	}
-
-	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
-	}
-}
-
-func TestReq_ConnectorIdExceedsMax(t *testing.T) {
-	t.Parallel()
-
-	_, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: testReservationIdOne,
-		ConnectorId:   testConnectorIdOver,
-		IdTag:         testValidIdTag,
-		ExpiryDate:    testValidExpiryDate,
-		ParentIdTag:   nil,
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "connectorId exceeds max")
-	}
-
-	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
-	}
-}
-
-// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
-// v4.0 items 3.58 to 3.62), so the message accepts it.
-func TestReq_EmptyIdTagAccepted(t *testing.T) {
-	t.Parallel()
-
-	_, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: testReservationIdOne,
-		ConnectorId:   testConnectorIdOne,
-		IdTag:         "",
-		ExpiryDate:    testValidExpiryDate,
-		ParentIdTag:   nil,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-}
-
-func TestReq_IdTagTooLong(t *testing.T) {
-	t.Parallel()
-
-	_, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: testReservationIdOne,
-		ConnectorId:   testConnectorIdOne,
-		IdTag:         testIdTagTooLong,
-		ExpiryDate:    testValidExpiryDate,
-		ParentIdTag:   nil,
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "IdTag too long")
-	}
-
-	if !strings.Contains(err.Error(), errExceedsMaxLength) {
-		t.Errorf(testutil.ErrorWantContains, err, errExceedsMaxLength)
-	}
-}
-
-func TestReq_IdTagInvalidCharacters(t *testing.T) {
-	t.Parallel()
-
-	_, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: testReservationIdOne,
-		ConnectorId:   testConnectorIdOne,
-		IdTag:         testIdTagWithNullByte,
-		ExpiryDate:    testValidExpiryDate,
-		ParentIdTag:   nil,
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "non-printable chars in idTag")
-	}
-
-	if !strings.Contains(err.Error(), errNonPrintableASCII) {
-		t.Errorf(testutil.ErrorWantContains, err, errNonPrintableASCII)
-	}
-}
-
-func TestReq_InvalidExpiryDate(t *testing.T) {
-	t.Parallel()
-
-	_, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: testReservationIdOne,
-		ConnectorId:   testConnectorIdOne,
-		IdTag:         testValidIdTag,
-		ExpiryDate:    testInvalidExpiryDate,
-		ParentIdTag:   nil,
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "invalid expiryDate")
-	}
-
-	if !strings.Contains(err.Error(), errExpiryDate) {
-		t.Errorf(testutil.ErrorWantContains, err, errExpiryDate)
-	}
-}
-
-func TestReq_ParentIdTagTooLong(t *testing.T) {
-	t.Parallel()
-
-	parentIdTag := testParentIdTagTooLong
-
-	_, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: testReservationIdOne,
-		ConnectorId:   testConnectorIdOne,
-		IdTag:         testValidIdTag,
-		ExpiryDate:    testValidExpiryDate,
-		ParentIdTag:   &parentIdTag,
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "ParentIdTag too long")
-	}
-
-	if !strings.Contains(err.Error(), errExceedsMaxLength) {
-		t.Errorf(testutil.ErrorWantContains, err, errExceedsMaxLength)
-	}
-}
-
-func TestReq_ParentIdTagInvalidCharacters(t *testing.T) {
-	t.Parallel()
-
-	parentIdTag := testParentTagWithNullByte
-
-	_, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: testReservationIdOne,
-		ConnectorId:   testConnectorIdOne,
-		IdTag:         testValidIdTag,
-		ExpiryDate:    testValidExpiryDate,
-		ParentIdTag:   &parentIdTag,
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "non-printable chars in parentIdTag")
-	}
-
-	if !strings.Contains(err.Error(), errNonPrintableASCII) {
-		t.Errorf(testutil.ErrorWantContains, err, errNonPrintableASCII)
-	}
-}
-
-func TestReq_MultipleErrors_AllFieldsInvalid(t *testing.T) {
-	t.Parallel()
-
-	_, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: testutil.Int32Overflow,
-		ConnectorId:   testConnectorIdNeg,
-		IdTag:         testutil.NonPrintable,
-		ExpiryDate:    testInvalidExpiryDate,
-		ParentIdTag:   nil,
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "all fields invalid")
-	}
-
-	if !strings.Contains(err.Error(), errReservationId) {
-		t.Errorf(testutil.ErrorWantContains, err, errReservationId)
-	}
-
-	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
-	}
-
-	if !strings.Contains(err.Error(), errIdTag) {
-		t.Errorf(testutil.ErrorWantContains, err, errIdTag)
-	}
-
-	if !strings.Contains(err.Error(), errExpiryDate) {
-		t.Errorf(testutil.ErrorWantContains, err, errExpiryDate)
-	}
-}
-
-func TestReq_MultipleErrors_WithInvalidParentIdTag(t *testing.T) {
-	t.Parallel()
-
-	parentIdTag := testParentIdTagTooLong
-
-	_, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: testutil.Int32Overflow,
-		ConnectorId:   testConnectorIdOne,
-		IdTag:         testValidIdTag,
-		ExpiryDate:    testValidExpiryDate,
-		ParentIdTag:   &parentIdTag,
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "reservationId and parentIdTag invalid")
-	}
-
-	if !strings.Contains(err.Error(), errReservationId) {
-		t.Errorf(testutil.ErrorWantContains, err, errReservationId)
-	}
-
-	if !strings.Contains(err.Error(), errParentIdTag) {
-		t.Errorf(testutil.ErrorWantContains, err, errParentIdTag)
-	}
+	testutil.AssertFields(t, err, types.ErrInvalidValue, "connectorId")
 }

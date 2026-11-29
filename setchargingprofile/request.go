@@ -1,59 +1,60 @@
 package setchargingprofile
 
 import (
-	"errors"
-	"fmt"
-
 	"github.com/aasanchez/ocpp16messages/internal/check"
 	types "github.com/aasanchez/ocpp16types"
 )
 
-const (
-	// errCountZero is the empty error count.
-	errCountZero = 0
-)
-
-// ReqInput represents the raw input data for creating a SetChargingProfile.req
-// message. The constructor Req validates all fields automatically.
-type ReqInput struct {
-	// Required: The connector to which the charging profile applies.
-	// connectorId 0 is associated with the entire Charge Point.
-	ConnectorId int
-	// Required: The charging profile to be set at the Charge Point. Build
-	// it with types.NewChargingProfile.
+// ReqFields holds the fields of a SetChargingProfile.req message (section
+// 6.43). Build each field with its constructor in ocpp16types.
+type ReqFields struct {
+	// ConnectorId is connectorId, integer, 1..1. Spec: "Required. The
+	// connector to which the charging profile applies. If connectorId = 0, the
+	// message contains an overall limit for the Charge Point."
+	ConnectorId types.Integer
+	// CsChargingProfiles is csChargingProfiles, ChargingProfile, 1..1. Spec:
+	// "Required. The charging profile to be set at the Charge Point."
 	CsChargingProfiles types.ChargingProfile
 }
 
-// ReqMessage represents an OCPP 1.6 SetChargingProfile.req message.
-type ReqMessage struct {
-	ConnectorId        types.Integer
-	CsChargingProfiles types.ChargingProfile
+// Req is the OCPP 1.6 SetChargingProfile.req message, sent by the Central
+// System to the Charge Point.
+//
+// Fields: connectorId ([types.Integer], 1..1) and csChargingProfiles
+// ([types.ChargingProfile], 1..1).
+//
+// Spec: OCPP 1.6 Edition 2, section 6.43 SetChargingProfile.req.
+type Req struct {
+	connectorId        types.Integer
+	csChargingProfiles types.ChargingProfile
 }
 
-// Req creates a SetChargingProfile.req message from the given input.
-// It validates all fields and accumulates all errors, returning them together.
-// Returns an error if:
-//   - ConnectorId is outside the signed 32-bit range
-//   - CsChargingProfiles is invalid
-func Req(input ReqInput) (ReqMessage, error) {
-	var errs []error
-
-	connectorId, err := types.NewInteger(input.ConnectorId)
+// NewReq returns the SetChargingProfile.req message with the given fields,
+// or an error if csChargingProfiles was not built by
+// [types.NewChargingProfile], such as the zero value types.ChargingProfile{}.
+// The error is a join of [*types.ValidationError] values whose Field starts
+// with "csChargingProfiles", such as "csChargingProfiles.chargingSchedule".
+func NewReq(fields ReqFields) (Req, error) {
+	err := check.ChargingProfile(fields.CsChargingProfiles)
 	if err != nil {
-		errs = append(errs, fmt.Errorf("connectorId: %w", err))
+		return Req{}, check.InField("csChargingProfiles", err)
 	}
 
-	err = check.ChargingProfile(input.CsChargingProfiles)
-	if err != nil {
-		errs = append(errs, check.InField("csChargingProfiles", err))
-	}
-
-	if len(errs) > errCountZero {
-		return ReqMessage{}, errors.Join(errs...)
-	}
-
-	return ReqMessage{
-		ConnectorId:        connectorId,
-		CsChargingProfiles: input.CsChargingProfiles,
+	return Req{
+		connectorId:        fields.ConnectorId,
+		csChargingProfiles: fields.CsChargingProfiles,
 	}, nil
+}
+
+// ConnectorId returns connectorId (section 6.43): "The connector to which the
+// charging profile applies. If connectorId = 0, the message contains an
+// overall limit for the Charge Point."
+func (r Req) ConnectorId() types.Integer {
+	return r.connectorId
+}
+
+// CsChargingProfiles returns csChargingProfiles (section 6.43): "The charging
+// profile to be set at the Charge Point."
+func (r Req) CsChargingProfiles() types.ChargingProfile {
+	return r.csChargingProfiles
 }

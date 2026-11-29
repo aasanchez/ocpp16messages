@@ -19,4 +19,19 @@
 // If the response status is Failed or VersionMismatch and the updateType
 // was Differential, the Central System SHOULD retry by sending the full
 // list with updateType set to Full.
+//
+// # Messages
+//
+// Each message is an immutable value: its fields are unexported, and each field
+// has an accessor with the spec name. An optional field is a pointer, and nil
+// means that the message does not have the field. The constructors copy
+// pointers and slices, and the accessors return copies.
+//
+// Build SendLocalList.req with [NewReq] and [ReqFields]. NewReq returns an
+// error if listVersion is -1 or 0 (errata v4.0 item 3.52), if updateType is not
+// a value of UpdateType (section 7.48), if two items of localAuthorizationList
+// have the same idTag (section 6.41), or if updateType is Full and an item has
+// no idTagInfo (section 7.1). Build SendLocalList.conf with [NewConf] and
+// [ConfFields]. NewConf returns an error if status is not a value of
+// UpdateStatus (section 7.47).
 package sendlocallist

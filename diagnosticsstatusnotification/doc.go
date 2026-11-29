@@ -18,4 +18,16 @@
 // During the upload process, the Charge Point MUST send
 // DiagnosticsStatusNotification.req messages to keep the Central System
 // informed of the upload status.
+//
+// # Messages
+//
+// Each message is an immutable value: its fields are unexported, and each field
+// has an accessor with the spec name. An optional field is a pointer, and nil
+// means that the message does not have the field. The constructors copy
+// pointers and slices, and the accessors return copies.
+//
+// Build DiagnosticsStatusNotification.req with [NewReq] and [ReqFields]. NewReq
+// returns an error if status is not a value of DiagnosticsStatus (section
+// 7.24). DiagnosticsStatusNotification.conf has no fields (section 6.18): build
+// it with [NewConf], which takes no arguments.
 package diagnosticsstatusnotification

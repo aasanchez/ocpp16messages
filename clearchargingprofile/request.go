@@ -1,151 +1,99 @@
 package clearchargingprofile
 
 import (
-	"errors"
-	"fmt"
-
+	"github.com/aasanchez/ocpp16messages/internal/check"
+	"github.com/aasanchez/ocpp16messages/internal/clone"
 	types "github.com/aasanchez/ocpp16types"
 )
 
-// ReqInput represents the raw input data for creating a
-// ClearChargingProfile.req message. All fields are optional per OCPP 1.6.
-// The constructor Req validates all fields automatically.
-type ReqInput struct {
-	// Optional: The ID of the charging profile to clear
-	Id *int
-	// Optional: Specifies the ID of the connector for which to clear profiles
-	// (0 = all connectors)
-	ConnectorId *int
-	// Optional: Specifies to clear profiles with this purpose
-	// ("ChargePointMaxProfile", "TxDefaultProfile", "TxProfile")
-	ChargingProfilePurpose *string
-	// Optional: Specifies the stack level for which to clear profiles
-	StackLevel *int
-}
-
-// ReqMessage represents an OCPP 1.6 ClearChargingProfile.req message.
-type ReqMessage struct {
-	Id                     *types.Integer
-	ConnectorId            *types.Integer
+// ReqFields holds the fields of a ClearChargingProfile.req message (section
+// 6.13). Build each field with its constructor in ocpp16types.
+type ReqFields struct {
+	// Id is id, integer, 0..1. Spec: "Optional. The ID of the charging profile
+	// to clear."
+	Id *types.Integer
+	// ConnectorId is connectorId, integer, 0..1. Spec: "Optional. Specifies
+	// the ID of the connector for which to clear charging profiles. A
+	// connectorId of zero (0) specifies the charging profile for the overall
+	// Charge Point. Absence of this parameter means the clearing applies to
+	// all charging profiles that match the other criteria in the request."
+	ConnectorId *types.Integer
+	// ChargingProfilePurpose is chargingProfilePurpose,
+	// ChargingProfilePurposeType, 0..1. Spec: "Optional. Specifies to purpose
+	// of the charging profiles that will be cleared, if they meet the other
+	// criteria in the request."
 	ChargingProfilePurpose *types.ChargingProfilePurposeType
-	StackLevel             *types.Integer
+	// StackLevel is stackLevel, integer, 0..1. Spec: "Optional. specifies the
+	// stackLevel for which charging profiles will be cleared, if they meet the
+	// other criteria in the request"
+	StackLevel *types.Integer
 }
 
-// reqValidation holds validated fields during Req construction.
-type reqValidation struct {
+// Req is the OCPP 1.6 ClearChargingProfile.req message, sent by the Central
+// System to the Charge Point.
+//
+// Fields: id ([types.Integer], 0..1), connectorId ([types.Integer], 0..1),
+// chargingProfilePurpose ([types.ChargingProfilePurposeType], 0..1) and
+// stackLevel ([types.Integer], 0..1).
+//
+// Spec: OCPP 1.6 Edition 2, section 6.13 ClearChargingProfile.req.
+type Req struct {
 	id                     *types.Integer
 	connectorId            *types.Integer
 	chargingProfilePurpose *types.ChargingProfilePurposeType
 	stackLevel             *types.Integer
 }
 
-// Req creates a ClearChargingProfile.req message from the given input.
-// It validates all fields and accumulates all errors, returning them together.
-// Returns an error if:
-//   - Id (if provided) is outside the signed 32-bit range
-//   - ConnectorId (if provided) is outside the signed 32-bit range
-//   - ChargingProfilePurpose (if provided) is not a valid value
-//   - StackLevel (if provided) is outside the signed 32-bit range
-func Req(input ReqInput) (ReqMessage, error) {
-	validated, errs := validateReqInput(input)
-
-	if errs != nil {
-		return ReqMessage{
-			Id:                     nil,
-			ConnectorId:            nil,
-			ChargingProfilePurpose: nil,
-			StackLevel:             nil,
-		}, errors.Join(errs...)
+// NewReq returns the ClearChargingProfile.req message with the given fields,
+// or a [*types.ValidationError] for the Field "chargingProfilePurpose" if
+// chargingProfilePurpose is present and is not a value of
+// ChargingProfilePurposeType (section 7.10). The error wraps
+// [types.ErrEmptyValue] for an empty value and [types.ErrInvalidValue] for any
+// other text.
+func NewReq(fields ReqFields) (Req, error) {
+	err := check.OptionalEnum(
+		"chargingProfilePurpose", "ChargingProfilePurposeType",
+		fields.ChargingProfilePurpose, "7.10",
+	)
+	if err != nil {
+		return Req{}, err
 	}
 
-	return ReqMessage{
-		Id:                     validated.id,
-		ConnectorId:            validated.connectorId,
-		ChargingProfilePurpose: validated.chargingProfilePurpose,
-		StackLevel:             validated.stackLevel,
+	return Req{
+		id:                     clone.Pointer(fields.Id),
+		connectorId:            clone.Pointer(fields.ConnectorId),
+		chargingProfilePurpose: clone.Pointer(fields.ChargingProfilePurpose),
+		stackLevel:             clone.Pointer(fields.StackLevel),
 	}, nil
 }
 
-// validateReqInput validates all fields in ReqInput and returns validated
-// values along with any errors.
-func validateReqInput(input ReqInput) (reqValidation, []error) {
-	var errs []error
-
-	var validated reqValidation
-
-	if input.Id != nil {
-		validated.id, errs = validateId(*input.Id, errs)
-	}
-
-	if input.ConnectorId != nil {
-		validated.connectorId, errs = validateConnectorId(
-			*input.ConnectorId,
-			errs,
-		)
-	}
-
-	if input.ChargingProfilePurpose != nil {
-		validated.chargingProfilePurpose, errs = validatePurpose(
-			*input.ChargingProfilePurpose,
-			errs,
-		)
-	}
-
-	if input.StackLevel != nil {
-		validated.stackLevel, errs = validateStackLevel(*input.StackLevel, errs)
-	}
-
-	return validated, errs
+// Id returns a copy of id (section 6.13), or nil when the message has none:
+// "The ID of the charging profile to clear."
+func (r Req) Id() *types.Integer {
+	return clone.Pointer(r.id)
 }
 
-// validateId validates the id field.
-func validateId(id int, errs []error) (*types.Integer, []error) {
-	val, err := types.NewInteger(id)
-	if err != nil {
-		return nil, append(errs, fmt.Errorf("id: %w", err))
-	}
-
-	return &val, errs
+// ConnectorId returns a copy of connectorId (section 6.13), or nil when the
+// message has none: "Specifies the ID of the connector for which to clear
+// charging profiles. A connectorId of zero (0) specifies the charging profile
+// for the overall Charge Point. Absence of this parameter means the clearing
+// applies to all charging profiles that match the other criteria in the
+// request."
+func (r Req) ConnectorId() *types.Integer {
+	return clone.Pointer(r.connectorId)
 }
 
-// validateConnectorId validates the connectorId field.
-func validateConnectorId(
-	connectorId int,
-	errs []error,
-) (*types.Integer, []error) {
-	val, err := types.NewInteger(connectorId)
-	if err != nil {
-		return nil, append(errs, fmt.Errorf("connectorId: %w", err))
-	}
-
-	return &val, errs
+// ChargingProfilePurpose returns a copy of chargingProfilePurpose (section
+// 6.13), or nil when the message has none: "Specifies to purpose of the
+// charging profiles that will be cleared, if they meet the other criteria in
+// the request."
+func (r Req) ChargingProfilePurpose() *types.ChargingProfilePurposeType {
+	return clone.Pointer(r.chargingProfilePurpose)
 }
 
-// validatePurpose validates the chargingProfilePurpose field.
-func validatePurpose(
-	purpose string,
-	errs []error,
-) (*types.ChargingProfilePurposeType, []error) {
-	purposeType := types.ChargingProfilePurposeType(purpose)
-	if !purposeType.IsValid() {
-		return nil, append(
-			errs,
-			fmt.Errorf("chargingProfilePurpose: %w", types.ErrInvalidValue),
-		)
-	}
-
-	return &purposeType, errs
-}
-
-// validateStackLevel validates the stackLevel field.
-func validateStackLevel(
-	stackLevel int,
-	errs []error,
-) (*types.Integer, []error) {
-	val, err := types.NewInteger(stackLevel)
-	if err != nil {
-		return nil, append(errs, fmt.Errorf("stackLevel: %w", err))
-	}
-
-	return &val, errs
+// StackLevel returns a copy of stackLevel (section 6.13), or nil when the
+// message has none: "specifies the stackLevel for which charging profiles will
+// be cleared, if they meet the other criteria in the request"
+func (r Req) StackLevel() *types.Integer {
+	return clone.Pointer(r.stackLevel)
 }

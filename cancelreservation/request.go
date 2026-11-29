@@ -1,30 +1,36 @@
 package cancelreservation
 
-import (
-	"fmt"
+import types "github.com/aasanchez/ocpp16types"
 
-	types "github.com/aasanchez/ocpp16types"
-)
-
-// ReqInput represents the raw input data for creating a CancelReservation.req
-// message. The constructor Req validates all fields automatically.
-type ReqInput struct {
-	ReservationId int // Required: ID of the reservation to cancel
-}
-
-// ReqMessage represents an OCPP 1.6 CancelReservation.req message.
-type ReqMessage struct {
+// ReqFields holds the fields of a CancelReservation.req message (section 6.5).
+// Build each field with its constructor in ocpp16types.
+type ReqFields struct {
+	// ReservationId is reservationId, integer, 1..1. Spec: "Required. Id of
+	// the reservation to cancel."
 	ReservationId types.Integer
 }
 
-// Req creates a CancelReservation.req message from the given input.
-// It validates all fields and returns an error if:
-//   - ReservationId is outside the signed 32-bit range
-func Req(input ReqInput) (ReqMessage, error) {
-	reservationId, err := types.NewInteger(input.ReservationId)
-	if err != nil {
-		return ReqMessage{}, fmt.Errorf("reservationId: %w", err)
-	}
+// Req is the OCPP 1.6 CancelReservation.req message, sent by the Central
+// System to the Charge Point.
+//
+// Fields: reservationId ([types.Integer], 1..1).
+//
+// Spec: OCPP 1.6 Edition 2, section 6.5 CancelReservation.req.
+type Req struct {
+	reservationId types.Integer
+}
 
-	return ReqMessage{ReservationId: reservationId}, nil
+// NewReq returns the CancelReservation.req message with the given fields.
+// Section 6.5 gives reservationId the type integer with no other rule, so
+// NewReq returns no error.
+func NewReq(fields ReqFields) Req {
+	return Req{
+		reservationId: fields.ReservationId,
+	}
+}
+
+// ReservationId returns reservationId (section 6.5): "Id of the reservation to
+// cancel."
+func (r Req) ReservationId() types.Integer {
+	return r.reservationId
 }

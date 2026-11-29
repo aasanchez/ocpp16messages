@@ -4,25 +4,52 @@ import (
 	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/reservenow"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 const (
-	exampleReservationId = 1
-	exampleConnectorId   = 1
-	exampleIdTag         = "RFID-TAG-12345"
-	exampleExpiryDate    = "2025-01-15T10:00:00Z"
-	exampleParentIdTag   = "PARENT-12345"
+	exampleAnyConnector  = 0
+	exampleReservationId = 42
 )
 
-// ExampleReq demonstrates creating a valid ReserveNow.req message with only
-// the required fields.
-func ExampleReq() {
-	req, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: exampleReservationId,
-		ConnectorId:   exampleConnectorId,
-		IdTag:         exampleIdTag,
-		ExpiryDate:    exampleExpiryDate,
+// ExampleNewReq builds a ReserveNow.req message for any connector:
+// connectorId 0 means that the reservation is not for a specific connector
+// (section 6.37). parentIdTag is optional; nil leaves it out.
+func ExampleNewReq() {
+	connectorId, err := types.NewInteger(exampleAnyConnector)
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	expiryDate, err := types.NewDateTime("2025-01-02T16:00:00Z")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	idTag, err := types.NewCiString20Type("RFID-ABC123")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	reservationId, err := types.NewInteger(exampleReservationId)
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	req, err := reservenow.NewReq(reservenow.ReqFields{
+		ConnectorId:   connectorId,
+		ExpiryDate:    expiryDate,
+		IdTag:         types.NewIdToken(idTag),
 		ParentIdTag:   nil,
+		ReservationId: reservationId,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -30,53 +57,11 @@ func ExampleReq() {
 		return
 	}
 
-	fmt.Println("ReservationId:", req.ReservationId.Value())
-	fmt.Println("ConnectorId:", req.ConnectorId.Value())
-	fmt.Println("IdTag:", req.IdTag.Value())
+	fmt.Println("connectorId:", req.ConnectorId())
+	fmt.Println("idTag:", req.IdTag())
+	fmt.Println("expiryDate:", req.ExpiryDate())
 	// Output:
-	// ReservationId: 1
-	// ConnectorId: 1
-	// IdTag: RFID-TAG-12345
-}
-
-// ExampleReq_withParentIdTag demonstrates creating a ReserveNow.req message
-// with all fields including the optional parentIdTag.
-func ExampleReq_withParentIdTag() {
-	parentIdTag := exampleParentIdTag
-
-	req, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: exampleReservationId,
-		ConnectorId:   exampleConnectorId,
-		IdTag:         exampleIdTag,
-		ExpiryDate:    exampleExpiryDate,
-		ParentIdTag:   &parentIdTag,
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println("IdTag:", req.IdTag.Value())
-	fmt.Println("ParentIdTag:", req.ParentIdTag.Value())
-	// Output:
-	// IdTag: RFID-TAG-12345
-	// ParentIdTag: PARENT-12345
-}
-
-// ExampleReq_invalidExpiryDate demonstrates the error returned when an invalid
-// expiry date is provided.
-func ExampleReq_invalidExpiryDate() {
-	_, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: exampleReservationId,
-		ConnectorId:   exampleConnectorId,
-		IdTag:         exampleIdTag,
-		ExpiryDate:    "invalid-date",
-		ParentIdTag:   nil,
-	})
-	if err != nil {
-		fmt.Println("expiryDate: invalid value")
-	}
-	// Output:
-	// expiryDate: invalid value
+	// connectorId: 0
+	// idTag: RFID-ABC123
+	// expiryDate: 2025-01-02T16:00:00Z
 }

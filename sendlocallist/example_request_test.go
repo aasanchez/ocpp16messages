@@ -8,45 +8,53 @@ import (
 )
 
 const (
-	fmtListVersion = "ListVersion: %d\n"
-	fmtUpdateType  = "UpdateType: %s\n"
+	exampleListVersion        = 2
+	exampleInvalidListVersion = 0
 )
 
-// ExampleReq demonstrates creating a valid SendLocalList.req message
-// with a full list replacement.
-func ExampleReq() {
-	idTag, err := types.NewCiString20Type("RFID12345")
+// exampleEntry builds an AuthorizationData that accepts idTag.
+func exampleEntry(idTag string) (types.AuthorizationData, error) {
+	value, err := types.NewCiString20Type(idTag)
 	if err != nil {
-		fmt.Println(err)
-
-		return
+		return types.AuthorizationData{}, err
 	}
 
-	idTagInfo, err := types.NewIdTagInfo(types.IdTagInfoFields{
+	info, err := types.NewIdTagInfo(types.IdTagInfoFields{
 		Status:      types.AuthorizationStatusAccepted,
 		ExpiryDate:  nil,
 		ParentIdTag: nil,
 	})
 	if err != nil {
-		fmt.Println(err)
-
-		return
+		return types.AuthorizationData{}, err
 	}
 
-	entry, err := types.NewAuthorizationData(types.AuthorizationDataFields{
-		IdTag:     types.NewIdToken(idTag),
-		IdTagInfo: &idTagInfo,
+	return types.NewAuthorizationData(types.AuthorizationDataFields{
+		IdTag:     types.NewIdToken(value),
+		IdTagInfo: &info,
 	})
+}
+
+// ExampleNewReq builds a SendLocalList.req message with a full list of one
+// idTag. In a full update every entry needs an idTagInfo (section 7.1).
+func ExampleNewReq() {
+	listVersion, err := types.NewInteger(exampleListVersion)
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	req, err := sendlocallist.Req(sendlocallist.ReqInput{
-		ListVersion:            1,
+	entry, err := exampleEntry("RFID-ABC123")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	req, err := sendlocallist.NewReq(sendlocallist.ReqFields{
+		ListVersion:            listVersion,
 		LocalAuthorizationList: []types.AuthorizationData{entry},
-		UpdateType:             "Full",
+		UpdateType:             types.UpdateTypeFull,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -54,87 +62,54 @@ func ExampleReq() {
 		return
 	}
 
-	fmt.Printf(fmtListVersion, req.ListVersion.Value())
-	fmt.Printf(fmtUpdateType, req.UpdateType.String())
-	fmt.Printf("Entries: %d\n", len(req.LocalAuthorizationList))
+	fmt.Println("listVersion:", req.ListVersion())
+	fmt.Println("updateType:", req.UpdateType())
+	fmt.Println("idTag:", req.LocalAuthorizationList()[0].IdTag())
 	// Output:
-	// ListVersion: 1
-	// UpdateType: Full
-	// Entries: 1
+	// listVersion: 2
+	// updateType: Full
+	// idTag: RFID-ABC123
 }
 
-// ExampleReq_differential demonstrates creating a SendLocalList.req message
-// with a differential update.
-func ExampleReq_differential() {
-	idTag, err := types.NewCiString20Type("RFID99999")
+// ExampleNewReq_errors shows the rules of SendLocalList.req: listVersion
+// SHALL NOT be -1 or 0 (errata v4.0, item 3.52), the idTags MUST be unique
+// (section 6.41), and in a full update every entry needs an idTagInfo
+// (section 7.1).
+func ExampleNewReq_errors() {
+	listVersion, err := types.NewInteger(exampleInvalidListVersion)
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	entry, err := types.NewAuthorizationData(types.AuthorizationDataFields{
-		IdTag:     types.NewIdToken(idTag),
-		IdTagInfo: nil,
-	})
+	entry, err := exampleEntry("RFID-ABC123")
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	req, err := sendlocallist.Req(sendlocallist.ReqInput{
-		ListVersion:            2,
-		LocalAuthorizationList: []types.AuthorizationData{entry},
-		UpdateType:             "Differential",
-	})
+	withoutInfo, err := types.NewAuthorizationData(
+		types.AuthorizationDataFields{IdTag: entry.IdTag(), IdTagInfo: nil},
+	)
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	fmt.Printf(fmtListVersion, req.ListVersion.Value())
-	fmt.Printf(fmtUpdateType, req.UpdateType.String())
-	// Output:
-	// ListVersion: 2
-	// UpdateType: Differential
-}
-
-// ExampleReq_clearList demonstrates clearing the local authorization list
-// by sending an empty list with Full update type.
-func ExampleReq_clearList() {
-	req, err := sendlocallist.Req(sendlocallist.ReqInput{
-		ListVersion:            3,
-		LocalAuthorizationList: nil,
-		UpdateType:             "Full",
+	_, err = sendlocallist.NewReq(sendlocallist.ReqFields{
+		ListVersion:            listVersion,
+		LocalAuthorizationList: []types.AuthorizationData{entry, withoutInfo},
+		UpdateType:             types.UpdateTypeFull,
 	})
-	if err != nil {
-		fmt.Println(err)
 
-		return
-	}
-
-	fmt.Printf(fmtListVersion, req.ListVersion.Value())
-	fmt.Printf(fmtUpdateType, req.UpdateType.String())
-	fmt.Printf("Entries: %d\n", len(req.LocalAuthorizationList))
-	// Output:
-	// ListVersion: 3
-	// UpdateType: Full
-	// Entries: 0
-}
-
-// ExampleReq_invalidUpdateType demonstrates the error returned when
-// an invalid update type is provided.
-func ExampleReq_invalidUpdateType() {
-	_, err := sendlocallist.Req(sendlocallist.ReqInput{
-		ListVersion:            1,
-		LocalAuthorizationList: nil,
-		UpdateType:             "Invalid",
-	})
-	if err != nil {
-		fmt.Println("Error: invalid update type")
+	for _, validationErr := range types.ValidationErrors(err) {
+		fmt.Println(validationErr.Field)
 	}
 	// Output:
-	// Error: invalid update type
+	// listVersion
+	// localAuthorizationList[1].idTag
+	// localAuthorizationList[1].idTagInfo
 }

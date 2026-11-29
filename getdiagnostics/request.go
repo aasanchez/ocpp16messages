@@ -1,143 +1,97 @@
 package getdiagnostics
 
 import (
-	"errors"
-	"fmt"
-
+	"github.com/aasanchez/ocpp16messages/internal/clone"
 	types "github.com/aasanchez/ocpp16types"
 )
 
-const (
-	// errCountZero is the empty error count.
-	errCountZero = 0
-)
-
-// ReqInput represents the raw input data for creating a GetDiagnostics.req
-// message. The constructor Req validates all fields automatically.
-type ReqInput struct {
-	// Required: URI where the Charge Point SHALL upload the diagnostic data.
+// ReqFields holds the fields of a GetDiagnostics.req message (section 6.25).
+// Build each field with its constructor in ocpp16types.
+type ReqFields struct {
+	// Location is location, anyURI, 1..1. Spec: "Required. This contains the
+	// location (directory) where the diagnostics file shall be uploaded to."
 	Location string
-	// Optional: Number of retries for uploading the diagnostics file.
-	Retries *int
-	// Optional: Interval (in seconds) between retry attempts.
-	RetryInterval *int
-	// Optional: Start time of the requested diagnostic report (RFC3339 format).
-	StartTime *string
-	// Optional: End time of the requested diagnostic report (RFC3339 format).
-	StopTime *string
-}
-
-// ReqMessage represents an OCPP 1.6 GetDiagnostics.req message.
-type ReqMessage struct {
-	Location      types.CiString255Type
-	Retries       *types.Integer
+	// Retries is retries, integer, 0..1. Spec: "Optional. This specifies how
+	// many times Charge Point must try to upload the diagnostics before giving
+	// up. If this field is not present, it is left to Charge Point to decide
+	// how many times it wants to retry."
+	Retries *types.Integer
+	// RetryInterval is retryInterval, integer, 0..1. Spec: "Optional. The
+	// interval in seconds after which a retry may be attempted. If this field
+	// is not present, it is left to Charge Point to decide how long to wait
+	// between attempts."
 	RetryInterval *types.Integer
-	StartTime     *types.DateTime
-	StopTime      *types.DateTime
+	// StartTime is startTime, dateTime, 0..1. Spec: "Optional. This contains
+	// the date and time of the oldest logging information to include in the
+	// diagnostics."
+	StartTime *types.DateTime
+	// StopTime is stopTime, dateTime, 0..1. Spec: "Optional. This contains the
+	// date and time of the latest logging information to include in the
+	// diagnostics."
+	StopTime *types.DateTime
 }
 
-// Req creates a GetDiagnostics.req message from the given input.
-// It validates all fields and accumulates all errors, returning them together.
-// Returns an error if:
-//   - Location exceeds 255 characters or contains characters that are not
-//     printable ASCII
-//   - Retries (if provided) is outside the signed 32-bit range
-//   - RetryInterval (if provided) is outside the signed 32-bit range
-//   - StartTime (if provided) is not a valid RFC3339 timestamp
-//   - StopTime (if provided) is not a valid RFC3339 timestamp
-func Req(input ReqInput) (ReqMessage, error) {
-	var errs []error
-
-	location, err := types.NewCiString255Type(input.Location)
-	if err != nil {
-		errs = append(errs, fmt.Errorf("location: %w", err))
-	}
-
-	retries, err := reqValidateRetries(input.Retries)
-	if err != nil {
-		errs = append(errs, err)
-	}
-
-	retryInterval, err := reqValidateRetryInterval(input.RetryInterval)
-	if err != nil {
-		errs = append(errs, err)
-	}
-
-	startTime, err := reqValidateStartTime(input.StartTime)
-	if err != nil {
-		errs = append(errs, err)
-	}
-
-	stopTime, err := reqValidateStopTime(input.StopTime)
-	if err != nil {
-		errs = append(errs, err)
-	}
-
-	if len(errs) > errCountZero {
-		return ReqMessage{}, errors.Join(errs...)
-	}
-
-	return ReqMessage{
-		Location:      location,
-		Retries:       retries,
-		RetryInterval: retryInterval,
-		StartTime:     startTime,
-		StopTime:      stopTime,
-	}, nil
+// Req is the OCPP 1.6 GetDiagnostics.req message, sent by the Central System
+// to the Charge Point.
+//
+// Fields: location (anyURI, 1..1), retries ([types.Integer], 0..1),
+// retryInterval ([types.Integer], 0..1), startTime ([types.DateTime], 0..1)
+// and stopTime ([types.DateTime], 0..1).
+//
+// Spec: OCPP 1.6 Edition 2, section 6.25 GetDiagnostics.req.
+type Req struct {
+	location      string
+	retries       *types.Integer
+	retryInterval *types.Integer
+	startTime     *types.DateTime
+	stopTime      *types.DateTime
 }
 
-// reqValidateRetries validates the optional retries field.
-func reqValidateRetries(retries *int) (*types.Integer, error) {
-	if retries == nil {
-		return nil, nil //nolint:nilnil // nil is valid for optional field
+// NewReq returns the GetDiagnostics.req message with the given fields. Section
+// 6.25 adds no rule to its fields; location is an anyURI, which this package
+// holds as text and does not check, so NewReq returns no error.
+func NewReq(fields ReqFields) Req {
+	return Req{
+		location:      fields.Location,
+		retries:       clone.Pointer(fields.Retries),
+		retryInterval: clone.Pointer(fields.RetryInterval),
+		startTime:     clone.Pointer(fields.StartTime),
+		stopTime:      clone.Pointer(fields.StopTime),
 	}
-
-	r, err := types.NewInteger(*retries)
-	if err != nil {
-		return nil, fmt.Errorf("retries: %w", err)
-	}
-
-	return &r, nil
 }
 
-// reqValidateRetryInterval validates the optional retry interval field.
-func reqValidateRetryInterval(retryInterval *int) (*types.Integer, error) {
-	if retryInterval == nil {
-		return nil, nil //nolint:nilnil // nil is valid for optional field
-	}
-
-	ri, err := types.NewInteger(*retryInterval)
-	if err != nil {
-		return nil, fmt.Errorf("retryInterval: %w", err)
-	}
-
-	return &ri, nil
+// Location returns location (section 6.25): "This contains the location
+// (directory) where the diagnostics file shall be uploaded to."
+func (r Req) Location() string {
+	return r.location
 }
 
-// reqValidateStartTime validates the optional start time field.
-func reqValidateStartTime(startTime *string) (*types.DateTime, error) {
-	if startTime == nil {
-		return nil, nil //nolint:nilnil // nil is valid for optional field
-	}
-
-	parsedStartTime, err := types.NewDateTime(*startTime)
-	if err != nil {
-		return nil, fmt.Errorf("startTime: %w", err)
-	}
-
-	return &parsedStartTime, nil
+// Retries returns a copy of retries (section 6.25), or nil when the message
+// has none: "This specifies how many times Charge Point must try to upload the
+// diagnostics before giving up. If this field is not present, it is left to
+// Charge Point to decide how many times it wants to retry."
+func (r Req) Retries() *types.Integer {
+	return clone.Pointer(r.retries)
 }
 
-// reqValidateStopTime validates the optional stop time field.
-func reqValidateStopTime(stopTime *string) (*types.DateTime, error) {
-	if stopTime == nil {
-		return nil, nil //nolint:nilnil // nil is valid for optional field
-	}
+// RetryInterval returns a copy of retryInterval (section 6.25), or nil when
+// the message has none: "The interval in seconds after which a retry may be
+// attempted. If this field is not present, it is left to Charge Point to
+// decide how long to wait between attempts."
+func (r Req) RetryInterval() *types.Integer {
+	return clone.Pointer(r.retryInterval)
+}
 
-	parsedStopTime, err := types.NewDateTime(*stopTime)
-	if err != nil {
-		return nil, fmt.Errorf("stopTime: %w", err)
-	}
+// StartTime returns a copy of startTime (section 6.25), or nil when the
+// message has none: "This contains the date and time of the oldest logging
+// information to include in the diagnostics."
+func (r Req) StartTime() *types.DateTime {
+	return clone.Pointer(r.startTime)
+}
 
-	return &parsedStopTime, nil
+// StopTime returns a copy of stopTime (section 6.25), or nil when the message
+// has none: "This contains the date and time of the latest logging information
+// to include in the diagnostics."
+func (r Req) StopTime() *types.DateTime {
+	return clone.Pointer(r.stopTime)
 }

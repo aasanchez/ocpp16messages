@@ -1,16 +1,14 @@
 package updatefirmware
 
-// ConfInput represents the raw input data for creating an UpdateFirmware.conf
-// message. This message has no fields per OCPP 1.6 specification.
-type ConfInput struct{}
+// Conf is the OCPP 1.6 UpdateFirmware.conf message, sent by the Charge Point
+// to the Central System in response to an UpdateFirmware.req message. Section
+// 6.56: "No fields are defined."
+//
+// Spec: OCPP 1.6 Edition 2, section 6.56 UpdateFirmware.conf.
+type Conf struct{}
 
-// ConfMessage represents an OCPP 1.6 UpdateFirmware.conf message.
-// This is an empty acknowledgment message with no fields.
-type ConfMessage struct{}
-
-// Conf creates an UpdateFirmware.conf message from the given input.
-// Per OCPP 1.6 specification, UpdateFirmware.conf has no fields.
-// This function always succeeds and returns an empty ConfMessage.
-func Conf(_ ConfInput) (ConfMessage, error) {
-	return ConfMessage{}, nil
+// NewConf returns the UpdateFirmware.conf message. The message has no fields,
+// so NewConf takes no fields and returns no error.
+func NewConf() Conf {
+	return Conf{}
 }

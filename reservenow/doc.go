@@ -59,4 +59,16 @@
 //
 //   - Validate the idTag with an Authorize.req after receiving
 //     ReserveNow.req and before starting a transaction.
+//
+// # Messages
+//
+// Each message is an immutable value: its fields are unexported, and each field
+// has an accessor with the spec name. An optional field is a pointer, and nil
+// means that the message does not have the field. The constructors copy
+// pointers and slices, and the accessors return copies.
+//
+// Build ReserveNow.req with [NewReq] and [ReqFields]. NewReq returns an error
+// if connectorId is less than 0 (section 6.37). Build ReserveNow.conf with
+// [NewConf] and [ConfFields]. NewConf returns an error if status is not a value
+// of ReservationStatus (section 7.40).
 package reservenow

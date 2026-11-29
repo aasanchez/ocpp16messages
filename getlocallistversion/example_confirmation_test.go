@@ -4,56 +4,26 @@ import (
 	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/getlocallistversion"
+	types "github.com/aasanchez/ocpp16types"
 )
 
-// ExampleConf demonstrates creating a valid GetLocalListVersion.conf message
-// with a positive version number.
-func ExampleConf() {
-	conf, err := getlocallistversion.Conf(getlocallistversion.ConfInput{
-		ListVersion: 5,
-	})
+const exampleListVersion = 5
+
+// ExampleNewConf builds a GetLocalListVersion.conf message with the version
+// of the local authorization list.
+func ExampleNewConf() {
+	listVersion, err := types.NewInteger(exampleListVersion)
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	fmt.Println("ListVersion:", conf.ListVersion.Value())
-	// Output:
-	// ListVersion: 5
-}
-
-// ExampleConf_unsupported demonstrates creating a GetLocalListVersion.conf
-// message indicating the Charge Point does not support Local Authorization
-// Lists.
-func ExampleConf_unsupported() {
-	conf, err := getlocallistversion.Conf(getlocallistversion.ConfInput{
-		ListVersion: -1,
+	conf := getlocallistversion.NewConf(getlocallistversion.ConfFields{
+		ListVersion: listVersion,
 	})
-	if err != nil {
-		fmt.Println(err)
 
-		return
-	}
-
-	fmt.Println("listVersion:", conf.ListVersion.Value())
+	fmt.Println("listVersion:", conf.ListVersion())
 	// Output:
-	// listVersion: -1
-}
-
-// ExampleConf_emptyList demonstrates creating a GetLocalListVersion.conf
-// message indicating the local authorization list is empty.
-func ExampleConf_emptyList() {
-	conf, err := getlocallistversion.Conf(getlocallistversion.ConfInput{
-		ListVersion: 0,
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println("listVersion:", conf.ListVersion.Value())
-	// Output:
-	// listVersion: 0
+	// listVersion: 5
 }

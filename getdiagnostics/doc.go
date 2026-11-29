@@ -18,4 +18,17 @@
 // During the upload, the Charge Point MUST send
 // DiagnosticsStatusNotification.req messages to keep the Central System
 // informed of the upload status.
+//
+// # Messages
+//
+// Each message is an immutable value: its fields are unexported, and each field
+// has an accessor with the spec name. An optional field is a pointer, and nil
+// means that the message does not have the field. The constructors copy
+// pointers and slices, and the accessors return copies.
+//
+// Build GetDiagnostics.req with [NewReq] and [ReqFields]. The location is a
+// plain string, because its spec type is anyURI and section 6.25 gives no other
+// rule. Build GetDiagnostics.conf with [NewConf] and [ConfFields]. Neither
+// constructor returns an error, because sections 6.25 and 6.26 have no rule
+// that the field types do not already enforce.
 package getdiagnostics

@@ -1,7 +1,6 @@
 package sendlocallist_test
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
@@ -10,283 +9,178 @@ import (
 )
 
 const (
-	errListVersion            = "listVersion"
-	errUpdateType             = "updateType"
-	errLocalAuthorizationList = "localAuthorizationList"
-	validIdTag                = "RFID12345"
-	validStatus               = "Accepted"
-	listVersionZero           = 0
-	listVersionOne            = 1
-	listVersionNegative       = -1
-	expectedLenZero           = 0
-	expectedLenOne            = 1
-	expectedLenThree          = 3
+	testListVersion = 7
+	noList          = -1
+	emptyList       = 0
+	tagOne          = "TAG-ONE"
+	tagTwo          = "TAG-TWO"
+	accepted        = "Accepted"
+	first           = 0
 )
 
-func TestReq_Valid_Full_EmptyList(t *testing.T) {
+// withInfo returns an entry for idTag with an idTagInfo of status Accepted.
+func withInfo(idTag string) testutil.AuthorizationDataInput {
+	return testutil.AuthorizationDataInput{
+		IdTag: idTag,
+		IdTagInfo: &testutil.IdTagInfoInput{
+			Status:      accepted,
+			ExpiryDate:  nil,
+			ParentIdTag: nil,
+		},
+	}
+}
+
+// withoutInfo returns an entry for idTag with no idTagInfo.
+func withoutInfo(idTag string) testutil.AuthorizationDataInput {
+	return testutil.AuthorizationDataInput{IdTag: idTag, IdTagInfo: nil}
+}
+
+func list(
+	entries ...testutil.AuthorizationDataInput,
+) []types.AuthorizationData {
+	return testutil.AuthorizationDataList(entries)
+}
+
+// A change to the list the caller passed in, or to the list the accessor
+// returned, does not change the message.
+func TestNewReq(t *testing.T) {
 	t.Parallel()
 
-	req, err := sendlocallist.Req(sendlocallist.ReqInput{
-		ListVersion:            listVersionOne,
-		LocalAuthorizationList: nil,
-		UpdateType:             "Full",
+	authorizationList := list(withInfo(tagOne), withInfo(tagTwo))
+
+	req, err := sendlocallist.NewReq(sendlocallist.ReqFields{
+		ListVersion:            testutil.Integer(testListVersion),
+		LocalAuthorizationList: authorizationList,
+		UpdateType:             types.UpdateTypeFull,
 	})
 	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
+		t.Fatalf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if req.UpdateType != types.UpdateTypeFull {
+	changed := list(withoutInfo(tagTwo))[first]
+	authorizationList[first] = changed
+	req.LocalAuthorizationList()[first] = changed
+
+	got := req.LocalAuthorizationList()[first].IdTag().String()
+	if got != tagOne {
+		t.Errorf(testutil.ErrorMismatch, tagOne, got)
+	}
+
+	if got := req.ListVersion().Value(); got != testListVersion {
+		t.Errorf(testutil.ErrorMismatchValue, testListVersion, got)
+	}
+
+	if req.UpdateType() != types.UpdateTypeFull {
+		t.Errorf(testutil.ErrorMismatch, types.UpdateTypeFull, req.UpdateType())
+	}
+}
+
+// Section 6.41: "If no (empty) localAuthorizationList is given and the
+// updateType is Full, all identifications are removed from the list."
+func TestNewReq_FullWithoutList(t *testing.T) {
+	t.Parallel()
+
+	req, err := sendlocallist.NewReq(sendlocallist.ReqFields{
+		ListVersion:            testutil.Integer(testListVersion),
+		LocalAuthorizationList: nil,
+		UpdateType:             types.UpdateTypeFull,
+	})
+	if err != nil {
+		t.Fatalf(testutil.ErrorUnexpectedError, err)
+	}
+
+	if req.LocalAuthorizationList() != nil {
 		t.Errorf(
-			testutil.ErrorMismatch,
-			types.UpdateTypeFull,
-			req.UpdateType,
+			"LocalAuthorizationList() = %v, want nil",
+			req.LocalAuthorizationList(),
 		)
 	}
 }
 
-func TestReq_Valid_Differential_EmptyList(t *testing.T) {
+// In a Differential update, an entry without idTagInfo deletes the idTag
+// from the list (section 7.1), so it is valid.
+func TestNewReq_DifferentialWithoutIdTagInfo(t *testing.T) {
 	t.Parallel()
 
-	req, err := sendlocallist.Req(sendlocallist.ReqInput{
-		ListVersion:            listVersionOne,
-		LocalAuthorizationList: nil,
-		UpdateType:             "Differential",
+	_, err := sendlocallist.NewReq(sendlocallist.ReqFields{
+		ListVersion:            testutil.Integer(testListVersion),
+		LocalAuthorizationList: list(withoutInfo(tagOne)),
+		UpdateType:             types.UpdateTypeDifferential,
 	})
 	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if req.UpdateType != types.UpdateTypeDifferential {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			types.UpdateTypeDifferential,
-			req.UpdateType,
-		)
+		t.Fatalf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
-func TestReq_Valid_ListVersionZero(t *testing.T) {
+// Errata v4.0, item 3.52: listVersion "SHALL NOT be -1 or 0".
+func TestNewReq_ListVersion(t *testing.T) {
 	t.Parallel()
 
-	req, err := sendlocallist.Req(sendlocallist.ReqInput{
-		ListVersion:            listVersionZero,
-		LocalAuthorizationList: nil,
-		UpdateType:             "Full",
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
+	for _, version := range []int{noList, emptyList} {
+		_, err := sendlocallist.NewReq(sendlocallist.ReqFields{
+			ListVersion:            testutil.Integer(version),
+			LocalAuthorizationList: nil,
+			UpdateType:             types.UpdateTypeDifferential,
+		})
 
-	if req.ListVersion.Value() != listVersionZero {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			listVersionZero,
-			req.ListVersion.Value(),
-		)
+		testutil.AssertFields(t, err, types.ErrInvalidValue, "listVersion")
 	}
 }
 
-func TestReq_Valid_WithAuthorizationList(t *testing.T) {
+// Section 6.41: "All idTags in the localAuthorizationList MUST be unique".
+// IdToken is case insensitive (section 7.28), so "tag-one" repeats
+// "TAG-ONE".
+func TestNewReq_DuplicateIdTag(t *testing.T) {
 	t.Parallel()
 
-	req, err := sendlocallist.Req(sendlocallist.ReqInput{
-		ListVersion: listVersionOne,
-		LocalAuthorizationList: testutil.AuthorizationDataList(
-			[]testutil.AuthorizationDataInput{
-				{
-					IdTag: validIdTag,
-					IdTagInfo: &testutil.IdTagInfoInput{
-						Status:      validStatus,
-						ExpiryDate:  nil,
-						ParentIdTag: nil,
-					},
-				},
-			}),
-		UpdateType: "Full",
+	_, err := sendlocallist.NewReq(sendlocallist.ReqFields{
+		ListVersion: testutil.Integer(testListVersion),
+		LocalAuthorizationList: list(
+			withInfo(tagOne), withInfo(tagTwo), withInfo("tag-one"),
+		),
+		UpdateType: types.UpdateTypeFull,
 	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
 
-	if len(req.LocalAuthorizationList) != expectedLenOne {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			expectedLenOne,
-			len(req.LocalAuthorizationList),
-		)
-	}
+	testutil.AssertFields(
+		t, err, types.ErrInvalidValue, "localAuthorizationList[2].idTag",
+	)
 }
 
-func TestReq_Valid_WithMultipleAuthorizationEntries(t *testing.T) {
+// Section 7.1: idTagInfo is "Required when UpdateType is Full".
+func TestNewReq_FullWithoutIdTagInfo(t *testing.T) {
 	t.Parallel()
 
-	req, err := sendlocallist.Req(sendlocallist.ReqInput{
-		ListVersion: listVersionOne,
-		LocalAuthorizationList: testutil.AuthorizationDataList(
-			[]testutil.AuthorizationDataInput{
-				{
-					IdTag: "RFID001",
-					IdTagInfo: &testutil.IdTagInfoInput{
-						Status:      "Accepted",
-						ExpiryDate:  nil,
-						ParentIdTag: nil,
-					},
-				},
-				{
-					IdTag: "RFID002",
-					IdTagInfo: &testutil.IdTagInfoInput{
-						Status:      "Blocked",
-						ExpiryDate:  nil,
-						ParentIdTag: nil,
-					},
-				},
-				{
-					IdTag:     "RFID003",
-					IdTagInfo: nil,
-				},
-			}),
-		UpdateType: "Differential",
+	_, err := sendlocallist.NewReq(sendlocallist.ReqFields{
+		ListVersion: testutil.Integer(testListVersion),
+		LocalAuthorizationList: list(
+			withInfo(tagOne), withoutInfo(tagTwo),
+		),
+		UpdateType: types.UpdateTypeFull,
 	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
 
-	if len(req.LocalAuthorizationList) != expectedLenThree {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			expectedLenThree,
-			len(req.LocalAuthorizationList),
-		)
-	}
+	testutil.AssertFields(
+		t, err, types.ErrEmptyValue, "localAuthorizationList[1].idTagInfo",
+	)
 }
 
-func TestReq_Valid_WithEmptyAuthorizationList(t *testing.T) {
+func TestNewReq_UpdateType(t *testing.T) {
 	t.Parallel()
 
-	req, err := sendlocallist.Req(sendlocallist.ReqInput{
-		ListVersion: listVersionOne,
-		LocalAuthorizationList: testutil.AuthorizationDataList(
-			[]testutil.AuthorizationDataInput{}),
-		UpdateType: "Full",
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
+	tests := []struct {
+		updateType types.UpdateType
+		want       error
+	}{
+		{updateType: "", want: types.ErrEmptyValue},
+		{updateType: "Partial", want: types.ErrInvalidValue},
 	}
 
-	if req.LocalAuthorizationList == nil {
-		t.Error("LocalAuthorizationList = nil, want empty slice")
-	}
+	for _, test := range tests {
+		_, err := sendlocallist.NewReq(sendlocallist.ReqFields{
+			ListVersion:            testutil.Integer(testListVersion),
+			LocalAuthorizationList: nil,
+			UpdateType:             test.updateType,
+		})
 
-	if len(req.LocalAuthorizationList) != expectedLenZero {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			expectedLenZero,
-			len(req.LocalAuthorizationList),
-		)
-	}
-}
-
-// The spec gives this field the type integer with no other rule, so a
-// negative value is valid.
-func TestReq_Valid_NegativeListVersion(t *testing.T) {
-	t.Parallel()
-
-	_, err := sendlocallist.Req(sendlocallist.ReqInput{
-		ListVersion:            listVersionNegative,
-		LocalAuthorizationList: nil,
-		UpdateType:             "Full",
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-}
-
-func TestReq_InvalidUpdateType_Empty(t *testing.T) {
-	t.Parallel()
-
-	_, err := sendlocallist.Req(sendlocallist.ReqInput{
-		ListVersion:            listVersionOne,
-		LocalAuthorizationList: nil,
-		UpdateType:             "",
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "empty update type")
-	}
-
-	if !strings.Contains(err.Error(), errUpdateType) {
-		t.Errorf(testutil.ErrorWantContains, err, errUpdateType)
-	}
-}
-
-func TestReq_InvalidUpdateType_Unknown(t *testing.T) {
-	t.Parallel()
-
-	_, err := sendlocallist.Req(sendlocallist.ReqInput{
-		ListVersion:            listVersionOne,
-		LocalAuthorizationList: nil,
-		UpdateType:             "Unknown",
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "unknown update type")
-	}
-
-	if !strings.Contains(err.Error(), errUpdateType) {
-		t.Errorf(testutil.ErrorWantContains, err, errUpdateType)
-	}
-}
-
-func TestReq_InvalidUpdateType_Lowercase(t *testing.T) {
-	t.Parallel()
-
-	_, err := sendlocallist.Req(sendlocallist.ReqInput{
-		ListVersion:            listVersionOne,
-		LocalAuthorizationList: nil,
-		UpdateType:             "full",
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "lowercase update type")
-	}
-
-	if !strings.Contains(err.Error(), errUpdateType) {
-		t.Errorf(testutil.ErrorWantContains, err, errUpdateType)
-	}
-}
-
-// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
-// v4.0 items 3.58 to 3.62), so the message accepts it.
-func TestReq_ValidAuthorizationList_EmptyIdTag(t *testing.T) {
-	t.Parallel()
-
-	_, err := sendlocallist.Req(sendlocallist.ReqInput{
-		ListVersion: listVersionOne,
-		LocalAuthorizationList: testutil.AuthorizationDataList(
-			[]testutil.AuthorizationDataInput{
-				{IdTag: "", IdTagInfo: nil},
-			}),
-		UpdateType: "Full",
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-}
-
-func TestReq_MultipleErrors_Accumulated(t *testing.T) {
-	t.Parallel()
-
-	_, err := sendlocallist.Req(sendlocallist.ReqInput{
-		ListVersion:            testutil.Int32Overflow,
-		LocalAuthorizationList: nil,
-		UpdateType:             "Invalid",
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "multiple errors")
-	}
-
-	if !strings.Contains(err.Error(), errListVersion) {
-		t.Errorf(testutil.ErrorWantContains, err, errListVersion)
-	}
-
-	if !strings.Contains(err.Error(), errUpdateType) {
-		t.Errorf(testutil.ErrorWantContains, err, errUpdateType)
+		testutil.AssertFields(t, err, test.want, "updateType")
 	}
 }

@@ -1,408 +1,116 @@
 package getcompositeschedule_test
 
 import (
-	"strings"
 	"testing"
 
-	gcs "github.com/aasanchez/ocpp16messages/getcompositeschedule"
+	"github.com/aasanchez/ocpp16messages/getcompositeschedule"
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 
 const (
-	errStatus           = "status"
-	errConnectorIdConf  = "connectorId"
-	errScheduleStart    = "scheduleStart"
-	errChargingSchedule = "chargingSchedule"
-
-	validTimestamp    = "2025-01-15T10:00:00Z"
-	invalidTimestamp  = "invalid-timestamp"
-	durationConfValue = 3600
-	limitConfValue    = 32.0
-
-	connectorIdNotNil      = "ConnectorId should not be nil"
-	scheduleStartNotNil    = "ScheduleStart should not be nil"
-	chargingScheduleNotNil = "ChargingSchedule should not be nil"
+	testConnectorId   = 1
+	testScheduleStart = "2025-01-02T15:00:00Z"
+	testLimit         = 16.0
 )
 
-func TestConf_Valid_AcceptedOnly(t *testing.T) {
-	t.Parallel()
-
-	conf, err := gcs.Conf(gcs.ConfInput{
-		Status:           "Accepted",
-		ConnectorId:      nil,
-		ScheduleStart:    nil,
-		ChargingSchedule: nil,
+func schedule() types.ChargingSchedule {
+	return testutil.ChargingSchedule(testutil.ChargingScheduleInput{
+		Duration:         nil,
+		ChargingRateUnit: "A",
+		ChargingSchedulePeriod: []testutil.ChargingSchedulePeriodInput{
+			{StartPeriod: 0, Limit: testLimit, NumberPhases: nil},
+		},
+		MinChargingRate: nil,
+		StartSchedule:   nil,
 	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if conf.Status != types.GetCompositeScheduleStatusAccepted {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			types.GetCompositeScheduleStatusAccepted,
-			conf.Status,
-		)
-	}
-
-	if conf.ConnectorId != nil {
-		t.Errorf("ConnectorId should be nil, got %v", conf.ConnectorId)
-	}
-
-	if conf.ScheduleStart != nil {
-		t.Errorf("ScheduleStart should be nil, got %v", conf.ScheduleStart)
-	}
-
-	if conf.ChargingSchedule != nil {
-		t.Errorf(
-			"ChargingSchedule should be nil, got %v",
-			conf.ChargingSchedule,
-		)
-	}
 }
 
-func TestConf_Valid_RejectedOnly(t *testing.T) {
+// A change to a pointer the caller passed in does not change the message.
+func TestNewConf(t *testing.T) {
 	t.Parallel()
 
-	conf, err := gcs.Conf(gcs.ConfInput{
-		Status:           "Rejected",
-		ConnectorId:      nil,
-		ScheduleStart:    nil,
-		ChargingSchedule: nil,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if conf.Status != types.GetCompositeScheduleStatusRejected {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			types.GetCompositeScheduleStatusRejected,
-			conf.Status,
-		)
-	}
-}
-
-func TestConf_Valid_WithConnectorId(t *testing.T) {
-	t.Parallel()
-
-	conf, err := gcs.Conf(gcs.ConfInput{
-		Status:           "Accepted",
-		ConnectorId:      new(valueOne),
-		ScheduleStart:    nil,
-		ChargingSchedule: nil,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if conf.ConnectorId == nil {
-		t.Fatal(connectorIdNotNil)
-	}
-
-	if conf.ConnectorId.Value() != valueOne {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			valueOne,
-			conf.ConnectorId.Value(),
-		)
-	}
-}
-
-func TestConf_Valid_WithConnectorIdZero(t *testing.T) {
-	t.Parallel()
-
-	conf, err := gcs.Conf(gcs.ConfInput{
-		Status:           "Accepted",
-		ConnectorId:      new(valueZero),
-		ScheduleStart:    nil,
-		ChargingSchedule: nil,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if conf.ConnectorId == nil {
-		t.Fatal(connectorIdNotNil)
-	}
-
-	if conf.ConnectorId.Value() != valueZero {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			valueZero,
-			conf.ConnectorId.Value(),
-		)
-	}
-}
-
-func TestConf_Valid_WithScheduleStart(t *testing.T) {
-	t.Parallel()
-
-	scheduleStart := validTimestamp
-
-	conf, err := gcs.Conf(gcs.ConfInput{
-		Status:           "Accepted",
-		ConnectorId:      nil,
+	connectorId := testutil.Integer(testConnectorId)
+	scheduleStart := testutil.DateTime(testScheduleStart)
+	chargingSchedule := schedule()
+	fields := getcompositeschedule.ConfFields{
+		Status:           types.GetCompositeScheduleStatusAccepted,
+		ConnectorId:      &connectorId,
 		ScheduleStart:    &scheduleStart,
+		ChargingSchedule: &chargingSchedule,
+	}
+
+	conf, err := getcompositeschedule.NewConf(fields)
+	if err != nil {
+		t.Fatalf(testutil.ErrorUnexpectedError, err)
+	}
+
+	*fields.ChargingSchedule = types.ChargingSchedule{}
+
+	unit := conf.ChargingSchedule().ChargingRateUnit()
+	if unit != types.ChargingRateUnitTypeA {
+		t.Errorf(testutil.ErrorMismatch, types.ChargingRateUnitTypeA, unit)
+	}
+
+	if got := conf.ScheduleStart().String(); got != testScheduleStart {
+		t.Errorf(testutil.ErrorMismatch, testScheduleStart, got)
+	}
+
+	if got := conf.ConnectorId().Value(); got != testConnectorId {
+		t.Errorf(testutil.ErrorMismatchValue, testConnectorId, got)
+	}
+}
+
+// Section 6.22: if status is "Rejected", the other fields may be absent.
+func TestNewConf_Rejected(t *testing.T) {
+	t.Parallel()
+
+	conf, err := getcompositeschedule.NewConf(getcompositeschedule.ConfFields{
+		Status:           types.GetCompositeScheduleStatusRejected,
+		ConnectorId:      nil,
+		ScheduleStart:    nil,
 		ChargingSchedule: nil,
 	})
 	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
+		t.Fatalf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if conf.ScheduleStart == nil {
-		t.Fatal(scheduleStartNotNil)
-	}
-}
-
-func TestConf_Valid_WithChargingSchedule(t *testing.T) {
-	t.Parallel()
-
-	conf, err := gcs.Conf(gcs.ConfInput{
-		Status:        "Accepted",
-		ConnectorId:   nil,
-		ScheduleStart: nil,
-		ChargingSchedule: new(
-			testutil.ChargingSchedule(testutil.ChargingScheduleInput{
-				Duration:         nil,
-				ChargingRateUnit: "W",
-				ChargingSchedulePeriod: []testutil.ChargingSchedulePeriodInput{
-					{
-						StartPeriod:  valueZero,
-						Limit:        limitConfValue,
-						NumberPhases: nil,
-					},
-				},
-				MinChargingRate: nil,
-				StartSchedule:   nil,
-			}),
-		),
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if conf.ChargingSchedule == nil {
-		t.Fatal(chargingScheduleNotNil)
-	}
-
-	if conf.ChargingSchedule.ChargingRateUnit() != types.ChargingRateUnitTypeW {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			types.ChargingRateUnitTypeW,
-			conf.ChargingSchedule.ChargingRateUnit(),
-		)
+	if conf.ChargingSchedule() != nil {
+		t.Errorf("ChargingSchedule() = %v, want nil", conf.ChargingSchedule())
 	}
 }
 
-func TestConf_Valid_WithAllFields(t *testing.T) {
+// NewConf reports every rule that the fields break, each with the path of
+// its field.
+func TestNewConf_Errors(t *testing.T) {
 	t.Parallel()
 
-	scheduleStart := validTimestamp
-	duration := durationConfValue
+	chargingSchedule := types.ChargingSchedule{}
 
-	conf, err := gcs.Conf(gcs.ConfInput{
-		Status:        "Accepted",
-		ConnectorId:   new(valueOne),
-		ScheduleStart: &scheduleStart,
-		ChargingSchedule: new(
-			testutil.ChargingSchedule(testutil.ChargingScheduleInput{
-				Duration:         &duration,
-				ChargingRateUnit: "A",
-				ChargingSchedulePeriod: []testutil.ChargingSchedulePeriodInput{
-					{
-						StartPeriod:  valueZero,
-						Limit:        limitConfValue,
-						NumberPhases: nil,
-					},
-				},
-				MinChargingRate: nil,
-				StartSchedule:   nil,
-			}),
-		),
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if conf.Status != types.GetCompositeScheduleStatusAccepted {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			types.GetCompositeScheduleStatusAccepted,
-			conf.Status,
-		)
-	}
-
-	if conf.ConnectorId == nil {
-		t.Fatal(connectorIdNotNil)
-	}
-
-	if conf.ScheduleStart == nil {
-		t.Fatal(scheduleStartNotNil)
-	}
-
-	if conf.ChargingSchedule == nil {
-		t.Fatal(chargingScheduleNotNil)
-	}
-}
-
-func TestConf_Invalid_EmptyStatus(t *testing.T) {
-	t.Parallel()
-
-	_, err := gcs.Conf(gcs.ConfInput{
+	_, err := getcompositeschedule.NewConf(getcompositeschedule.ConfFields{
 		Status:           "",
 		ConnectorId:      nil,
 		ScheduleStart:    nil,
-		ChargingSchedule: nil,
+		ChargingSchedule: &chargingSchedule,
 	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "empty status")
-	}
 
-	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(testutil.ErrorWantContains, err, errStatus)
-	}
+	testutil.AssertFields(
+		t, err, types.ErrEmptyValue,
+		"status",
+		"chargingSchedule.chargingRateUnit",
+		"chargingSchedule.chargingSchedulePeriod",
+	)
 }
 
-func TestConf_Invalid_InvalidStatus(t *testing.T) {
+func TestNewConf_InvalidStatus(t *testing.T) {
 	t.Parallel()
 
-	_, err := gcs.Conf(gcs.ConfInput{
+	_, err := getcompositeschedule.NewConf(getcompositeschedule.ConfFields{
 		Status:           "Invalid",
 		ConnectorId:      nil,
 		ScheduleStart:    nil,
 		ChargingSchedule: nil,
 	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "invalid status")
-	}
 
-	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(testutil.ErrorWantContains, err, errStatus)
-	}
-}
-
-func TestConf_Invalid_LowercaseStatus(t *testing.T) {
-	t.Parallel()
-
-	_, err := gcs.Conf(gcs.ConfInput{
-		Status:           "accepted",
-		ConnectorId:      nil,
-		ScheduleStart:    nil,
-		ChargingSchedule: nil,
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "lowercase status")
-	}
-
-	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(testutil.ErrorWantContains, err, errStatus)
-	}
-}
-
-// The spec gives this field the type integer with no other rule, so a
-// negative value is valid.
-func TestConf_Valid_NegativeConnectorId(t *testing.T) {
-	t.Parallel()
-
-	_, err := gcs.Conf(gcs.ConfInput{
-		Status:           "Accepted",
-		ConnectorId:      new(valueNegative),
-		ScheduleStart:    nil,
-		ChargingSchedule: nil,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-}
-
-func TestConf_Invalid_ConnectorIdExceedsMax(t *testing.T) {
-	t.Parallel()
-
-	_, err := gcs.Conf(gcs.ConfInput{
-		Status:           "Accepted",
-		ConnectorId:      new(valueExceedsMax),
-		ScheduleStart:    nil,
-		ChargingSchedule: nil,
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "ConnectorId exceeds max")
-	}
-
-	if !strings.Contains(err.Error(), errConnectorIdConf) {
-		t.Errorf(testutil.ErrorWantContains, err, errConnectorIdConf)
-	}
-}
-
-func TestConf_Invalid_InvalidScheduleStart(t *testing.T) {
-	t.Parallel()
-
-	scheduleStart := invalidTimestamp
-
-	_, err := gcs.Conf(gcs.ConfInput{
-		Status:           "Accepted",
-		ConnectorId:      nil,
-		ScheduleStart:    &scheduleStart,
-		ChargingSchedule: nil,
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "invalid scheduleStart")
-	}
-
-	if !strings.Contains(err.Error(), errScheduleStart) {
-		t.Errorf(testutil.ErrorWantContains, err, errScheduleStart)
-	}
-}
-
-// The zero value of types.ChargingSchedule has no chargingRateUnit and no
-// chargingSchedulePeriod, so the message rejects it.
-func TestConf_Invalid_InvalidChargingSchedule(t *testing.T) {
-	t.Parallel()
-
-	_, err := gcs.Conf(gcs.ConfInput{
-		Status:           "Accepted",
-		ConnectorId:      nil,
-		ScheduleStart:    nil,
-		ChargingSchedule: &types.ChargingSchedule{},
-	})
-	if err == nil {
-		t.Fatal("Conf() error = nil, want error for zero chargingSchedule")
-	}
-
-	if !strings.Contains(err.Error(), errChargingSchedule) {
-		t.Errorf(testutil.ErrorWantContains, err, errChargingSchedule)
-	}
-}
-
-func TestConf_Invalid_MultipleErrors(t *testing.T) {
-	t.Parallel()
-
-	scheduleStart := invalidTimestamp
-
-	_, err := gcs.Conf(gcs.ConfInput{
-		Status:           "Invalid",
-		ConnectorId:      new(testutil.Int32Overflow),
-		ScheduleStart:    &scheduleStart,
-		ChargingSchedule: &types.ChargingSchedule{},
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "multiple invalid fields")
-	}
-
-	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(testutil.ErrorWantContains, err, errStatus)
-	}
-
-	if !strings.Contains(err.Error(), errConnectorIdConf) {
-		t.Errorf(testutil.ErrorWantContains, err, errConnectorIdConf)
-	}
-
-	if !strings.Contains(err.Error(), errScheduleStart) {
-		t.Errorf(testutil.ErrorWantContains, err, errScheduleStart)
-	}
-
-	if !strings.Contains(err.Error(), errChargingSchedule) {
-		t.Errorf(testutil.ErrorWantContains, err, errChargingSchedule)
-	}
+	testutil.AssertFields(t, err, types.ErrInvalidValue, "status")
 }

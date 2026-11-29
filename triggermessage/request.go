@@ -2,133 +2,89 @@ package triggermessage
 
 import (
 	"errors"
-	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/internal/check"
+	"github.com/aasanchez/ocpp16messages/internal/clone"
 	types "github.com/aasanchez/ocpp16types"
 )
 
-// Rules of chapter 6 that this file checks.
 const (
 	// sectionReq is the section of TriggerMessage.req in OCPP 1.6.
 	sectionReq = "6.51"
-	// ruleConnectorId is the spec text of the connectorId rule in section
-	// 6.51.
+	// ruleConnectorId is the spec rule of connectorId (section 6.51).
 	ruleConnectorId = "integer connectorId > 0"
 )
 
-const (
-	// errCountZero is the empty error count.
-	errCountZero = 0
-)
-
-// ReqInput represents the raw input data for creating a TriggerMessage.req
-// message. The constructor Req validates all fields automatically.
-type ReqInput struct {
-	// Required: The type of message to trigger.
-	RequestedMessage string
-	// Optional: The id of the connector for which the message applies.
-	// If absent, applies to the Charge Point as a whole.
-	ConnectorId *int
-}
-
-// ReqMessage represents an OCPP 1.6 TriggerMessage.req message.
-type ReqMessage struct {
+// ReqFields holds the fields of a TriggerMessage.req message (section 6.51).
+// Build each field with its constructor in ocpp16types.
+type ReqFields struct {
+	// RequestedMessage is requestedMessage, MessageTrigger, 1..1. Spec:
+	// "Required."
 	RequestedMessage types.MessageTrigger
-	ConnectorId      *types.Integer
+	// ConnectorId is connectorId, integer connectorId > 0, 0..1. Spec:
+	// "Optional. Only filled in when request applies to a specific connector."
+	ConnectorId *types.Integer
 }
 
-// reqValidation holds validated fields during Req construction.
-type reqValidation struct {
+// Req is the OCPP 1.6 TriggerMessage.req message, sent by the Central System
+// to the Charge Point.
+//
+// Fields: requestedMessage ([types.MessageTrigger], 1..1) and connectorId
+// ([types.Integer], 0..1).
+//
+// Spec: OCPP 1.6 Edition 2, section 6.51 TriggerMessage.req.
+type Req struct {
 	requestedMessage types.MessageTrigger
-	connectorId      types.Integer
+	connectorId      *types.Integer
 }
 
-// Req creates a TriggerMessage.req message from the given input.
-// It validates all fields and accumulates all errors, returning them together.
-// Returns an error if:
-//   - RequestedMessage is not a valid MessageTrigger value
-//   - ConnectorId (if provided) is outside the signed 32-bit range
-//   - ConnectorId (if provided) is 0 or negative (section 6.51:
-//     "integer connectorId > 0")
-func Req(input ReqInput) (ReqMessage, error) {
-	validated, errs := validateReqInput(input)
-
-	if len(errs) > errCountZero {
-		return ReqMessage{}, errors.Join(errs...)
-	}
-
-	return buildReqMessage(input, validated), nil
-}
-
-// validateReqInput validates all fields in ReqInput and returns validated
-// values along with any errors.
-func validateReqInput(input ReqInput) (reqValidation, []error) {
-	var errs []error
-
-	var validated reqValidation
-
-	// Validate required field
-	validated.requestedMessage, errs = validateRequestedMessage(
-		input.RequestedMessage,
-		errs,
+// NewReq returns the TriggerMessage.req message with the given fields. It
+// returns an error, a join of [*types.ValidationError] values, if:
+//   - requestedMessage is empty (the error wraps [types.ErrEmptyValue]) or
+//     not a value of MessageTrigger (the error wraps
+//     [types.ErrInvalidValue]).
+//   - connectorId is present and 0 or less (rule "integer connectorId >
+//     0"). The error wraps [types.ErrInvalidValue].
+func NewReq(fields ReqFields) (Req, error) {
+	err := errors.Join(
+		check.RequiredEnum(
+			"requestedMessage", "MessageTrigger", fields.RequestedMessage,
+			sectionReq, "7.32",
+		),
+		checkConnectorId(fields.ConnectorId),
 	)
-
-	// Validate optional field
-	if input.ConnectorId != nil {
-		validated.connectorId, errs = validateConnectorId(
-			*input.ConnectorId,
-			errs,
-		)
-	}
-
-	return validated, errs
-}
-
-// validateRequestedMessage validates the requestedMessage field.
-func validateRequestedMessage(
-	requestedMessage string,
-	errs []error,
-) (types.MessageTrigger, []error) {
-	messageTrigger := types.MessageTrigger(requestedMessage)
-
-	if !messageTrigger.IsValid() {
-		return "", append(
-			errs,
-			fmt.Errorf("requestedMessage: %w", types.ErrInvalidValue),
-		)
-	}
-
-	return messageTrigger, errs
-}
-
-// validateConnectorId validates the connectorId field.
-func validateConnectorId(
-	connectorId int, errs []error,
-) (types.Integer, []error) {
-	val, err := types.NewInteger(connectorId)
 	if err != nil {
-		return types.Integer{}, append(errs, fmt.Errorf("connectorId: %w", err))
+		return Req{}, err
 	}
 
-	err = check.AboveZero("connectorId", val, ruleConnectorId, sectionReq)
-	if err != nil {
-		return types.Integer{}, append(errs, err)
-	}
-
-	return val, errs
+	return Req{
+		requestedMessage: fields.RequestedMessage,
+		connectorId:      clone.Pointer(fields.ConnectorId),
+	}, nil
 }
 
-// buildReqMessage constructs the final ReqMessage with validated fields.
-func buildReqMessage(input ReqInput, validated reqValidation) ReqMessage {
-	msg := ReqMessage{
-		RequestedMessage: validated.requestedMessage,
-		ConnectorId:      nil,
+// checkConnectorId checks the rule "integer connectorId > 0" when the message
+// has a connectorId.
+func checkConnectorId(connectorId *types.Integer) error {
+	if connectorId == nil {
+		return nil
 	}
 
-	if input.ConnectorId != nil {
-		msg.ConnectorId = &validated.connectorId
-	}
+	return check.AboveZero(
+		"connectorId", *connectorId, ruleConnectorId, sectionReq,
+	)
+}
 
-	return msg
+// RequestedMessage returns requestedMessage (section 6.51), the message that
+// the Central System asks the Charge Point to send. The spec gives the field
+// no other description.
+func (r Req) RequestedMessage() types.MessageTrigger {
+	return r.requestedMessage
+}
+
+// ConnectorId returns a copy of connectorId (section 6.51), or nil when the
+// message has none: "Only filled in when request applies to a specific
+// connector."
+func (r Req) ConnectorId() *types.Integer {
+	return clone.Pointer(r.connectorId)
 }

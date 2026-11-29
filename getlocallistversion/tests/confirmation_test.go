@@ -7,97 +7,18 @@ import (
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
 )
 
-const (
-	testVersionPositive  = 5
-	testVersionUnsupport = -1
-	testVersionEmpty     = 0
-	testVersionOverflow  = 2147483648
-)
+// listVersion -1 means that the Charge Point has no list, and 0 that the
+// list is empty (errata v4.0, item 3.52), so both are valid here.
+const noList = -1
 
-func TestConf_Valid_PositiveVersion(t *testing.T) {
+func TestNewConf(t *testing.T) {
 	t.Parallel()
 
-	conf, err := getlocallistversion.Conf(getlocallistversion.ConfInput{
-		ListVersion: testVersionPositive,
+	conf := getlocallistversion.NewConf(getlocallistversion.ConfFields{
+		ListVersion: testutil.Integer(noList),
 	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
 
-	if conf.ListVersion.Value() != testVersionPositive {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			testVersionPositive,
-			conf.ListVersion.Value(),
-		)
-	}
-}
-
-func TestConf_Valid_UnsupportedVersion(t *testing.T) {
-	t.Parallel()
-
-	conf, err := getlocallistversion.Conf(getlocallistversion.ConfInput{
-		ListVersion: testVersionUnsupport,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if conf.ListVersion.Value() != int32(testVersionUnsupport) {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			int32(testVersionUnsupport),
-			conf.ListVersion.Value(),
-		)
-	}
-}
-
-func TestConf_Valid_EmptyListVersion(t *testing.T) {
-	t.Parallel()
-
-	conf, err := getlocallistversion.Conf(getlocallistversion.ConfInput{
-		ListVersion: testVersionEmpty,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if conf.ListVersion.Value() != int32(testVersionEmpty) {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			int32(testVersionEmpty),
-			conf.ListVersion.Value(),
-		)
-	}
-}
-
-func TestConf_Valid_ZeroValue(t *testing.T) {
-	t.Parallel()
-
-	conf, err := getlocallistversion.Conf(getlocallistversion.ConfInput{
-		ListVersion: testVersionEmpty,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if conf.ListVersion.Value() != testVersionEmpty {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			testVersionEmpty,
-			conf.ListVersion.Value(),
-		)
-	}
-}
-
-func TestConf_InvalidListVersion_ExceedsInt32(t *testing.T) {
-	t.Parallel()
-
-	// Value exceeds int32 max (2147483647), should cause overflow error
-	_, err := getlocallistversion.Conf(getlocallistversion.ConfInput{
-		ListVersion: testVersionOverflow,
-	})
-	if err == nil {
-		t.Error("Conf() error = nil, want error for int32 overflow")
+	if got := conf.ListVersion().Value(); got != noList {
+		t.Errorf(testutil.ErrorMismatchValue, noList, got)
 	}
 }

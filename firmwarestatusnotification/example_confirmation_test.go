@@ -6,17 +6,12 @@ import (
 	fsn "github.com/aasanchez/ocpp16messages/firmwarestatusnotification"
 )
 
-// ExampleConf demonstrates creating a valid FirmwareStatusNotification.conf
-// message. This message has no fields per OCPP 1.6 specification.
-func ExampleConf() {
-	_, err := fsn.Conf(fsn.ConfInput{})
-	if err != nil {
-		fmt.Println(err)
+// ExampleNewConf builds a FirmwareStatusNotification.conf message. It has no
+// fields.
+func ExampleNewConf() {
+	conf := fsn.NewConf()
 
-		return
-	}
-
-	fmt.Println("Confirmation created successfully")
+	fmt.Printf("%+v\n", conf)
 	// Output:
-	// Confirmation created successfully
+	// {}
 }

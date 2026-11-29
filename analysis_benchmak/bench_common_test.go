@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
@@ -30,11 +31,8 @@ var (
 	errPrimitiveTooLong      = errors.New("parentIdTag exceeds max length")
 	errPrimitiveBadASCII     = errors.New("parentIdTag contains invalid ASCII")
 	errPrimitiveInvalidRange = errors.New("value out of uint16 range")
+	errPrimitiveDuplicate    = errors.New("idTag is not unique")
 )
-
-type primitiveIdTagInfo struct {
-	ParentIdTag *string
-}
 
 type primitiveStartTransactionReq struct {
 	ConnectorId   int
@@ -56,18 +54,6 @@ type primitiveSendLocalListReq struct {
 
 type primitiveGetConfigurationReq struct {
 	Key []string
-}
-
-func makeAuthorizationInputs(size int) []testutil.AuthorizationDataInput {
-	entries := make([]testutil.AuthorizationDataInput, 0, size)
-
-	for index := 0; index < size; index++ {
-		entries = append(entries, testutil.AuthorizationDataInput{
-			IdTag: "TAG-" + strconv.Itoa(index),
-		})
-	}
-
-	return entries
 }
 
 func makePrimitiveAuthorizationInputs(size int) []primitiveAuthorizationDataInput {
@@ -196,14 +182,25 @@ func validatePrimitiveSendLocalListReq(input primitiveSendLocalListReq) error {
 		return fmt.Errorf("updateType: %w", types.ErrInvalidValue)
 	}
 
-	if input.LocalAuthorizationList == nil {
-		return nil
+	if input.ListVersion == 0 {
+		return fmt.Errorf("listVersion: %w", types.ErrInvalidValue)
 	}
+
+	seen := make(map[string]struct{}, len(input.LocalAuthorizationList))
 
 	for index, entry := range input.LocalAuthorizationList {
 		if err := validatePrimitiveCiString20(entry.IdTag); err != nil {
 			return fmt.Errorf("localAuthorizationList[%d]: %w", index, err)
 		}
+
+		key := strings.ToLower(entry.IdTag)
+		if _, ok := seen[key]; ok {
+			return fmt.Errorf(
+				"localAuthorizationList[%d]: %w", index, errPrimitiveDuplicate,
+			)
+		}
+
+		seen[key] = struct{}{}
 	}
 
 	return nil

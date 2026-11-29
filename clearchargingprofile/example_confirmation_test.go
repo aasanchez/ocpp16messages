@@ -4,13 +4,14 @@ import (
 	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/clearchargingprofile"
+	types "github.com/aasanchez/ocpp16types"
 )
 
-// ExampleConf demonstrates creating a valid ClearChargingProfile.conf message
-// with an Accepted status.
-func ExampleConf() {
-	conf, err := clearchargingprofile.Conf(clearchargingprofile.ConfInput{
-		Status: "Accepted",
+// ExampleNewConf builds a ClearChargingProfile.conf message with status
+// Accepted.
+func ExampleNewConf() {
+	conf, err := clearchargingprofile.NewConf(clearchargingprofile.ConfFields{
+		Status: types.ClearChargingProfileStatusAccepted,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -18,50 +19,23 @@ func ExampleConf() {
 		return
 	}
 
-	fmt.Println("Status:", conf.Status.String())
+	fmt.Println("status:", conf.Status())
 	// Output:
-	// Status: Accepted
+	// status: Accepted
 }
 
-// ExampleConf_unknown demonstrates creating a ClearChargingProfile.conf message
-// with an Unknown status.
-func ExampleConf_unknown() {
-	conf, err := clearchargingprofile.Conf(clearchargingprofile.ConfInput{
-		Status: "Unknown",
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println("Status:", conf.Status.String())
-	// Output:
-	// Status: Unknown
-}
-
-// ExampleConf_invalidStatus demonstrates the error returned when
-// an invalid status is provided.
-func ExampleConf_invalidStatus() {
-	_, err := clearchargingprofile.Conf(clearchargingprofile.ConfInput{
+// ExampleNewConf_invalidStatus shows the error for a status that is not a
+// value of ClearChargingProfileStatus. Use
+// [types.ParseClearChargingProfileStatus] to turn text into a
+// ClearChargingProfileStatus.
+func ExampleNewConf_invalidStatus() {
+	_, err := clearchargingprofile.NewConf(clearchargingprofile.ConfFields{
 		Status: "Invalid",
 	})
-	if err != nil {
-		fmt.Println("Error: invalid status")
-	}
-	// Output:
-	// Error: invalid status
-}
 
-// ExampleConf_emptyStatus demonstrates the error returned when
-// an empty status is provided.
-func ExampleConf_emptyStatus() {
-	_, err := clearchargingprofile.Conf(clearchargingprofile.ConfInput{
-		Status: "",
-	})
-	if err != nil {
-		fmt.Println("Error: invalid status")
+	for _, validationErr := range types.ValidationErrors(err) {
+		fmt.Println(validationErr.Field, validationErr.Section)
 	}
 	// Output:
-	// Error: invalid status
+	// status 7.21
 }

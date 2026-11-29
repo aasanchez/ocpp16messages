@@ -4,13 +4,13 @@ import (
 	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/reservenow"
+	types "github.com/aasanchez/ocpp16types"
 )
 
-// ExampleConf demonstrates creating a valid ReserveNow.conf message with
-// Accepted status.
-func ExampleConf() {
-	conf, err := reservenow.Conf(reservenow.ConfInput{
-		Status: "Accepted",
+// ExampleNewConf builds a ReserveNow.conf message with status Accepted.
+func ExampleNewConf() {
+	conf, err := reservenow.NewConf(reservenow.ConfFields{
+		Status: types.ReservationStatusAccepted,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -18,37 +18,22 @@ func ExampleConf() {
 		return
 	}
 
-	fmt.Println("Status:", conf.Status.String())
+	fmt.Println("status:", conf.Status())
 	// Output:
-	// Status: Accepted
+	// status: Accepted
 }
 
-// ExampleConf_occupied demonstrates creating a ReserveNow.conf message with
-// Occupied status.
-func ExampleConf_occupied() {
-	conf, err := reservenow.Conf(reservenow.ConfInput{
-		Status: "Occupied",
+// ExampleNewConf_invalidStatus shows the error for a status that is not a
+// value of ReservationStatus. Use [types.ParseReservationStatus] to turn text
+// into a ReservationStatus.
+func ExampleNewConf_invalidStatus() {
+	_, err := reservenow.NewConf(reservenow.ConfFields{
+		Status: "Invalid",
 	})
-	if err != nil {
-		fmt.Println(err)
 
-		return
-	}
-
-	fmt.Println("Status:", conf.Status.String())
-	// Output:
-	// Status: Occupied
-}
-
-// ExampleConf_invalidStatus demonstrates the error returned when an invalid
-// status is provided.
-func ExampleConf_invalidStatus() {
-	_, err := reservenow.Conf(reservenow.ConfInput{
-		Status: "Unknown",
-	})
-	if err != nil {
-		fmt.Println("status: invalid value")
+	for _, validationErr := range types.ValidationErrors(err) {
+		fmt.Println(validationErr.Field, validationErr.Section)
 	}
 	// Output:
-	// status: invalid value
+	// status 7.40
 }

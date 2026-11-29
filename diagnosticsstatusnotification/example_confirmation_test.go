@@ -6,17 +6,12 @@ import (
 	dsn "github.com/aasanchez/ocpp16messages/diagnosticsstatusnotification"
 )
 
-// ExampleConf demonstrates creating a valid DiagnosticsStatusNotification.conf
-// message. This message has no fields per OCPP 1.6 specification.
-func ExampleConf() {
-	_, err := dsn.Conf(dsn.ConfInput{})
-	if err != nil {
-		fmt.Println(err)
+// ExampleNewConf builds a DiagnosticsStatusNotification.conf message. It has
+// no fields.
+func ExampleNewConf() {
+	conf := dsn.NewConf()
 
-		return
-	}
-
-	fmt.Println("Confirmation created successfully")
+	fmt.Printf("%+v\n", conf)
 	// Output:
-	// Confirmation created successfully
+	// {}
 }

@@ -1,34 +1,53 @@
 package setchargingprofile
 
 import (
-	"fmt"
-
+	"github.com/aasanchez/ocpp16messages/internal/check"
 	types "github.com/aasanchez/ocpp16types"
 )
 
-// ConfInput represents the raw input data for creating a
-// SetChargingProfile.conf message.
-// The constructor Conf validates all fields automatically.
-type ConfInput struct {
-	// Required: ChargingProfileStatus value indicating whether the Charge
-	// Point has been able to process the message successfully.
-	Status string
-}
+// sectionConf is the section of SetChargingProfile.conf in OCPP 1.6.
+const sectionConf = "6.44"
 
-// ConfMessage represents an OCPP 1.6 SetChargingProfile.conf message.
-type ConfMessage struct {
+// ConfFields holds the fields of a SetChargingProfile.conf message (section
+// 6.44).
+type ConfFields struct {
+	// Status is status, ChargingProfileStatus, 1..1. Spec: "Required. Returns
+	// whether the Charge Point has been able to process the message
+	// successfully. This does not guarantee the schedule will be followed to
+	// the letter. There might be other constraints the Charge Point may need
+	// to take into account."
 	Status types.ChargingProfileStatus
 }
 
-// Conf creates a SetChargingProfile.conf message from the given input.
-// It validates all fields and returns an error if:
-//   - Status is not a valid ChargingProfileStatus value
-func Conf(input ConfInput) (ConfMessage, error) {
-	status := types.ChargingProfileStatus(input.Status)
+// Conf is the OCPP 1.6 SetChargingProfile.conf message, sent by the Charge
+// Point to the Central System in response to a SetChargingProfile.req message.
+//
+// Fields: status ([types.ChargingProfileStatus], 1..1).
+//
+// Spec: OCPP 1.6 Edition 2, section 6.44 SetChargingProfile.conf.
+type Conf struct {
+	status types.ChargingProfileStatus
+}
 
-	if !status.IsValid() {
-		return ConfMessage{}, fmt.Errorf("status: %w", types.ErrInvalidValue)
+// NewConf returns the SetChargingProfile.conf message with the given fields,
+// or a [*types.ValidationError] for the Field "status" if status is empty (it
+// wraps [types.ErrEmptyValue]) or not a value of ChargingProfileStatus (it
+// wraps [types.ErrInvalidValue]).
+func NewConf(fields ConfFields) (Conf, error) {
+	err := check.RequiredEnum(
+		"status", "ChargingProfileStatus", fields.Status, sectionConf, "7.11",
+	)
+	if err != nil {
+		return Conf{}, err
 	}
 
-	return ConfMessage{Status: status}, nil
+	return Conf{status: fields.Status}, nil
+}
+
+// Status returns status (section 6.44): "Returns whether the Charge Point has
+// been able to process the message successfully. This does not guarantee the
+// schedule will be followed to the letter. There might be other constraints
+// the Charge Point may need to take into account."
+func (c Conf) Status() types.ChargingProfileStatus {
+	return c.status
 }

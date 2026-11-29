@@ -45,4 +45,17 @@
 //   - StartTransaction and StopTransaction are not supported via
 //     TriggerMessage because they represent state transitions rather than
 //     current state.
+//
+// # Messages
+//
+// Each message is an immutable value: its fields are unexported, and each field
+// has an accessor with the spec name. An optional field is a pointer, and nil
+// means that the message does not have the field. The constructors copy
+// pointers and slices, and the accessors return copies.
+//
+// Build TriggerMessage.req with [NewReq] and [ReqFields]. NewReq returns an
+// error if requestedMessage is not a value of MessageTrigger (section 7.32), or
+// if connectorId is present and not more than 0 (section 6.51). Build
+// TriggerMessage.conf with [NewConf] and [ConfFields]. NewConf returns an error
+// if status is not a value of TriggerMessageStatus (section 7.44).
 package triggermessage
