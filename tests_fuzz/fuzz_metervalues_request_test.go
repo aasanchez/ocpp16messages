@@ -66,11 +66,11 @@ func FuzzMeterValuesReq(f *testing.F) {
 			return
 		}
 
-		if connectorId < 0 || connectorId > math.MaxUint16 {
+		if connectorId < 0 || connectorId > math.MaxInt32 {
 			t.Fatalf("Req succeeded with connectorId=%d", connectorId)
 		}
 
-		if got := req.ConnectorId.Value(); got != uint16(connectorId) {
+		if got := req.ConnectorId.Value(); got != uint32(connectorId) {
 			t.Fatalf("ConnectorId = %d, want %d", got, connectorId)
 		}
 
@@ -79,11 +79,11 @@ func FuzzMeterValuesReq(f *testing.F) {
 				t.Fatal("TransactionId = nil, want non-nil")
 			}
 
-			if transactionId < 0 || transactionId > math.MaxUint16 {
+			if transactionId < 0 || transactionId > math.MaxInt32 {
 				t.Fatalf("Req succeeded with transactionId=%d", transactionId)
 			}
 
-			if got := req.TransactionId.Value(); got != uint16(transactionId) {
+			if got := req.TransactionId.Value(); got != uint32(transactionId) {
 				t.Fatalf("TransactionId = %d, want %d", got, transactionId)
 			}
 		} else if req.TransactionId != nil {

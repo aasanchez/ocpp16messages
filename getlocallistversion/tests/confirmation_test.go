@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/getlocallistversion"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -21,12 +22,12 @@ func TestConf_Valid_PositiveVersion(t *testing.T) {
 		ListVersion: testVersionPositive,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.ListVersion.Value() != testVersionPositive {
 		t.Errorf(
-			types.ErrorMismatchValue,
+			testutil.ErrorMismatchValue,
 			testVersionPositive,
 			conf.ListVersion.Value(),
 		)
@@ -40,12 +41,12 @@ func TestConf_Valid_UnsupportedVersion(t *testing.T) {
 		ListVersion: testVersionUnsupport,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.ListVersion.Value() != types.ListVersionUnsupported {
 		t.Errorf(
-			types.ErrorMismatchValue,
+			testutil.ErrorMismatchValue,
 			types.ListVersionUnsupported,
 			conf.ListVersion.Value(),
 		)
@@ -63,12 +64,12 @@ func TestConf_Valid_EmptyListVersion(t *testing.T) {
 		ListVersion: testVersionEmpty,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.ListVersion.Value() != types.ListVersionEmpty {
 		t.Errorf(
-			types.ErrorMismatchValue,
+			testutil.ErrorMismatchValue,
 			types.ListVersionEmpty,
 			conf.ListVersion.Value(),
 		)
@@ -86,12 +87,12 @@ func TestConf_Valid_ZeroValue(t *testing.T) {
 		ListVersion: testVersionEmpty,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.ListVersion.Value() != testVersionEmpty {
 		t.Errorf(
-			types.ErrorMismatchValue,
+			testutil.ErrorMismatchValue,
 			testVersionEmpty,
 			conf.ListVersion.Value(),
 		)

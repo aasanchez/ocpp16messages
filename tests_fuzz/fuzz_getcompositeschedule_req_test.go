@@ -48,19 +48,19 @@ func FuzzGetCompositeScheduleReq(f *testing.F) {
 			return
 		}
 
-		if connectorId < 0 || connectorId > math.MaxUint16 {
+		if connectorId < 0 || connectorId > math.MaxInt32 {
 			t.Fatalf("Req succeeded with connectorId=%d", connectorId)
 		}
 
-		if duration < 0 || duration > math.MaxUint16 {
+		if duration < 0 || duration > math.MaxInt32 {
 			t.Fatalf("Req succeeded with duration=%d", duration)
 		}
 
-		if got := req.ConnectorId.Value(); got != uint16(connectorId) {
+		if got := req.ConnectorId.Value(); got != uint32(connectorId) {
 			t.Fatalf("ConnectorId = %d, want %d", got, connectorId)
 		}
 
-		if got := req.Duration.Value(); got != uint16(duration) {
+		if got := req.Duration.Value(); got != uint32(duration) {
 			t.Fatalf("Duration = %d, want %d", got, duration)
 		}
 

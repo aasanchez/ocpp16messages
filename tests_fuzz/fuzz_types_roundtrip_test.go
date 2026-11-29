@@ -3,6 +3,7 @@
 package fuzz
 
 import (
+	"math"
 	"strconv"
 	"testing"
 	"time"
@@ -14,8 +15,8 @@ func FuzzCiStringRoundTrip(f *testing.F) {
 	f.Add("hello")
 	f.Add("")
 	f.Add("a")
-	f.Add("12345678901234567890") // 20
-	f.Add("1234567890123456789012345") // 25
+	f.Add("12345678901234567890")                               // 20
+	f.Add("1234567890123456789012345")                          // 25
 	f.Add("12345678901234567890123456789012345678901234567890") // 50
 
 	f.Fuzz(func(t *testing.T, input string) {
@@ -195,9 +196,9 @@ func FuzzDateTimeRoundTrip(f *testing.F) {
 func FuzzIntegerRoundTrip(f *testing.F) {
 	f.Add(0)
 	f.Add(1)
-	f.Add(65535)
+	f.Add(math.MaxInt32)
 	f.Add(-1)
-	f.Add(65536)
+	f.Add(math.MaxInt32 + 1)
 
 	f.Fuzz(func(t *testing.T, value int) {
 		integer, err := types.NewInteger(value)
@@ -217,7 +218,7 @@ func FuzzIntegerRoundTrip(f *testing.F) {
 		}
 
 		// String() must parse back to same value
-		parsed, parseErr := strconv.ParseUint(first, 10, 16)
+		parsed, parseErr := strconv.ParseUint(first, 10, 32)
 		if parseErr != nil {
 			t.Fatalf(
 				"String() %q not parseable: %v",
@@ -225,7 +226,7 @@ func FuzzIntegerRoundTrip(f *testing.F) {
 			)
 		}
 
-		if uint16(parsed) != integer.Value() {
+		if uint32(parsed) != integer.Value() {
 			t.Fatalf(
 				"round-trip: parsed %d != Value() %d",
 				parsed, integer.Value(),

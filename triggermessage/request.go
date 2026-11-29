@@ -38,7 +38,7 @@ type reqValidation struct {
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
 //   - RequestedMessage is not a valid MessageTrigger value
-//   - ConnectorId (if provided) is negative or exceeds uint16 max value (65535)
+//   - ConnectorId (if provided) is negative or exceeds 2147483647
 func Req(input ReqInput) (ReqMessage, error) {
 	validated, errs := validateReqInput(input)
 

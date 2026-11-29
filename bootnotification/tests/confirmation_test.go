@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	bn "github.com/aasanchez/ocpp16messages/bootnotification"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -30,11 +31,11 @@ func TestConf_ValidAccepted(t *testing.T) {
 		Interval:    validInterval,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status.String() != statusAccepted {
-		t.Errorf(types.ErrorMismatch, statusAccepted, conf.Status.String())
+		t.Errorf(testutil.ErrorMismatch, statusAccepted, conf.Status.String())
 	}
 }
 
@@ -47,11 +48,11 @@ func TestConf_ValidPending(t *testing.T) {
 		Interval:    validInterval,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status.String() != statusPending {
-		t.Errorf(types.ErrorMismatch, statusPending, conf.Status.String())
+		t.Errorf(testutil.ErrorMismatch, statusPending, conf.Status.String())
 	}
 }
 
@@ -64,11 +65,11 @@ func TestConf_ValidRejected(t *testing.T) {
 		Interval:    validInterval,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status.String() != statusRejected {
-		t.Errorf(types.ErrorMismatch, statusRejected, conf.Status.String())
+		t.Errorf(testutil.ErrorMismatch, statusRejected, conf.Status.String())
 	}
 }
 
@@ -81,7 +82,7 @@ func TestConf_InvalidStatus(t *testing.T) {
 		Interval:    validInterval,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "invalid status")
+		t.Errorf(testutil.ErrorWantNil, "invalid status")
 	}
 
 	if !errors.Is(err, types.ErrInvalidValue) {
@@ -98,7 +99,7 @@ func TestConf_EmptyStatus(t *testing.T) {
 		Interval:    validInterval,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "empty status")
+		t.Errorf(testutil.ErrorWantNil, "empty status")
 	}
 
 	if !errors.Is(err, types.ErrInvalidValue) {
@@ -115,11 +116,11 @@ func TestConf_InvalidCurrentTime(t *testing.T) {
 		Interval:    validInterval,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "invalid currentTime")
+		t.Errorf(testutil.ErrorWantNil, "invalid currentTime")
 	}
 
 	if !strings.Contains(err.Error(), errCurrentTime) {
-		t.Errorf(types.ErrorWantContains, err, errCurrentTime)
+		t.Errorf(testutil.ErrorWantContains, err, errCurrentTime)
 	}
 }
 
@@ -132,11 +133,11 @@ func TestConf_EmptyCurrentTime(t *testing.T) {
 		Interval:    validInterval,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "empty currentTime")
+		t.Errorf(testutil.ErrorWantNil, "empty currentTime")
 	}
 
 	if !strings.Contains(err.Error(), errCurrentTime) {
-		t.Errorf(types.ErrorWantContains, err, errCurrentTime)
+		t.Errorf(testutil.ErrorWantContains, err, errCurrentTime)
 	}
 }
 
@@ -149,11 +150,11 @@ func TestConf_NegativeInterval(t *testing.T) {
 		Interval:    -1,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "negative interval")
+		t.Errorf(testutil.ErrorWantNil, "negative interval")
 	}
 
 	if !strings.Contains(err.Error(), errInterval) {
-		t.Errorf(types.ErrorWantContains, err, errInterval)
+		t.Errorf(testutil.ErrorWantContains, err, errInterval)
 	}
 }
 
@@ -163,14 +164,14 @@ func TestConf_IntervalTooLarge(t *testing.T) {
 	_, err := bn.Conf(bn.ConfInput{
 		Status:      statusAccepted,
 		CurrentTime: validTime,
-		Interval:    70000, // exceeds uint16 max (65535)
+		Interval:    2147483648, // exceeds the Integer maximum (2147483647)
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "interval too large")
+		t.Errorf(testutil.ErrorWantNil, "interval too large")
 	}
 
 	if !strings.Contains(err.Error(), errInterval) {
-		t.Errorf(types.ErrorWantContains, err, errInterval)
+		t.Errorf(testutil.ErrorWantContains, err, errInterval)
 	}
 }
 
@@ -183,7 +184,7 @@ func TestConf_ZeroInterval(t *testing.T) {
 		Interval:    0,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Interval.Value() != zeroInterval {
@@ -210,15 +211,15 @@ func TestConf_MultipleErrors(t *testing.T) {
 	errStr := err.Error()
 
 	if !strings.Contains(errStr, errStatus) {
-		t.Errorf(types.ErrorWantContains, err, errStatus)
+		t.Errorf(testutil.ErrorWantContains, err, errStatus)
 	}
 
 	if !strings.Contains(errStr, errCurrentTime) {
-		t.Errorf(types.ErrorWantContains, err, errCurrentTime)
+		t.Errorf(testutil.ErrorWantContains, err, errCurrentTime)
 	}
 
 	if !strings.Contains(errStr, errInterval) {
-		t.Errorf(types.ErrorWantContains, err, errInterval)
+		t.Errorf(testutil.ErrorWantContains, err, errInterval)
 	}
 }
 

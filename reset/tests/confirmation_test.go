@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	"github.com/aasanchez/ocpp16messages/reset"
 	types "github.com/aasanchez/ocpp16types"
 )
@@ -17,12 +18,12 @@ func TestConf_Valid_Accepted(t *testing.T) {
 
 	conf, err := reset.Conf(reset.ConfInput{Status: "Accepted"})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status != types.ResetStatusAccepted {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.ResetStatusAccepted,
 			conf.Status,
 		)
@@ -34,12 +35,12 @@ func TestConf_Valid_Rejected(t *testing.T) {
 
 	conf, err := reset.Conf(reset.ConfInput{Status: "Rejected"})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status != types.ResetStatusRejected {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.ResetStatusRejected,
 			conf.Status,
 		)
@@ -51,11 +52,11 @@ func TestConf_EmptyStatus(t *testing.T) {
 
 	_, err := reset.Conf(reset.ConfInput{Status: ""})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "empty status")
+		t.Errorf(testutil.ErrorWantNil, "empty status")
 	}
 
 	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(types.ErrorWantContains, err, errStatus)
+		t.Errorf(testutil.ErrorWantContains, err, errStatus)
 	}
 }
 
@@ -64,11 +65,11 @@ func TestConf_InvalidStatus_Unknown(t *testing.T) {
 
 	_, err := reset.Conf(reset.ConfInput{Status: "Unknown"})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "unknown status")
+		t.Errorf(testutil.ErrorWantNil, "unknown status")
 	}
 
 	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(types.ErrorWantContains, err, errStatus)
+		t.Errorf(testutil.ErrorWantContains, err, errStatus)
 	}
 }
 
@@ -77,11 +78,11 @@ func TestConf_InvalidStatus_Lowercase(t *testing.T) {
 
 	_, err := reset.Conf(reset.ConfInput{Status: "accepted"})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "lowercase status")
+		t.Errorf(testutil.ErrorWantNil, "lowercase status")
 	}
 
 	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(types.ErrorWantContains, err, errStatus)
+		t.Errorf(testutil.ErrorWantContains, err, errStatus)
 	}
 }
 
@@ -90,10 +91,10 @@ func TestConf_InvalidStatus_Pending(t *testing.T) {
 
 	_, err := reset.Conf(reset.ConfInput{Status: "Pending"})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "Pending (invalid for Reset)")
+		t.Errorf(testutil.ErrorWantNil, "Pending (invalid for Reset)")
 	}
 
 	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(types.ErrorWantContains, err, errStatus)
+		t.Errorf(testutil.ErrorWantContains, err, errStatus)
 	}
 }

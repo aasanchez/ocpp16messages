@@ -39,8 +39,8 @@ type ReqMessage struct {
 // Req creates a ReserveNow.req message from the given input.
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
-//   - ReservationId is negative or exceeds uint16 max value (65535)
-//   - ConnectorId is negative or exceeds uint16 max value (65535)
+//   - ReservationId is negative or exceeds 2147483647
+//   - ConnectorId is negative or exceeds 2147483647
 //   - IdTag is empty
 //   - IdTag exceeds 20 characters
 //   - IdTag contains non-printable ASCII characters

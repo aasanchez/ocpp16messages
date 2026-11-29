@@ -15,8 +15,8 @@ func FuzzNewInteger(f *testing.F) {
 	f.Add(0)
 	f.Add(1)
 	f.Add(-1)
-	f.Add(int(math.MaxUint16))
-	f.Add(int(math.MaxUint16) + 1)
+	f.Add(math.MaxInt32)
+	f.Add(math.MaxInt32 + 1)
 	f.Add(math.MaxInt)
 	f.Add(math.MinInt)
 
@@ -30,20 +30,20 @@ func FuzzNewInteger(f *testing.F) {
 			return
 		}
 
-		if value < 0 || value > math.MaxUint16 {
+		if value < 0 || value > math.MaxInt32 {
 			t.Fatalf("NewInteger succeeded with value=%d", value)
 		}
 
-		if got := integer.Value(); got != uint16(value) {
+		if got := integer.Value(); got != uint32(value) {
 			t.Fatalf("Value() = %d, want %d", got, value)
 		}
 
-		parsed, parseErr := strconv.ParseUint(integer.String(), 10, 16)
+		parsed, parseErr := strconv.ParseUint(integer.String(), 10, 32)
 		if parseErr != nil {
 			t.Fatalf("String() not parseable: %v", parseErr)
 		}
 
-		if uint16(parsed) != integer.Value() {
+		if uint32(parsed) != integer.Value() {
 			t.Fatalf("String() parsed = %d, want %d", parsed, integer.Value())
 		}
 

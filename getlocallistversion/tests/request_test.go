@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/getlocallistversion"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 )
 
 func TestReq_Valid_EmptyInput(t *testing.T) {
@@ -12,7 +12,7 @@ func TestReq_Valid_EmptyInput(t *testing.T) {
 
 	_, err := getlocallistversion.Req(getlocallistversion.ReqInput{})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -21,12 +21,12 @@ func TestReq_AlwaysSucceeds(t *testing.T) {
 
 	req, err := getlocallistversion.Req(getlocallistversion.ReqInput{})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	// Verify the returned message is the zero value
 	expected := getlocallistversion.ReqMessage{}
 	if req != expected {
-		t.Errorf(types.ErrorMismatchValue, expected, req)
+		t.Errorf(testutil.ErrorMismatchValue, expected, req)
 	}
 }

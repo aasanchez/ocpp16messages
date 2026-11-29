@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	rst "github.com/aasanchez/ocpp16messages/remotestarttransaction"
 	types "github.com/aasanchez/ocpp16types"
 )
@@ -13,8 +14,8 @@ const (
 	testValidIdTag        = "RFID-TAG-12345"
 	testConnectorIdOne    = 1
 	testConnectorIdZero   = 0
-	testConnectorIdMax    = 65535
-	testConnectorIdOver   = 65536
+	testConnectorIdMax    = 2147483647
+	testConnectorIdOver   = 2147483648
 	testConnectorIdNeg    = -1
 	errIdTag              = "idTag"
 	errConnectorId        = "connectorId"
@@ -32,15 +33,15 @@ func TestReq_Valid_IdTagOnly(t *testing.T) {
 		ConnectorId: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.IdTag.Value() != testValidIdTag {
-		t.Errorf(types.ErrorMismatch, testValidIdTag, req.IdTag.Value())
+		t.Errorf(testutil.ErrorMismatch, testValidIdTag, req.IdTag.Value())
 	}
 
 	if req.ConnectorId != nil {
-		t.Errorf(types.ErrorWantNonNil, wantConnectorIdNilMsg)
+		t.Errorf(testutil.ErrorWantNonNil, wantConnectorIdNilMsg)
 	}
 }
 
@@ -54,21 +55,21 @@ func TestReq_Valid_WithConnectorId(t *testing.T) {
 		ConnectorId: &connectorId,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.IdTag.Value() != testValidIdTag {
-		t.Errorf(types.ErrorMismatch, testValidIdTag, req.IdTag.Value())
+		t.Errorf(testutil.ErrorMismatch, testValidIdTag, req.IdTag.Value())
 	}
 
 	if req.ConnectorId == nil {
-		t.Errorf(types.ErrorWantNonNil, fieldNameConnectorId)
+		t.Errorf(testutil.ErrorWantNonNil, fieldNameConnectorId)
 	}
 
-	if req.ConnectorId.Value() != uint16(testConnectorIdOne) {
+	if req.ConnectorId.Value() != uint32(testConnectorIdOne) {
 		t.Errorf(
-			types.ErrorMismatchValue,
-			uint16(testConnectorIdOne),
+			testutil.ErrorMismatchValue,
+			uint32(testConnectorIdOne),
 			req.ConnectorId.Value(),
 		)
 	}
@@ -84,17 +85,17 @@ func TestReq_Valid_ConnectorIdZero(t *testing.T) {
 		ConnectorId: &connectorId,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.ConnectorId == nil {
-		t.Errorf(types.ErrorWantNonNil, fieldNameConnectorId)
+		t.Errorf(testutil.ErrorWantNonNil, fieldNameConnectorId)
 	}
 
-	if req.ConnectorId.Value() != uint16(testConnectorIdZero) {
+	if req.ConnectorId.Value() != uint32(testConnectorIdZero) {
 		t.Errorf(
-			types.ErrorMismatchValue,
-			uint16(testConnectorIdZero),
+			testutil.ErrorMismatchValue,
+			uint32(testConnectorIdZero),
 			req.ConnectorId.Value(),
 		)
 	}
@@ -110,17 +111,17 @@ func TestReq_Valid_ConnectorIdMax(t *testing.T) {
 		ConnectorId: &connectorId,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.ConnectorId == nil {
-		t.Errorf(types.ErrorWantNonNil, fieldNameConnectorId)
+		t.Errorf(testutil.ErrorWantNonNil, fieldNameConnectorId)
 	}
 
-	if req.ConnectorId.Value() != uint16(testConnectorIdMax) {
+	if req.ConnectorId.Value() != uint32(testConnectorIdMax) {
 		t.Errorf(
-			types.ErrorMismatchValue,
-			uint16(testConnectorIdMax),
+			testutil.ErrorMismatchValue,
+			uint32(testConnectorIdMax),
 			req.ConnectorId.Value(),
 		)
 	}
@@ -131,11 +132,11 @@ func TestReq_EmptyIdTag(t *testing.T) {
 
 	_, err := rst.Req(rst.ReqInput{IdTag: "", ConnectorId: nil})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "empty idTag")
+		t.Errorf(testutil.ErrorWantNil, "empty idTag")
 	}
 
 	if !errors.Is(err, types.ErrEmptyValue) {
-		t.Errorf(types.ErrorWrapping, err, types.ErrEmptyValue)
+		t.Errorf(testutil.ErrorWrapping, err, types.ErrEmptyValue)
 	}
 }
 
@@ -148,11 +149,11 @@ func TestReq_IdTagTooLong(t *testing.T) {
 		ConnectorId: nil,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "IdTag too long")
+		t.Errorf(testutil.ErrorWantNil, "IdTag too long")
 	}
 
 	if !strings.Contains(err.Error(), errExceedsMaxLength) {
-		t.Errorf(types.ErrorWantContains, err, errExceedsMaxLength)
+		t.Errorf(testutil.ErrorWantContains, err, errExceedsMaxLength)
 	}
 }
 
@@ -162,11 +163,11 @@ func TestReq_IdTagInvalidCharacters(t *testing.T) {
 	// Contains null byte
 	_, err := rst.Req(rst.ReqInput{IdTag: "RFID\x00ABC", ConnectorId: nil})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "non-printable chars in idTag")
+		t.Errorf(testutil.ErrorWantNil, "non-printable chars in idTag")
 	}
 
 	if !strings.Contains(err.Error(), errNonPrintableASCII) {
-		t.Errorf(types.ErrorWantContains, err, errNonPrintableASCII)
+		t.Errorf(testutil.ErrorWantContains, err, errNonPrintableASCII)
 	}
 }
 
@@ -180,11 +181,11 @@ func TestReq_ConnectorIdNegative(t *testing.T) {
 		ConnectorId: &connectorId,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "negative connectorId")
+		t.Errorf(testutil.ErrorWantNil, "negative connectorId")
 	}
 
 	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(types.ErrorWantContains, err, errConnectorId)
+		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
 	}
 }
 
@@ -198,11 +199,11 @@ func TestReq_ConnectorIdExceedsMax(t *testing.T) {
 		ConnectorId: &connectorId,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "connectorId exceeds max")
+		t.Errorf(testutil.ErrorWantNil, "connectorId exceeds max")
 	}
 
 	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(types.ErrorWantContains, err, errConnectorId)
+		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
 	}
 }
 
@@ -216,15 +217,15 @@ func TestReq_MultipleErrors_EmptyIdTagAndInvalidConnectorId(t *testing.T) {
 		ConnectorId: &connectorId,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "empty idTag and negative connectorId")
+		t.Errorf(testutil.ErrorWantNil, "empty idTag and negative connectorId")
 	}
 
 	// Should contain both errors
 	if !strings.Contains(err.Error(), errIdTag) {
-		t.Errorf(types.ErrorWantContains, err, errIdTag)
+		t.Errorf(testutil.ErrorWantContains, err, errIdTag)
 	}
 
 	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(types.ErrorWantContains, err, errConnectorId)
+		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
 	}
 }

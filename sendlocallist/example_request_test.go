@@ -19,11 +19,11 @@ func ExampleReq() {
 		ListVersion: 1,
 		LocalAuthorizationList: []types.AuthorizationDataInput{
 			{
-				IdTag: "RFID12345",
-				IdTagInfo: &types.IdTagInfoInput{
+				IDTag: "RFID12345",
+				IDTagInfo: &types.IDTagInfoInput{
 					Status:      "Accepted",
 					ExpiryDate:  nil,
-					ParentIdTag: nil,
+					ParentIDTag: nil,
 				},
 			},
 		},
@@ -51,8 +51,8 @@ func ExampleReq_differential() {
 		ListVersion: 2,
 		LocalAuthorizationList: []types.AuthorizationDataInput{
 			{
-				IdTag:     "RFID99999",
-				IdTagInfo: nil,
+				IDTag:     "RFID99999",
+				IDTagInfo: nil,
 			},
 		},
 		UpdateType: "Differential",

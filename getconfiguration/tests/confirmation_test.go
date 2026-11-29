@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/getconfiguration"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -38,7 +39,7 @@ func TestConf_Valid_Empty(t *testing.T) {
 		UnknownKey:       nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if len(conf.ConfigurationKey) != expectedCountZero {
@@ -74,7 +75,7 @@ func TestConf_Valid_SingleConfigKey(t *testing.T) {
 		UnknownKey: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if len(conf.ConfigurationKey) != expectedCountOne {
@@ -89,7 +90,7 @@ func TestConf_Valid_SingleConfigKey(t *testing.T) {
 
 	if conf.ConfigurationKey[0].Key().Value() != testValidConfigKey {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			testValidConfigKey,
 			conf.ConfigurationKey[0].Key().Value(),
 		)
@@ -97,7 +98,7 @@ func TestConf_Valid_SingleConfigKey(t *testing.T) {
 
 	if conf.ConfigurationKey[0].Value().Value() != testValidConfigValue {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			testValidConfigValue,
 			conf.ConfigurationKey[0].Value().Value(),
 		)
@@ -120,7 +121,7 @@ func TestConf_Valid_ReadonlyKey(t *testing.T) {
 		UnknownKey: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if !conf.ConfigurationKey[0].Readonly() {
@@ -142,7 +143,7 @@ func TestConf_Valid_KeyWithNoValue(t *testing.T) {
 		UnknownKey: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.ConfigurationKey[0].Value() != nil {
@@ -158,7 +159,7 @@ func TestConf_Valid_SingleUnknownKey(t *testing.T) {
 		UnknownKey:       []string{testUnknownKey},
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if len(conf.UnknownKey) != expectedCountOne {
@@ -169,7 +170,7 @@ func TestConf_Valid_SingleUnknownKey(t *testing.T) {
 
 	if conf.UnknownKey[0].Value() != testUnknownKey {
 		t.Errorf(
-			types.ErrorMismatch, testUnknownKey, conf.UnknownKey[0].Value(),
+			testutil.ErrorMismatch, testUnknownKey, conf.UnknownKey[0].Value(),
 		)
 	}
 }
@@ -182,7 +183,7 @@ func TestConf_Valid_MultipleUnknownKeys(t *testing.T) {
 		UnknownKey:       []string{testUnknownKey, testUnknownKeyTwo},
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if len(conf.UnknownKey) != expectedCountTwo {
@@ -206,7 +207,7 @@ func TestConf_Valid_Complete(t *testing.T) {
 		UnknownKey: []string{testUnknownKey},
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if len(conf.ConfigurationKey) != expectedCountOne {
@@ -238,12 +239,12 @@ func TestConf_Valid_MaxLengthValue(t *testing.T) {
 		UnknownKey: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	configValue := conf.ConfigurationKey[0].Value().Value()
 	if configValue != maxValue {
-		t.Errorf(types.ErrorMismatch, maxValue, configValue)
+		t.Errorf(testutil.ErrorMismatch, maxValue, configValue)
 	}
 }
 
@@ -265,11 +266,11 @@ func TestConf_EmptyConfigKey(t *testing.T) {
 	}
 
 	if !errors.Is(err, types.ErrEmptyValue) {
-		t.Errorf(types.ErrorWrapping, err, types.ErrEmptyValue)
+		t.Errorf(testutil.ErrorWrapping, err, types.ErrEmptyValue)
 	}
 
 	if !strings.Contains(err.Error(), errFieldConfigKey) {
-		t.Errorf(types.ErrorWantContains, err, errFieldConfigKey)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldConfigKey)
 	}
 }
 
@@ -293,11 +294,11 @@ func TestConf_ConfigKeyTooLong(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldConfigKey) {
-		t.Errorf(types.ErrorWantContains, err, errFieldConfigKey)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldConfigKey)
 	}
 
 	if !strings.Contains(err.Error(), errExceedsMaxLength) {
-		t.Errorf(types.ErrorWantContains, err, errExceedsMaxLength)
+		t.Errorf(testutil.ErrorWantContains, err, errExceedsMaxLength)
 	}
 }
 
@@ -321,11 +322,11 @@ func TestConf_ConfigValueTooLong(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldConfigKey) {
-		t.Errorf(types.ErrorWantContains, err, errFieldConfigKey)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldConfigKey)
 	}
 
 	if !strings.Contains(err.Error(), errExceedsMaxLength) {
-		t.Errorf(types.ErrorWantContains, err, errExceedsMaxLength)
+		t.Errorf(testutil.ErrorWantContains, err, errExceedsMaxLength)
 	}
 }
 
@@ -341,11 +342,11 @@ func TestConf_EmptyUnknownKey(t *testing.T) {
 	}
 
 	if !errors.Is(err, types.ErrEmptyValue) {
-		t.Errorf(types.ErrorWrapping, err, types.ErrEmptyValue)
+		t.Errorf(testutil.ErrorWrapping, err, types.ErrEmptyValue)
 	}
 
 	if !strings.Contains(err.Error(), errFieldUnknownKey) {
-		t.Errorf(types.ErrorWantContains, err, errFieldUnknownKey)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldUnknownKey)
 	}
 }
 
@@ -363,11 +364,11 @@ func TestConf_UnknownKeyTooLong(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldUnknownKey) {
-		t.Errorf(types.ErrorWantContains, err, errFieldUnknownKey)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldUnknownKey)
 	}
 
 	if !strings.Contains(err.Error(), errExceedsMaxLength) {
-		t.Errorf(types.ErrorWantContains, err, errExceedsMaxLength)
+		t.Errorf(testutil.ErrorWantContains, err, errExceedsMaxLength)
 	}
 }
 
@@ -391,11 +392,11 @@ func TestConf_MultipleErrors(t *testing.T) {
 	errStr := err.Error()
 
 	if !strings.Contains(errStr, errFieldConfigKey) {
-		t.Errorf(types.ErrorWantContains, err, errFieldConfigKey)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldConfigKey)
 	}
 
 	if !strings.Contains(errStr, errFieldUnknownKey) {
-		t.Errorf(types.ErrorWantContains, err, errFieldUnknownKey)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldUnknownKey)
 	}
 }
 
@@ -417,7 +418,7 @@ func TestConf_ConfigKeyInvalidChars(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldConfigKey) {
-		t.Errorf(types.ErrorWantContains, err, errFieldConfigKey)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldConfigKey)
 	}
 }
 
@@ -433,7 +434,7 @@ func TestConf_UnknownKeyInvalidChars(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldUnknownKey) {
-		t.Errorf(types.ErrorWantContains, err, errFieldUnknownKey)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldUnknownKey)
 	}
 }
 
@@ -454,10 +455,10 @@ func TestConf_IndexedErrorMessages(t *testing.T) {
 	errStr := err.Error()
 
 	if !strings.Contains(errStr, errIndexedConfigKey) {
-		t.Errorf(types.ErrorWantContains, err, errIndexedConfigKey)
+		t.Errorf(testutil.ErrorWantContains, err, errIndexedConfigKey)
 	}
 
 	if !strings.Contains(errStr, errIndexedUnknownKey) {
-		t.Errorf(types.ErrorWantContains, err, errIndexedUnknownKey)
+		t.Errorf(testutil.ErrorWantContains, err, errIndexedUnknownKey)
 	}
 }

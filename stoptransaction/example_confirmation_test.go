@@ -92,7 +92,7 @@ func ExampleConf_withParentIdTag() {
 	}
 
 	fmt.Println(exampleStatusLabel, conf.IdTagInfo.Status().String())
-	fmt.Println("ParentIdTag:", conf.IdTagInfo.ParentIdTag().String())
+	fmt.Println("ParentIdTag:", conf.IdTagInfo.ParentIDTag().String())
 	// Output:
 	// Status: Accepted
 	// ParentIdTag: PARENT-123

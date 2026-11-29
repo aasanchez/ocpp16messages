@@ -27,7 +27,6 @@ jobs:
           - macos-latest
           - windows-latest
         go:
-          - 1.25.8
           - 1.26.1
     steps:
       - name: Checkout repository

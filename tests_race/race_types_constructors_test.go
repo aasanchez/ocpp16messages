@@ -162,7 +162,7 @@ func TestRace_NewIdTagInfo(t *testing.T) {
 			status = types.AuthorizationStatusBlocked
 		}
 
-		_, err := types.NewIdTagInfo(status)
+		_, err := types.NewIDTagInfo(status)
 		if err != nil {
 			return fmt.Errorf("NewIdTagInfo: %w", err)
 		}
@@ -182,7 +182,7 @@ func TestRace_NewIdToken(t *testing.T) {
 			return fmt.Errorf("NewCiString20Type: %w", err)
 		}
 
-		_ = types.NewIdToken(tag).String()
+		_ = types.NewIDToken(tag).String()
 
 		return nil
 	})
@@ -197,7 +197,7 @@ func TestRace_NewSharedTypeSampledValue(t *testing.T) {
 		measurand := types.MeasurandEnergyActiveImportRegister.String()
 		phase := types.PhaseL1.String()
 		location := types.LocationOutlet.String()
-		unit := types.UnitWh.String()
+		unit := types.UnitOfMeasureWh.String()
 
 		sv, err := types.NewSampledValue(types.SampledValueInput{
 			Value:     fmt.Sprintf("%d", worker+iteration),
@@ -212,7 +212,7 @@ func TestRace_NewSharedTypeSampledValue(t *testing.T) {
 			return fmt.Errorf("NewSampledValue: %w", err)
 		}
 
-		_ = sv.Value().String()
+		_ = sv.Value()
 
 		return nil
 	})
@@ -240,7 +240,7 @@ func TestRace_NewSharedTypeMeterValue(t *testing.T) {
 
 		_ = mv.Timestamp().String()
 		for _, value := range mv.SampledValue() {
-			_ = value.Value().String()
+			_ = value.Value()
 		}
 
 		return nil

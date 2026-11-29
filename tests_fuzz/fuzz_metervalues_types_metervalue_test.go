@@ -55,10 +55,10 @@ func FuzzNewMeterValuesTypeMeterValue(f *testing.F) {
 		}
 
 		if hasSampledValue {
-			if meterValue.SampledValue()[0].Value().String() != value {
+			if meterValue.SampledValue()[0].Value() != value {
 				t.Fatalf(
 					"SampledValue[0].Value = %q, want %q",
-					meterValue.SampledValue()[0].Value().String(),
+					meterValue.SampledValue()[0].Value(),
 					value,
 				)
 			}

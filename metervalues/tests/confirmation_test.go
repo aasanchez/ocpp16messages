@@ -3,8 +3,8 @@ package metervalues_test
 import (
 	"testing"
 
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	"github.com/aasanchez/ocpp16messages/metervalues"
-	types "github.com/aasanchez/ocpp16types"
 )
 
 func TestConf_Success(t *testing.T) {
@@ -14,7 +14,7 @@ func TestConf_Success(t *testing.T) {
 
 	_, err := metervalues.Conf(input)
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -25,11 +25,11 @@ func TestConf_ReturnsEmptyMessage(t *testing.T) {
 
 	conf, err := metervalues.Conf(input)
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	expected := metervalues.ConfMessage{}
 	if conf != expected {
-		t.Errorf(types.ErrorMismatchValue, expected, conf)
+		t.Errorf(testutil.ErrorMismatchValue, expected, conf)
 	}
 }

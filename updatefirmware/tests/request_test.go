@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	uf "github.com/aasanchez/ocpp16messages/updatefirmware"
-	types "github.com/aasanchez/ocpp16types"
 )
 
 const (
@@ -18,7 +18,7 @@ const (
 	valueThree      = 3
 	valueSixty      = 60
 	valueNegative   = -1
-	valueExceedsMax = 65536
+	valueExceedsMax = 2147483648
 
 	validLocationValue     = "https://example.com/firmware/v1.2.3.bin"
 	validRetrieveDateValue = "2025-01-15T10:00:00Z"
@@ -42,11 +42,11 @@ func TestReq_Valid_RequiredFieldsOnly(t *testing.T) {
 		RetryInterval: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Location.Value() != validLocationValue {
-		t.Errorf(types.ErrorMismatch, validLocationValue, req.Location.Value())
+		t.Errorf(testutil.ErrorMismatch, validLocationValue, req.Location.Value())
 	}
 
 	if req.Retries != nil {
@@ -68,7 +68,7 @@ func TestReq_Valid_WithRetries(t *testing.T) {
 		RetryInterval: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Retries == nil {
@@ -76,7 +76,7 @@ func TestReq_Valid_WithRetries(t *testing.T) {
 	}
 
 	if req.Retries.Value() != valueThree {
-		t.Errorf(types.ErrorMismatchValue, valueThree, req.Retries.Value())
+		t.Errorf(testutil.ErrorMismatchValue, valueThree, req.Retries.Value())
 	}
 }
 
@@ -90,7 +90,7 @@ func TestReq_Valid_WithRetriesZero(t *testing.T) {
 		RetryInterval: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Retries == nil {
@@ -98,7 +98,7 @@ func TestReq_Valid_WithRetriesZero(t *testing.T) {
 	}
 
 	if req.Retries.Value() != valueZero {
-		t.Errorf(types.ErrorMismatchValue, valueZero, req.Retries.Value())
+		t.Errorf(testutil.ErrorMismatchValue, valueZero, req.Retries.Value())
 	}
 }
 
@@ -112,7 +112,7 @@ func TestReq_Valid_WithRetryInterval(t *testing.T) {
 		RetryInterval: intPtr(valueSixty),
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.RetryInterval == nil {
@@ -121,7 +121,7 @@ func TestReq_Valid_WithRetryInterval(t *testing.T) {
 
 	if req.RetryInterval.Value() != valueSixty {
 		t.Errorf(
-			types.ErrorMismatchValue, valueSixty, req.RetryInterval.Value(),
+			testutil.ErrorMismatchValue, valueSixty, req.RetryInterval.Value(),
 		)
 	}
 }
@@ -136,11 +136,11 @@ func TestReq_Valid_WithAllFields(t *testing.T) {
 		RetryInterval: intPtr(valueSixty),
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Location.Value() != validLocationValue {
-		t.Errorf(types.ErrorMismatch, validLocationValue, req.Location.Value())
+		t.Errorf(testutil.ErrorMismatch, validLocationValue, req.Location.Value())
 	}
 
 	if req.Retries == nil {
@@ -162,11 +162,11 @@ func TestReq_Invalid_EmptyLocation(t *testing.T) {
 		RetryInterval: nil,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "empty Location")
+		t.Errorf(testutil.ErrorWantNil, "empty Location")
 	}
 
 	if !strings.Contains(err.Error(), errLocation) {
-		t.Errorf(types.ErrorWantContains, err, errLocation)
+		t.Errorf(testutil.ErrorWantContains, err, errLocation)
 	}
 }
 
@@ -180,11 +180,11 @@ func TestReq_Invalid_EmptyRetrieveDate(t *testing.T) {
 		RetryInterval: nil,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "empty RetrieveDate")
+		t.Errorf(testutil.ErrorWantNil, "empty RetrieveDate")
 	}
 
 	if !strings.Contains(err.Error(), errRetrieveDate) {
-		t.Errorf(types.ErrorWantContains, err, errRetrieveDate)
+		t.Errorf(testutil.ErrorWantContains, err, errRetrieveDate)
 	}
 }
 
@@ -198,11 +198,11 @@ func TestReq_Invalid_InvalidRetrieveDate(t *testing.T) {
 		RetryInterval: nil,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "invalid RetrieveDate")
+		t.Errorf(testutil.ErrorWantNil, "invalid RetrieveDate")
 	}
 
 	if !strings.Contains(err.Error(), errRetrieveDate) {
-		t.Errorf(types.ErrorWantContains, err, errRetrieveDate)
+		t.Errorf(testutil.ErrorWantContains, err, errRetrieveDate)
 	}
 }
 
@@ -216,11 +216,11 @@ func TestReq_Invalid_NegativeRetries(t *testing.T) {
 		RetryInterval: nil,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "negative Retries")
+		t.Errorf(testutil.ErrorWantNil, "negative Retries")
 	}
 
 	if !strings.Contains(err.Error(), errRetries) {
-		t.Errorf(types.ErrorWantContains, err, errRetries)
+		t.Errorf(testutil.ErrorWantContains, err, errRetries)
 	}
 }
 
@@ -234,11 +234,11 @@ func TestReq_Invalid_RetriesExceedsMax(t *testing.T) {
 		RetryInterval: nil,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "Retries exceeds max")
+		t.Errorf(testutil.ErrorWantNil, "Retries exceeds max")
 	}
 
 	if !strings.Contains(err.Error(), errRetries) {
-		t.Errorf(types.ErrorWantContains, err, errRetries)
+		t.Errorf(testutil.ErrorWantContains, err, errRetries)
 	}
 }
 
@@ -252,11 +252,11 @@ func TestReq_Invalid_NegativeRetryInterval(t *testing.T) {
 		RetryInterval: intPtr(valueNegative),
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "negative RetryInterval")
+		t.Errorf(testutil.ErrorWantNil, "negative RetryInterval")
 	}
 
 	if !strings.Contains(err.Error(), errRetryInterval) {
-		t.Errorf(types.ErrorWantContains, err, errRetryInterval)
+		t.Errorf(testutil.ErrorWantContains, err, errRetryInterval)
 	}
 }
 
@@ -270,11 +270,11 @@ func TestReq_Invalid_RetryIntervalExceedsMax(t *testing.T) {
 		RetryInterval: intPtr(valueExceedsMax),
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "RetryInterval exceeds max")
+		t.Errorf(testutil.ErrorWantNil, "RetryInterval exceeds max")
 	}
 
 	if !strings.Contains(err.Error(), errRetryInterval) {
-		t.Errorf(types.ErrorWantContains, err, errRetryInterval)
+		t.Errorf(testutil.ErrorWantContains, err, errRetryInterval)
 	}
 }
 
@@ -288,22 +288,22 @@ func TestReq_Invalid_MultipleErrors(t *testing.T) {
 		RetryInterval: intPtr(valueNegative),
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "multiple invalid fields")
+		t.Errorf(testutil.ErrorWantNil, "multiple invalid fields")
 	}
 
 	if !strings.Contains(err.Error(), errLocation) {
-		t.Errorf(types.ErrorWantContains, err, errLocation)
+		t.Errorf(testutil.ErrorWantContains, err, errLocation)
 	}
 
 	if !strings.Contains(err.Error(), errRetrieveDate) {
-		t.Errorf(types.ErrorWantContains, err, errRetrieveDate)
+		t.Errorf(testutil.ErrorWantContains, err, errRetrieveDate)
 	}
 
 	if !strings.Contains(err.Error(), errRetries) {
-		t.Errorf(types.ErrorWantContains, err, errRetries)
+		t.Errorf(testutil.ErrorWantContains, err, errRetries)
 	}
 
 	if !strings.Contains(err.Error(), errRetryInterval) {
-		t.Errorf(types.ErrorWantContains, err, errRetryInterval)
+		t.Errorf(testutil.ErrorWantContains, err, errRetryInterval)
 	}
 }

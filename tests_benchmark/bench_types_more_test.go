@@ -65,11 +65,11 @@ func BenchmarkSendLocalListNewAuthorizationData_WithIdTagInfo(b *testing.B) {
 	parentIdTag := "PARENT-1"
 
 	input := types.AuthorizationDataInput{
-		IdTag: "TAG-1",
-		IdTagInfo: &types.IdTagInfoInput{
+		IDTag: "TAG-1",
+		IDTagInfo: &types.IDTagInfoInput{
 			Status:      types.AuthorizationStatusAccepted.String(),
 			ExpiryDate:  &expiry,
-			ParentIdTag: &parentIdTag,
+			ParentIDTag: &parentIdTag,
 		},
 	}
 
@@ -97,10 +97,10 @@ func BenchmarkSetChargingProfileNewChargingProfile(b *testing.B) {
 	}
 
 	input := types.ChargingProfileInput{
-		ChargingProfileId:      1,
-		TransactionId:          nil,
+		ChargingProfileID:      1,
+		TransactionID:          nil,
 		StackLevel:             0,
-		ChargingProfilePurpose: types.TxProfile.String(),
+		ChargingProfilePurpose: types.ChargingProfilePurposeTxProfile.String(),
 		ChargingProfileKind:    types.ChargingProfileKindAbsolute.String(),
 		RecurrencyKind:         nil,
 		ValidFrom:              nil,

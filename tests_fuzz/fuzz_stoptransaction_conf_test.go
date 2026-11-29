@@ -93,7 +93,7 @@ func FuzzStopTransactionConf(f *testing.F) {
 		}
 
 		if hasParentIdTag {
-			if conf.IdTagInfo.ParentIdTag() == nil {
+			if conf.IdTagInfo.ParentIDTag() == nil {
 				t.Fatal("ParentIdTag = nil, want non-nil")
 			}
 		}

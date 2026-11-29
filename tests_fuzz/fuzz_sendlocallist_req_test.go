@@ -40,8 +40,8 @@ func FuzzSendLocalListReq(f *testing.F) {
 		default:
 			localAuthorizationList = []types.AuthorizationDataInput{
 				{
-					IdTag:     idTag,
-					IdTagInfo: nil,
+					IDTag:     idTag,
+					IDTagInfo: nil,
 				},
 			}
 		}
@@ -62,11 +62,11 @@ func FuzzSendLocalListReq(f *testing.F) {
 			return
 		}
 
-		if listVersion < 0 || listVersion > math.MaxUint16 {
+		if listVersion < 0 || listVersion > math.MaxInt32 {
 			t.Fatalf("Req succeeded with listVersion=%d", listVersion)
 		}
 
-		if got := req.ListVersion.Value(); got != uint16(listVersion) {
+		if got := req.ListVersion.Value(); got != uint32(listVersion) {
 			t.Fatalf("ListVersion = %d, want %d", got, listVersion)
 		}
 

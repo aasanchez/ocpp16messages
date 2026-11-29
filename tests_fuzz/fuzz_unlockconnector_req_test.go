@@ -15,7 +15,7 @@ func FuzzUnlockConnectorReq(f *testing.F) {
 	f.Add(1)
 	f.Add(0)
 	f.Add(-1)
-	f.Add(math.MaxUint16 + 1)
+	f.Add(math.MaxInt32 + 1)
 
 	f.Fuzz(func(t *testing.T, connectorId int) {
 		req, err := unlockconnector.Req(unlockconnector.ReqInput{
@@ -29,11 +29,11 @@ func FuzzUnlockConnectorReq(f *testing.F) {
 			return
 		}
 
-		if connectorId <= 0 || connectorId > math.MaxUint16 {
+		if connectorId <= 0 || connectorId > math.MaxInt32 {
 			t.Fatalf("Req succeeded with connectorId=%d", connectorId)
 		}
 
-		if got := req.ConnectorId.Value(); got != uint16(connectorId) {
+		if got := req.ConnectorId.Value(); got != uint32(connectorId) {
 			t.Fatalf("ConnectorId = %d, want %d", got, connectorId)
 		}
 	})

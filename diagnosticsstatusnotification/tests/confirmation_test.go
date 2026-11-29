@@ -4,7 +4,7 @@ import (
 	"testing"
 
 	dsn "github.com/aasanchez/ocpp16messages/diagnosticsstatusnotification"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 )
 
 const repeatCount = 3
@@ -14,7 +14,7 @@ func TestConf_Valid(t *testing.T) {
 
 	_, err := dsn.Conf(dsn.ConfInput{})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -25,7 +25,7 @@ func TestConf_AlwaysSucceeds(t *testing.T) {
 	for range repeatCount {
 		_, err := dsn.Conf(dsn.ConfInput{})
 		if err != nil {
-			t.Errorf(types.ErrorUnexpectedError, err)
+			t.Errorf(testutil.ErrorUnexpectedError, err)
 		}
 	}
 }

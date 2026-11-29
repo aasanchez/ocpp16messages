@@ -12,7 +12,7 @@ var (
 	sinkDateTimeCustom    types.DateTime
 	sinkDateTimePrimitive string
 
-	sinkParentIdTagInfoCustom types.IdTagInfo
+	sinkParentIdTagInfoCustom types.IDTagInfo
 	sinkParentIdTagInfoPrim   primitiveIdTagInfo
 	sinkParentIdTagValue      string
 )
@@ -98,7 +98,7 @@ func BenchmarkParentIdTag_CustomReadPrimitive(b *testing.B) {
 	b.ResetTimer()
 
 	for i := 0; i < b.N; i++ {
-		sinkParentIdTagValue = idTagInfo.ParentIdTag().Value().Value()
+		sinkParentIdTagValue = idTagInfo.ParentIDTag().Value().Value()
 	}
 }
 
@@ -115,18 +115,18 @@ func BenchmarkParentIdTag_PrimitiveRead(b *testing.B) {
 	}
 }
 
-func buildCustomParentIdTagInfo(parentIdTag string) (types.IdTagInfo, error) {
+func buildCustomParentIdTagInfo(parentIdTag string) (types.IDTagInfo, error) {
 	ciString, err := types.NewCiString20Type(parentIdTag)
 	if err != nil {
-		return types.IdTagInfo{}, err
+		return types.IDTagInfo{}, err
 	}
 
-	idToken := types.NewIdToken(ciString)
+	idToken := types.NewIDToken(ciString)
 
-	idTagInfo, err := types.NewIdTagInfo(types.AuthorizationStatusAccepted)
+	idTagInfo, err := types.NewIDTagInfo(types.AuthorizationStatusAccepted)
 	if err != nil {
-		return types.IdTagInfo{}, err
+		return types.IDTagInfo{}, err
 	}
 
-	return idTagInfo.WithParentIdTag(idToken), nil
+	return idTagInfo.WithParentIDTag(idToken), nil
 }

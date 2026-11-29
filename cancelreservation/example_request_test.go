@@ -54,10 +54,10 @@ func ExampleReq_zeroId() {
 	// ReservationId: 0
 }
 
-// ExampleReq_maxValue demonstrates the maximum valid reservation ID (65535).
+// ExampleReq_maxValue demonstrates the maximum valid reservation ID (2147483647).
 func ExampleReq_maxValue() {
 	req, err := cancelreservation.Req(cancelreservation.ReqInput{
-		ReservationId: 65535,
+		ReservationId: 2147483647,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -67,14 +67,14 @@ func ExampleReq_maxValue() {
 
 	fmt.Println(reservationIdLabel, req.ReservationId.Value())
 	// Output:
-	// ReservationId: 65535
+	// ReservationId: 2147483647
 }
 
 // ExampleReq_exceedsMax demonstrates the error returned when
-// the reservation ID exceeds the maximum value (65535).
+// the reservation ID exceeds the maximum value (2147483647).
 func ExampleReq_exceedsMax() {
 	_, err := cancelreservation.Req(cancelreservation.ReqInput{
-		ReservationId: 65536,
+		ReservationId: 2147483648,
 	})
 	if err != nil {
 		fmt.Println("Error: reservation ID exceeds maximum")

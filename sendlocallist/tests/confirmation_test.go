@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	"github.com/aasanchez/ocpp16messages/sendlocallist"
 	types "github.com/aasanchez/ocpp16types"
 )
@@ -19,12 +20,12 @@ func TestConf_Valid_Accepted(t *testing.T) {
 		Status: "Accepted",
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status != types.UpdateStatusAccepted {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.UpdateStatusAccepted,
 			conf.Status,
 		)
@@ -38,12 +39,12 @@ func TestConf_Valid_Failed(t *testing.T) {
 		Status: "Failed",
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status != types.UpdateStatusFailed {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.UpdateStatusFailed,
 			conf.Status,
 		)
@@ -57,12 +58,12 @@ func TestConf_Valid_NotSupported(t *testing.T) {
 		Status: "NotSupported",
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status != types.UpdateStatusNotSupported {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.UpdateStatusNotSupported,
 			conf.Status,
 		)
@@ -76,12 +77,12 @@ func TestConf_Valid_VersionMismatch(t *testing.T) {
 		Status: "VersionMismatch",
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status != types.UpdateStatusVersionMismatch {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.UpdateStatusVersionMismatch,
 			conf.Status,
 		)
@@ -95,11 +96,11 @@ func TestConf_InvalidStatus_Empty(t *testing.T) {
 		Status: "",
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "empty status")
+		t.Errorf(testutil.ErrorWantNil, "empty status")
 	}
 
 	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(types.ErrorWantContains, err, errStatus)
+		t.Errorf(testutil.ErrorWantContains, err, errStatus)
 	}
 }
 
@@ -110,11 +111,11 @@ func TestConf_InvalidStatus_Unknown(t *testing.T) {
 		Status: "Unknown",
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "unknown status")
+		t.Errorf(testutil.ErrorWantNil, "unknown status")
 	}
 
 	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(types.ErrorWantContains, err, errStatus)
+		t.Errorf(testutil.ErrorWantContains, err, errStatus)
 	}
 }
 
@@ -125,10 +126,10 @@ func TestConf_InvalidStatus_Lowercase(t *testing.T) {
 		Status: "accepted",
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "lowercase status")
+		t.Errorf(testutil.ErrorWantNil, "lowercase status")
 	}
 
 	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(types.ErrorWantContains, err, errStatus)
+		t.Errorf(testutil.ErrorWantContains, err, errStatus)
 	}
 }

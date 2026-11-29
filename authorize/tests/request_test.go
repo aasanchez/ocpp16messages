@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/authorize"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -16,11 +17,11 @@ func TestReq_Valid(t *testing.T) {
 
 	req, err := authorize.Req(authorize.ReqInput{IdTag: testValidIdTag})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.IdTag.String() != testValidIdTag {
-		t.Errorf(types.ErrorMismatch, testValidIdTag, req.IdTag.String())
+		t.Errorf(testutil.ErrorMismatch, testValidIdTag, req.IdTag.String())
 	}
 }
 
@@ -33,7 +34,7 @@ func TestReq_EmptyIdTag(t *testing.T) {
 	}
 
 	if !errors.Is(err, types.ErrEmptyValue) {
-		t.Errorf(types.ErrorWrapping, err, types.ErrEmptyValue)
+		t.Errorf(testutil.ErrorWrapping, err, types.ErrEmptyValue)
 	}
 }
 

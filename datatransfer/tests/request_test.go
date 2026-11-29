@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/datatransfer"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -29,11 +30,11 @@ func TestReq_Valid_VendorIdOnly(t *testing.T) {
 		Data:      nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.VendorId.Value() != testValidVendorId {
-		t.Errorf(types.ErrorMismatch, testValidVendorId, req.VendorId.Value())
+		t.Errorf(testutil.ErrorMismatch, testValidVendorId, req.VendorId.Value())
 	}
 
 	if req.MessageId != nil {
@@ -56,7 +57,7 @@ func TestReq_Valid_WithMessageId(t *testing.T) {
 		Data:      nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.MessageId == nil {
@@ -66,7 +67,7 @@ func TestReq_Valid_WithMessageId(t *testing.T) {
 	}
 
 	if req.MessageId.Value() != testValidMessageId {
-		t.Errorf(types.ErrorMismatch, testValidMessageId, req.MessageId.Value())
+		t.Errorf(testutil.ErrorMismatch, testValidMessageId, req.MessageId.Value())
 	}
 }
 
@@ -81,7 +82,7 @@ func TestReq_Valid_WithData(t *testing.T) {
 		Data:      &data,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Data == nil {
@@ -91,7 +92,7 @@ func TestReq_Valid_WithData(t *testing.T) {
 	}
 
 	if *req.Data != testValidData {
-		t.Errorf(types.ErrorMismatch, testValidData, *req.Data)
+		t.Errorf(testutil.ErrorMismatch, testValidData, *req.Data)
 	}
 }
 
@@ -107,11 +108,11 @@ func TestReq_Valid_Complete(t *testing.T) {
 		Data:      &data,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.VendorId.Value() != testValidVendorId {
-		t.Errorf(types.ErrorMismatch, testValidVendorId, req.VendorId.Value())
+		t.Errorf(testutil.ErrorMismatch, testValidVendorId, req.VendorId.Value())
 	}
 
 	if req.MessageId == nil {
@@ -121,7 +122,7 @@ func TestReq_Valid_Complete(t *testing.T) {
 	}
 
 	if req.MessageId.Value() != testValidMessageId {
-		t.Errorf(types.ErrorMismatch, testValidMessageId, req.MessageId.Value())
+		t.Errorf(testutil.ErrorMismatch, testValidMessageId, req.MessageId.Value())
 	}
 
 	if req.Data == nil {
@@ -131,7 +132,7 @@ func TestReq_Valid_Complete(t *testing.T) {
 	}
 
 	if *req.Data != testValidData {
-		t.Errorf(types.ErrorMismatch, testValidData, *req.Data)
+		t.Errorf(testutil.ErrorMismatch, testValidData, *req.Data)
 	}
 }
 
@@ -148,7 +149,7 @@ func TestReq_EmptyVendorId(t *testing.T) {
 	}
 
 	if !errors.Is(err, types.ErrEmptyValue) {
-		t.Errorf(types.ErrorWrapping, err, types.ErrEmptyValue)
+		t.Errorf(testutil.ErrorWrapping, err, types.ErrEmptyValue)
 	}
 }
 
@@ -168,11 +169,11 @@ func TestReq_VendorIdTooLong(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldVendorId) {
-		t.Errorf(types.ErrorWantContains, err, errFieldVendorId)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldVendorId)
 	}
 
 	if !strings.Contains(err.Error(), errExceedsMaxLength) {
-		t.Errorf(types.ErrorWantContains, err, errExceedsMaxLength)
+		t.Errorf(testutil.ErrorWantContains, err, errExceedsMaxLength)
 	}
 }
 
@@ -189,7 +190,7 @@ func TestReq_VendorIdInvalidChars(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldVendorId) {
-		t.Errorf(types.ErrorWantContains, err, errFieldVendorId)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldVendorId)
 	}
 }
 
@@ -208,7 +209,7 @@ func TestReq_EmptyMessageId(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldMessageId) {
-		t.Errorf(types.ErrorWantContains, err, errFieldMessageId)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldMessageId)
 	}
 }
 
@@ -228,11 +229,11 @@ func TestReq_MessageIdTooLong(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldMessageId) {
-		t.Errorf(types.ErrorWantContains, err, errFieldMessageId)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldMessageId)
 	}
 
 	if !strings.Contains(err.Error(), errExceedsMaxLength) {
-		t.Errorf(types.ErrorWantContains, err, errExceedsMaxLength)
+		t.Errorf(testutil.ErrorWantContains, err, errExceedsMaxLength)
 	}
 }
 
@@ -251,7 +252,7 @@ func TestReq_MessageIdInvalidChars(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldMessageId) {
-		t.Errorf(types.ErrorWantContains, err, errFieldMessageId)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldMessageId)
 	}
 }
 
@@ -271,10 +272,10 @@ func TestReq_MultipleErrors(t *testing.T) {
 
 	errStr := err.Error()
 	if !strings.Contains(errStr, errFieldVendorId) {
-		t.Errorf(types.ErrorWantContains, err, errFieldVendorId)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldVendorId)
 	}
 
 	if !strings.Contains(errStr, errFieldMessageId) {
-		t.Errorf(types.ErrorWantContains, err, errFieldMessageId)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldMessageId)
 	}
 }

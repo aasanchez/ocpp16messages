@@ -81,20 +81,20 @@ func FuzzAuthorizeConf(f *testing.F) {
 		}
 
 		if hasParentIdTag {
-			if conf.IdTagInfo.ParentIdTag() == nil {
+			if conf.IdTagInfo.ParentIDTag() == nil {
 				t.Fatal("ParentIdTag = nil, want non-nil")
 			}
 			if parentIdTag == "" {
 				t.Fatal("Conf succeeded with empty ParentIdTag")
 			}
-			if conf.IdTagInfo.ParentIdTag().String() != parentIdTag {
+			if conf.IdTagInfo.ParentIDTag().String() != parentIdTag {
 				t.Fatalf(
 					"ParentIdTag = %q, want %q",
-					conf.IdTagInfo.ParentIdTag().String(),
+					conf.IdTagInfo.ParentIDTag().String(),
 					parentIdTag,
 				)
 			}
-		} else if conf.IdTagInfo.ParentIdTag() != nil {
+		} else if conf.IdTagInfo.ParentIDTag() != nil {
 			t.Fatal("ParentIdTag != nil, want nil")
 		}
 	})

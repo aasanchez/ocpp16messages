@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	"github.com/aasanchez/ocpp16messages/sendlocallist"
 	types "github.com/aasanchez/ocpp16types"
 )
@@ -31,12 +32,12 @@ func TestReq_Valid_Full_EmptyList(t *testing.T) {
 		UpdateType:             "Full",
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.UpdateType != types.UpdateTypeFull {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.UpdateTypeFull,
 			req.UpdateType,
 		)
@@ -52,12 +53,12 @@ func TestReq_Valid_Differential_EmptyList(t *testing.T) {
 		UpdateType:             "Differential",
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.UpdateType != types.UpdateTypeDifferential {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.UpdateTypeDifferential,
 			req.UpdateType,
 		)
@@ -73,12 +74,12 @@ func TestReq_Valid_ListVersionZero(t *testing.T) {
 		UpdateType:             "Full",
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.ListVersion.Value() != listVersionZero {
 		t.Errorf(
-			types.ErrorMismatchValue,
+			testutil.ErrorMismatchValue,
 			listVersionZero,
 			req.ListVersion.Value(),
 		)
@@ -92,23 +93,23 @@ func TestReq_Valid_WithAuthorizationList(t *testing.T) {
 		ListVersion: listVersionOne,
 		LocalAuthorizationList: []types.AuthorizationDataInput{
 			{
-				IdTag: validIdTag,
-				IdTagInfo: &types.IdTagInfoInput{
+				IDTag: validIdTag,
+				IDTagInfo: &types.IDTagInfoInput{
 					Status:      validStatus,
 					ExpiryDate:  nil,
-					ParentIdTag: nil,
+					ParentIDTag: nil,
 				},
 			},
 		},
 		UpdateType: "Full",
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if len(req.LocalAuthorizationList) != expectedLenOne {
 		t.Errorf(
-			types.ErrorMismatchValue,
+			testutil.ErrorMismatchValue,
 			expectedLenOne,
 			len(req.LocalAuthorizationList),
 		)
@@ -122,35 +123,35 @@ func TestReq_Valid_WithMultipleAuthorizationEntries(t *testing.T) {
 		ListVersion: listVersionOne,
 		LocalAuthorizationList: []types.AuthorizationDataInput{
 			{
-				IdTag: "RFID001",
-				IdTagInfo: &types.IdTagInfoInput{
+				IDTag: "RFID001",
+				IDTagInfo: &types.IDTagInfoInput{
 					Status:      "Accepted",
 					ExpiryDate:  nil,
-					ParentIdTag: nil,
+					ParentIDTag: nil,
 				},
 			},
 			{
-				IdTag: "RFID002",
-				IdTagInfo: &types.IdTagInfoInput{
+				IDTag: "RFID002",
+				IDTagInfo: &types.IDTagInfoInput{
 					Status:      "Blocked",
 					ExpiryDate:  nil,
-					ParentIdTag: nil,
+					ParentIDTag: nil,
 				},
 			},
 			{
-				IdTag:     "RFID003",
-				IdTagInfo: nil,
+				IDTag:     "RFID003",
+				IDTagInfo: nil,
 			},
 		},
 		UpdateType: "Differential",
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if len(req.LocalAuthorizationList) != expectedLenThree {
 		t.Errorf(
-			types.ErrorMismatchValue,
+			testutil.ErrorMismatchValue,
 			expectedLenThree,
 			len(req.LocalAuthorizationList),
 		)
@@ -166,7 +167,7 @@ func TestReq_Valid_WithEmptyAuthorizationList(t *testing.T) {
 		UpdateType:             "Full",
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.LocalAuthorizationList == nil {
@@ -175,7 +176,7 @@ func TestReq_Valid_WithEmptyAuthorizationList(t *testing.T) {
 
 	if len(req.LocalAuthorizationList) != expectedLenZero {
 		t.Errorf(
-			types.ErrorMismatchValue,
+			testutil.ErrorMismatchValue,
 			expectedLenZero,
 			len(req.LocalAuthorizationList),
 		)
@@ -191,11 +192,11 @@ func TestReq_InvalidListVersion_Negative(t *testing.T) {
 		UpdateType:             "Full",
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "negative list version")
+		t.Errorf(testutil.ErrorWantNil, "negative list version")
 	}
 
 	if !strings.Contains(err.Error(), errListVersion) {
-		t.Errorf(types.ErrorWantContains, err, errListVersion)
+		t.Errorf(testutil.ErrorWantContains, err, errListVersion)
 	}
 }
 
@@ -208,11 +209,11 @@ func TestReq_InvalidUpdateType_Empty(t *testing.T) {
 		UpdateType:             "",
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "empty update type")
+		t.Errorf(testutil.ErrorWantNil, "empty update type")
 	}
 
 	if !strings.Contains(err.Error(), errUpdateType) {
-		t.Errorf(types.ErrorWantContains, err, errUpdateType)
+		t.Errorf(testutil.ErrorWantContains, err, errUpdateType)
 	}
 }
 
@@ -225,11 +226,11 @@ func TestReq_InvalidUpdateType_Unknown(t *testing.T) {
 		UpdateType:             "Unknown",
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "unknown update type")
+		t.Errorf(testutil.ErrorWantNil, "unknown update type")
 	}
 
 	if !strings.Contains(err.Error(), errUpdateType) {
-		t.Errorf(types.ErrorWantContains, err, errUpdateType)
+		t.Errorf(testutil.ErrorWantContains, err, errUpdateType)
 	}
 }
 
@@ -242,11 +243,11 @@ func TestReq_InvalidUpdateType_Lowercase(t *testing.T) {
 		UpdateType:             "full",
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "lowercase update type")
+		t.Errorf(testutil.ErrorWantNil, "lowercase update type")
 	}
 
 	if !strings.Contains(err.Error(), errUpdateType) {
-		t.Errorf(types.ErrorWantContains, err, errUpdateType)
+		t.Errorf(testutil.ErrorWantContains, err, errUpdateType)
 	}
 }
 
@@ -256,16 +257,16 @@ func TestReq_InvalidAuthorizationList_EmptyIdTag(t *testing.T) {
 	_, err := sendlocallist.Req(sendlocallist.ReqInput{
 		ListVersion: listVersionOne,
 		LocalAuthorizationList: []types.AuthorizationDataInput{
-			{IdTag: "", IdTagInfo: nil},
+			{IDTag: "", IDTagInfo: nil},
 		},
 		UpdateType: "Full",
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "empty idTag in list")
+		t.Errorf(testutil.ErrorWantNil, "empty idTag in list")
 	}
 
 	if !strings.Contains(err.Error(), errLocalAuthorizationList) {
-		t.Errorf(types.ErrorWantContains, err, errLocalAuthorizationList)
+		t.Errorf(testutil.ErrorWantContains, err, errLocalAuthorizationList)
 	}
 }
 
@@ -276,22 +277,22 @@ func TestReq_InvalidAuthorizationList_InvalidStatus(t *testing.T) {
 		ListVersion: listVersionOne,
 		LocalAuthorizationList: []types.AuthorizationDataInput{
 			{
-				IdTag: validIdTag,
-				IdTagInfo: &types.IdTagInfoInput{
+				IDTag: validIdTag,
+				IDTagInfo: &types.IDTagInfoInput{
 					Status:      "InvalidStatus",
 					ExpiryDate:  nil,
-					ParentIdTag: nil,
+					ParentIDTag: nil,
 				},
 			},
 		},
 		UpdateType: "Full",
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "invalid status in list")
+		t.Errorf(testutil.ErrorWantNil, "invalid status in list")
 	}
 
 	if !strings.Contains(err.Error(), errLocalAuthorizationList) {
-		t.Errorf(types.ErrorWantContains, err, errLocalAuthorizationList)
+		t.Errorf(testutil.ErrorWantContains, err, errLocalAuthorizationList)
 	}
 }
 
@@ -304,14 +305,14 @@ func TestReq_MultipleErrors_Accumulated(t *testing.T) {
 		UpdateType:             "Invalid",
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "multiple errors")
+		t.Errorf(testutil.ErrorWantNil, "multiple errors")
 	}
 
 	if !strings.Contains(err.Error(), errListVersion) {
-		t.Errorf(types.ErrorWantContains, err, errListVersion)
+		t.Errorf(testutil.ErrorWantContains, err, errListVersion)
 	}
 
 	if !strings.Contains(err.Error(), errUpdateType) {
-		t.Errorf(types.ErrorWantContains, err, errUpdateType)
+		t.Errorf(testutil.ErrorWantContains, err, errUpdateType)
 	}
 }

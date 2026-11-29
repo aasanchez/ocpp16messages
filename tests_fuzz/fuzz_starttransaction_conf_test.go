@@ -61,11 +61,11 @@ func FuzzStartTransactionConf(f *testing.F) {
 			return
 		}
 
-		if transactionId < 0 || transactionId > math.MaxUint16 {
+		if transactionId < 0 || transactionId > math.MaxInt32 {
 			t.Fatalf("Conf succeeded with transactionId=%d", transactionId)
 		}
 
-		if got := conf.TransactionId.Value(); got != uint16(transactionId) {
+		if got := conf.TransactionId.Value(); got != uint32(transactionId) {
 			t.Fatalf("TransactionId = %d, want %d", got, transactionId)
 		}
 
@@ -88,10 +88,10 @@ func FuzzStartTransactionConf(f *testing.F) {
 		}
 
 		if hasParentIdTag {
-			if conf.IdTagInfo.ParentIdTag() == nil {
+			if conf.IdTagInfo.ParentIDTag() == nil {
 				t.Fatal("ParentIdTag = nil, want non-nil")
 			}
-		} else if conf.IdTagInfo.ParentIdTag() != nil {
+		} else if conf.IdTagInfo.ParentIDTag() != nil {
 			t.Fatal("ParentIdTag != nil, want nil")
 		}
 	})

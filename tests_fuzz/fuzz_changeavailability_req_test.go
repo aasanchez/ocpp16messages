@@ -15,7 +15,7 @@ func FuzzChangeAvailabilityReq(f *testing.F) {
 	f.Add(0, types.AvailabilityTypeOperative.String())
 	f.Add(1, types.AvailabilityTypeInoperative.String())
 	f.Add(-1, types.AvailabilityTypeOperative.String())
-	f.Add(math.MaxUint16+1, types.AvailabilityTypeOperative.String())
+	f.Add(math.MaxInt32+1, types.AvailabilityTypeOperative.String())
 	f.Add(0, "bad-type")
 
 	f.Fuzz(func(t *testing.T, connectorId int, availabilityType string) {
@@ -35,7 +35,7 @@ func FuzzChangeAvailabilityReq(f *testing.F) {
 			return
 		}
 
-		if connectorId < 0 || connectorId > math.MaxUint16 {
+		if connectorId < 0 || connectorId > math.MaxInt32 {
 			t.Fatalf("Req succeeded with connectorId=%d", connectorId)
 		}
 		if !req.Type.IsValid() {

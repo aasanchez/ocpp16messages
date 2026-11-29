@@ -23,7 +23,7 @@ type ReqMessage struct {
 // Req creates a ChangeAvailability.req message from the given input.
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
-//   - ConnectorId is negative or exceeds uint16 max value (65535)
+//   - ConnectorId is negative or exceeds 2147483647
 //   - Type is not a valid AvailabilityType value
 func Req(input ReqInput) (ReqMessage, error) {
 	var errs []error

@@ -20,7 +20,7 @@ func FuzzNewIdTagInfo(f *testing.F) {
 	f.Add("invalid-status")
 
 	f.Fuzz(func(t *testing.T, status string) {
-		idTagInfo, err := types.NewIdTagInfo(types.AuthorizationStatus(status))
+		idTagInfo, err := types.NewIDTagInfo(types.AuthorizationStatus(status))
 		if err != nil {
 			if !errors.Is(err, types.ErrInvalidValue) {
 				t.Fatalf("error = %v, want wrapping ErrInvalidValue", err)
@@ -37,7 +37,7 @@ func FuzzNewIdTagInfo(f *testing.F) {
 			t.Fatal("ExpiryDate != nil, want nil")
 		}
 
-		if idTagInfo.ParentIdTag() != nil {
+		if idTagInfo.ParentIDTag() != nil {
 			t.Fatal("ParentIdTag != nil, want nil")
 		}
 

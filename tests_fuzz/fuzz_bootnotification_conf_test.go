@@ -50,11 +50,11 @@ func FuzzBootNotificationConf(f *testing.F) {
 			)
 		}
 
-		if interval < 0 || interval > math.MaxUint16 {
+		if interval < 0 || interval > math.MaxInt32 {
 			t.Fatalf("Conf succeeded with interval=%d", interval)
 		}
 
-		if got := conf.Interval.Value(); got != uint16(interval) {
+		if got := conf.Interval.Value(); got != uint32(interval) {
 			t.Fatalf("Interval = %d, want %d", got, interval)
 		}
 	})

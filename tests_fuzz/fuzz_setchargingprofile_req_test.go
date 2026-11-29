@@ -12,12 +12,12 @@ import (
 )
 
 func FuzzSetChargingProfileReq(f *testing.F) {
-	f.Add(0, 1, 0, types.ChargePointMaxProfile.String(), "Absolute")
-	f.Add(1, 1, 0, types.TxProfile.String(), "Relative")
-	f.Add(-1, 1, 0, types.ChargePointMaxProfile.String(), "Absolute")
-	f.Add(1, -1, 0, types.ChargePointMaxProfile.String(), "Absolute")
+	f.Add(0, 1, 0, types.ChargingProfilePurposeChargePointMaxProfile.String(), "Absolute")
+	f.Add(1, 1, 0, types.ChargingProfilePurposeTxProfile.String(), "Relative")
+	f.Add(-1, 1, 0, types.ChargingProfilePurposeChargePointMaxProfile.String(), "Absolute")
+	f.Add(1, -1, 0, types.ChargingProfilePurposeChargePointMaxProfile.String(), "Absolute")
 	f.Add(1, 1, 0, "invalid-purpose", "Absolute")
-	f.Add(1, 1, 0, types.ChargePointMaxProfile.String(), "invalid-kind")
+	f.Add(1, 1, 0, types.ChargingProfilePurposeChargePointMaxProfile.String(), "invalid-kind")
 
 	f.Fuzz(func(
 		t *testing.T,
@@ -34,8 +34,8 @@ func FuzzSetChargingProfileReq(f *testing.F) {
 		req, err := scp.Req(scp.ReqInput{
 			ConnectorId: connectorId,
 			CsChargingProfiles: types.ChargingProfileInput{
-				ChargingProfileId:      chargingProfileId,
-				TransactionId:          nil,
+				ChargingProfileID:      chargingProfileId,
+				TransactionID:          nil,
 				StackLevel:             stackLevel,
 				ChargingProfilePurpose: purpose,
 				ChargingProfileKind:    kind,
@@ -65,11 +65,11 @@ func FuzzSetChargingProfileReq(f *testing.F) {
 			return
 		}
 
-		if connectorId < 0 || connectorId > math.MaxUint16 {
+		if connectorId < 0 || connectorId > math.MaxInt32 {
 			t.Fatalf("Req succeeded with connectorId=%d", connectorId)
 		}
 
-		if got := req.ConnectorId.Value(); got != uint16(connectorId) {
+		if got := req.ConnectorId.Value(); got != uint32(connectorId) {
 			t.Fatalf("ConnectorId = %d, want %d", got, connectorId)
 		}
 

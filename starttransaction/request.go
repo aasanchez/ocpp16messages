@@ -33,7 +33,7 @@ type ReqInput struct {
 // ReqMessage represents an OCPP 1.6 StartTransaction.req message.
 type ReqMessage struct {
 	ConnectorId   types.Integer
-	IdTag         types.IdToken
+	IdTag         types.IDToken
 	MeterStart    types.Integer
 	Timestamp     types.DateTime
 	ReservationId *types.Integer
@@ -42,11 +42,11 @@ type ReqMessage struct {
 // Req creates a StartTransaction.req message from the given input.
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
-//   - ConnectorId is negative or exceeds uint16 max value (65535)
+//   - ConnectorId is negative or exceeds 2147483647
 //   - IdTag is empty, exceeds 20 characters, or contains non-printable ASCII
-//   - MeterStart is negative or exceeds uint16 max value (65535)
+//   - MeterStart is negative or exceeds 2147483647
 //   - Timestamp is not a valid RFC3339 formatted date
-//   - ReservationId (if provided) is negative or exceeds uint16 max (65535)
+//   - ReservationId (if provided) is negative or exceeds 2147483647
 func Req(input ReqInput) (ReqMessage, error) {
 	var errs []error
 
@@ -88,13 +88,13 @@ func validateConnectorId(
 }
 
 // validateIdTag validates the idTag field.
-func validateIdTag(idTag string, errs []error) (types.IdToken, []error) {
+func validateIdTag(idTag string, errs []error) (types.IDToken, []error) {
 	ciStr, err := types.NewCiString20Type(idTag)
 	if err != nil {
-		return types.IdToken{}, append(errs, fmt.Errorf("idTag: %w", err))
+		return types.IDToken{}, append(errs, fmt.Errorf("idTag: %w", err))
 	}
 
-	return types.NewIdToken(ciStr), errs
+	return types.NewIDToken(ciStr), errs
 }
 
 // validateMeterStart validates the meterStart field.

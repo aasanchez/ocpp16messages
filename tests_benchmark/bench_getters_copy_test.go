@@ -149,10 +149,10 @@ func BenchmarkSetChargingProfileTransactionIdGetter_Copy(b *testing.B) {
 	}
 
 	profile, err := types.NewChargingProfile(types.ChargingProfileInput{
-		ChargingProfileId:      1,
-		TransactionId:          &transactionId,
+		ChargingProfileID:      1,
+		TransactionID:          &transactionId,
 		StackLevel:             0,
-		ChargingProfilePurpose: types.TxProfile.String(),
+		ChargingProfilePurpose: types.ChargingProfilePurposeTxProfile.String(),
 		ChargingProfileKind:    types.ChargingProfileKindAbsolute.String(),
 		RecurrencyKind:         nil,
 		ValidFrom:              nil,
@@ -165,6 +165,6 @@ func BenchmarkSetChargingProfileTransactionIdGetter_Copy(b *testing.B) {
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		sinkInteger = profile.TransactionId()
+		sinkInteger = profile.TransactionID()
 	}
 }

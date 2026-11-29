@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/authorize"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -24,12 +25,12 @@ func TestConf_ValidAccepted(t *testing.T) {
 		ParentIdTag: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.IdTagInfo.Status().String() != StatusAccepted {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			StatusAccepted,
 			conf.IdTagInfo.Status().String(),
 		)
@@ -45,12 +46,12 @@ func TestConf_ValidBlocked(t *testing.T) {
 		ParentIdTag: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	status := conf.IdTagInfo.Status().String()
 	if status != "Blocked" {
-		t.Errorf(types.ErrorMismatch, "Blocked", status)
+		t.Errorf(testutil.ErrorMismatch, "Blocked", status)
 	}
 }
 
@@ -63,12 +64,12 @@ func TestConf_ValidExpired(t *testing.T) {
 		ParentIdTag: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	status := conf.IdTagInfo.Status().String()
 	if status != "Expired" {
-		t.Errorf(types.ErrorMismatch, "Expired", status)
+		t.Errorf(testutil.ErrorMismatch, "Expired", status)
 	}
 }
 
@@ -81,12 +82,12 @@ func TestConf_ValidInvalid(t *testing.T) {
 		ParentIdTag: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	status := conf.IdTagInfo.Status().String()
 	if status != "Invalid" {
-		t.Errorf(types.ErrorMismatch, "Invalid", status)
+		t.Errorf(testutil.ErrorMismatch, "Invalid", status)
 	}
 }
 
@@ -99,12 +100,12 @@ func TestConf_ValidConcurrentTx(t *testing.T) {
 		ParentIdTag: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.IdTagInfo.Status().String() != "ConcurrentTx" {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			"ConcurrentTx",
 			conf.IdTagInfo.Status().String(),
 		)
@@ -156,7 +157,7 @@ func TestConf_WithExpiryDate(t *testing.T) {
 		ParentIdTag: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.IdTagInfo.ExpiryDate() == nil {
@@ -194,18 +195,18 @@ func TestConf_WithParentIdTag(t *testing.T) {
 		ParentIdTag: &parentTag,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if conf.IdTagInfo.ParentIdTag() == nil {
+	if conf.IdTagInfo.ParentIDTag() == nil {
 		t.Error("Conf() ParentIdTag = nil, want non-nil")
 	}
 
-	if conf.IdTagInfo.ParentIdTag().String() != parentTag {
+	if conf.IdTagInfo.ParentIDTag().String() != parentTag {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			parentTag,
-			conf.IdTagInfo.ParentIdTag().String(),
+			conf.IdTagInfo.ParentIDTag().String(),
 		)
 	}
 }
@@ -225,7 +226,7 @@ func TestConf_WithParentIdTagTooLong(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), ErrParentIdTag) {
-		t.Errorf(types.ErrorWantContains, err, ErrParentIdTag)
+		t.Errorf(testutil.ErrorWantContains, err, ErrParentIdTag)
 	}
 }
 
@@ -244,7 +245,7 @@ func TestConf_WithEmptyParentIdTag(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), ErrParentIdTag) {
-		t.Errorf(types.ErrorWantContains, err, ErrParentIdTag)
+		t.Errorf(testutil.ErrorWantContains, err, ErrParentIdTag)
 	}
 }
 
@@ -260,12 +261,12 @@ func TestConf_Complete(t *testing.T) {
 		ParentIdTag: &parentTag,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.IdTagInfo.Status().String() != "Accepted" {
 		t.Errorf(
-			types.ErrorMismatch, "Accepted", conf.IdTagInfo.Status().String(),
+			testutil.ErrorMismatch, "Accepted", conf.IdTagInfo.Status().String(),
 		)
 	}
 
@@ -273,15 +274,15 @@ func TestConf_Complete(t *testing.T) {
 		t.Error("Conf() ExpiryDate = nil, want non-nil")
 	}
 
-	if conf.IdTagInfo.ParentIdTag() == nil {
+	if conf.IdTagInfo.ParentIDTag() == nil {
 		t.Error("Conf() ParentIdTag = nil, want non-nil")
 	}
 
-	if conf.IdTagInfo.ParentIdTag().String() != parentTag {
+	if conf.IdTagInfo.ParentIDTag().String() != parentTag {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			parentTag,
-			conf.IdTagInfo.ParentIdTag().String(),
+			conf.IdTagInfo.ParentIDTag().String(),
 		)
 	}
 }
@@ -308,11 +309,11 @@ func TestConf_MultipleErrors(t *testing.T) {
 	}
 
 	if !strings.Contains(errStr, ErrExpiryDate) {
-		t.Errorf(types.ErrorWantContains, err, ErrExpiryDate)
+		t.Errorf(testutil.ErrorWantContains, err, ErrExpiryDate)
 	}
 
 	if !strings.Contains(errStr, ErrParentIdTag) {
-		t.Errorf(types.ErrorWantContains, err, ErrParentIdTag)
+		t.Errorf(testutil.ErrorWantContains, err, ErrParentIdTag)
 	}
 }
 
@@ -336,6 +337,6 @@ func TestConf_MultipleErrors_StatusAndExpiryDate(t *testing.T) {
 	}
 
 	if !strings.Contains(errStr, ErrExpiryDate) {
-		t.Errorf(types.ErrorWantContains, err, ErrExpiryDate)
+		t.Errorf(testutil.ErrorWantContains, err, ErrExpiryDate)
 	}
 }
