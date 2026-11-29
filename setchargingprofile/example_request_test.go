@@ -18,22 +18,17 @@ const (
 	fmtChargingProfileKind = "ChargingProfileKind: %s\n"
 )
 
-// ExampleReq demonstrates creating a valid SetChargingProfile.req message
-// with a basic charging profile. Build the profile with the constructors of
-// ocpp16types, from the innermost class outwards.
-func ExampleReq() { //nolint:funlen // Shows every build step.
+// exampleSchedule builds the ChargingSchedule of ExampleReq: one period of
+// 32.0 W from the start of the schedule.
+func exampleSchedule() (types.ChargingSchedule, error) {
 	startPeriod, err := types.NewInteger(exampleStartPeriod)
 	if err != nil {
-		fmt.Println(err)
-
-		return
+		return types.ChargingSchedule{}, err
 	}
 
 	limit, err := types.NewDecimal(exampleLimit)
 	if err != nil {
-		fmt.Println(err)
-
-		return
+		return types.ChargingSchedule{}, err
 	}
 
 	period, err := types.NewChargingSchedulePeriod(
@@ -44,51 +39,58 @@ func ExampleReq() { //nolint:funlen // Shows every build step.
 		},
 	)
 	if err != nil {
-		fmt.Println(err)
-
-		return
+		return types.ChargingSchedule{}, err
 	}
 
-	schedule, err := types.NewChargingSchedule(types.ChargingScheduleFields{
+	return types.NewChargingSchedule(types.ChargingScheduleFields{
 		Duration:               nil,
 		StartSchedule:          nil,
 		ChargingRateUnit:       types.ChargingRateUnitTypeW,
 		ChargingSchedulePeriod: []types.ChargingSchedulePeriod{period},
 		MinChargingRate:        nil,
 	})
-	if err != nil {
-		fmt.Println(err)
+}
 
-		return
-	}
-
+// exampleProfile builds the ChargingProfile of ExampleReq around schedule.
+func exampleProfile(
+	schedule types.ChargingSchedule,
+) (types.ChargingProfile, error) {
 	profileId, err := types.NewInteger(exampleProfileId)
 	if err != nil {
-		fmt.Println(err)
-
-		return
+		return types.ChargingProfile{}, err
 	}
 
 	stackLevel, err := types.NewInteger(exampleStackLevel)
 	if err != nil {
-		fmt.Println(err)
-
-		return
+		return types.ChargingProfile{}, err
 	}
 
-	purpose := types.ChargingProfilePurposeTypeTxDefaultProfile
-
-	profile, err := types.NewChargingProfile(types.ChargingProfileFields{
+	return types.NewChargingProfile(types.ChargingProfileFields{
 		ChargingProfileId:      profileId,
 		TransactionId:          nil,
 		StackLevel:             stackLevel,
-		ChargingProfilePurpose: purpose,
+		ChargingProfilePurpose: types.ChargingProfilePurposeTypeTxDefaultProfile,
 		ChargingProfileKind:    types.ChargingProfileKindTypeAbsolute,
 		RecurrencyKind:         nil,
 		ValidFrom:              nil,
 		ValidTo:                nil,
 		ChargingSchedule:       schedule,
 	})
+}
+
+// ExampleReq demonstrates creating a valid SetChargingProfile.req message
+// with a basic charging profile. Build the profile with the constructors of
+// ocpp16types, from the innermost class outwards: see exampleSchedule and
+// exampleProfile.
+func ExampleReq() {
+	schedule, err := exampleSchedule()
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	profile, err := exampleProfile(schedule)
 	if err != nil {
 		fmt.Println(err)
 
