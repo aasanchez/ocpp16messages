@@ -2,210 +2,121 @@ package stoptransaction
 
 import (
 	"errors"
-	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/internal/check"
+	"github.com/aasanchez/ocpp16messages/internal/clone"
 	types "github.com/aasanchez/ocpp16types"
 )
 
-const (
-	errCountZero = 0
-)
-
-// ReqInput represents the raw input data for creating a StopTransaction.req
-// message. The constructor Req validates all fields automatically.
-type ReqInput struct {
-	// Required: The transaction ID of the transaction to stop.
-	TransactionId int
-	// Optional: The identifier that was used to stop the transaction.
-	// May be omitted when the Charge Point itself stops the transaction.
-	IdTag *string
-	// Required: Energy meter reading at the end of the transaction in Wh.
-	MeterStop int
-	// Required: Timestamp of when the transaction was stopped.
-	Timestamp string
-	// Optional: The reason for stopping the transaction.
-	// May be omitted if the transaction ended normally (Local).
-	Reason *string
-	// Optional: Transaction-related meter values. Build each entry with
-	// types.NewMeterValue.
+// ReqFields holds the fields of a StopTransaction.req message (section 6.49).
+// Build each field with its constructor in ocpp16types.
+type ReqFields struct {
+	// IdTag is idTag, IdToken, 0..1. Spec: "Optional. This contains the
+	// identifier which requested to stop the charging. It is optional because
+	// a Charge Point may terminate charging without the presence of an idTag,
+	// e.g. in case of a reset. A Charge Point SHALL send the idTag if known."
+	IdTag *types.IdToken
+	// MeterStop is meterStop, integer, 1..1. Spec: "Required. This contains
+	// the meter value in Wh for the connector at end of the transaction."
+	MeterStop types.Integer
+	// Timestamp is timestamp, dateTime, 1..1. Spec: "Required. This contains
+	// the date and time on which the transaction is stopped."
+	Timestamp types.DateTime
+	// TransactionId is transactionId, integer, 1..1. Spec: "Required. This
+	// contains the transaction-id as received by the StartTransaction.conf."
+	TransactionId types.Integer
+	// Reason is reason, Reason, 0..1. Spec: "Optional. This contains the
+	// reason why the transaction was stopped. MAY only be omitted when the
+	// Reason is "Local"."
+	Reason *types.Reason
+	// TransactionData is transactionData, MeterValue, 0..*. Spec: "Optional.
+	// This contains transaction usage details relevant for billing purposes."
 	TransactionData []types.MeterValue
 }
 
-// ReqMessage represents an OCPP 1.6 StopTransaction.req message.
-type ReqMessage struct {
-	TransactionId   types.Integer
-	IdTag           *types.IdToken
-	MeterStop       types.Integer
-	Timestamp       types.DateTime
-	Reason          *types.Reason
-	TransactionData []types.MeterValue
-}
-
-// reqValidation holds validated fields during Req construction.
-type reqValidation struct {
-	transactionId   types.Integer
+// Req is the OCPP 1.6 StopTransaction.req message, sent by the Charge Point to
+// the Central System.
+//
+// Fields: idTag ([types.IdToken], 0..1), meterStop ([types.Integer], 1..1),
+// timestamp ([types.DateTime], 1..1), transactionId ([types.Integer], 1..1),
+// reason ([types.Reason], 0..1) and transactionData ([types.MeterValue],
+// 0..*).
+//
+// Spec: OCPP 1.6 Edition 2, section 6.49 StopTransaction.req.
+type Req struct {
 	idTag           *types.IdToken
 	meterStop       types.Integer
 	timestamp       types.DateTime
+	transactionId   types.Integer
 	reason          *types.Reason
 	transactionData []types.MeterValue
 }
 
-// Req creates a StopTransaction.req message from the given input.
-// It validates all fields and accumulates all errors, returning them together.
-// Returns an error if:
-//   - TransactionId is outside the signed 32-bit range
-//   - IdTag (if provided) exceeds 20 characters or contains characters
-//     that are not printable ASCII
-//   - MeterStop is outside the signed 32-bit range
-//   - Timestamp is not a valid RFC3339 formatted date
-//   - Reason (if provided) is not a valid Reason value
-//   - TransactionData (if provided) contains invalid meter values
-func Req(input ReqInput) (ReqMessage, error) {
-	validated, errs := validateReqInput(input)
-
-	if len(errs) > errCountZero {
-		return ReqMessage{
-			TransactionId:   types.Integer{},
-			IdTag:           nil,
-			MeterStop:       types.Integer{},
-			Timestamp:       types.DateTime{},
-			Reason:          nil,
-			TransactionData: nil,
-		}, errors.Join(errs...)
+// NewReq returns the StopTransaction.req message with the given fields. It
+// returns an error, a join of [*types.ValidationError] values, if:
+//   - reason is not nil and is not a value of Reason. The error wraps
+//     [types.ErrEmptyValue] for an empty reason and [types.ErrInvalidValue]
+//     for any other text.
+//   - an item of transactionData was not built by [types.NewMeterValue],
+//     such as the zero value types.MeterValue{}. The Field of the error is
+//     the path of the field in the item, such as
+//     "transactionData[0].sampledValue".
+func NewReq(fields ReqFields) (Req, error) {
+	err := errors.Join(
+		check.OptionalEnum("reason", "Reason", fields.Reason, "7.36"),
+		check.MeterValues("transactionData", fields.TransactionData),
+	)
+	if err != nil {
+		return Req{}, err
 	}
 
-	return ReqMessage{
-		TransactionId:   validated.transactionId,
-		IdTag:           validated.idTag,
-		MeterStop:       validated.meterStop,
-		Timestamp:       validated.timestamp,
-		Reason:          validated.reason,
-		TransactionData: validated.transactionData,
+	return Req{
+		idTag:           clone.Pointer(fields.IdTag),
+		meterStop:       fields.MeterStop,
+		timestamp:       fields.Timestamp,
+		transactionId:   fields.TransactionId,
+		reason:          clone.Pointer(fields.Reason),
+		transactionData: clone.Slice(fields.TransactionData),
 	}, nil
 }
 
-// validateReqInput validates all fields in ReqInput.
-func validateReqInput(input ReqInput) (reqValidation, []error) {
-	var errs []error
-
-	var validated reqValidation
-
-	validated.transactionId, errs = validateTransactionId(
-		input.TransactionId,
-		errs,
-	)
-	validated.meterStop, errs = validateMeterStop(input.MeterStop, errs)
-	validated.timestamp, errs = validateTimestamp(input.Timestamp, errs)
-
-	if input.IdTag != nil {
-		validated.idTag, errs = validateIdTag(*input.IdTag, errs)
-	}
-
-	if input.Reason != nil {
-		validated.reason, errs = validateReason(*input.Reason, errs)
-	}
-
-	if input.TransactionData != nil {
-		validated.transactionData, errs = validateTransactionData(
-			input.TransactionData,
-			errs,
-		)
-	}
-
-	return validated, errs
+// IdTag returns a copy of idTag (section 6.49), or nil when the message has
+// none: "This contains the identifier which requested to stop the charging. It
+// is optional because a Charge Point may terminate charging without the
+// presence of an idTag, e.g. in case of a reset. A Charge Point SHALL send the
+// idTag if known."
+func (r Req) IdTag() *types.IdToken {
+	return clone.Pointer(r.idTag)
 }
 
-// validateTransactionId validates the transactionId field.
-func validateTransactionId(
-	transactionId int,
-	errs []error,
-) (types.Integer, []error) {
-	val, err := types.NewInteger(transactionId)
-	if err != nil {
-		return types.Integer{}, append(
-			errs, fmt.Errorf("transactionId: %w", err),
-		)
-	}
-
-	return val, errs
+// MeterStop returns meterStop (section 6.49): "This contains the meter value
+// in Wh for the connector at end of the transaction."
+func (r Req) MeterStop() types.Integer {
+	return r.meterStop
 }
 
-// validateIdTag validates the idTag field.
-func validateIdTag(idTag string, errs []error) (*types.IdToken, []error) {
-	ciStr, err := types.NewCiString20Type(idTag)
-	if err != nil {
-		return nil, append(errs, fmt.Errorf("idTag: %w", err))
-	}
-
-	token := types.NewIdToken(ciStr)
-
-	return &token, errs
+// Timestamp returns timestamp (section 6.49): "This contains the date and time
+// on which the transaction is stopped."
+func (r Req) Timestamp() types.DateTime {
+	return r.timestamp
 }
 
-// validateMeterStop validates the meterStop field.
-func validateMeterStop(meterStop int, errs []error) (types.Integer, []error) {
-	val, err := types.NewInteger(meterStop)
-	if err != nil {
-		return types.Integer{}, append(errs, fmt.Errorf("meterStop: %w", err))
-	}
-
-	return val, errs
+// TransactionId returns transactionId (section 6.49): "This contains the
+// transaction-id as received by the StartTransaction.conf."
+func (r Req) TransactionId() types.Integer {
+	return r.transactionId
 }
 
-// validateTimestamp validates the timestamp field.
-func validateTimestamp(
-	timestamp string, errs []error,
-) (types.DateTime, []error) {
-	val, err := types.NewDateTime(timestamp)
-	if err != nil {
-		return types.DateTime{}, append(errs, fmt.Errorf("timestamp: %w", err))
-	}
-
-	return val, errs
+// Reason returns a copy of reason (section 6.49), or nil when the message has
+// none: "This contains the reason why the transaction was stopped. MAY only be
+// omitted when the Reason is "Local"."
+func (r Req) Reason() *types.Reason {
+	return clone.Pointer(r.reason)
 }
 
-// validateReason validates the reason field.
-func validateReason(reason string, errs []error) (*types.Reason, []error) {
-	reasonVal := types.Reason(reason)
-	if !reasonVal.IsValid() {
-		return nil, append(
-			errs,
-			fmt.Errorf("reason: %w: %s", types.ErrInvalidValue, reason),
-		)
-	}
-
-	return &reasonVal, errs
-}
-
-// validateTransactionData validates the transactionData field.
-func validateTransactionData(
-	transactionData []types.MeterValue,
-	errs []error,
-) ([]types.MeterValue, []error) {
-	const transactionDataEmpty = 0
-
-	if transactionData == nil {
-		return nil, errs
-	}
-
-	var validValues []types.MeterValue
-
-	for i, meterValue := range transactionData {
-		err := check.MeterValue(meterValue)
-		if err != nil {
-			errs = append(
-				errs, check.InField(check.Index("transactionData", i), err),
-			)
-		} else {
-			validValues = append(validValues, meterValue)
-		}
-	}
-
-	if len(transactionData) == transactionDataEmpty {
-		return []types.MeterValue{}, errs
-	}
-
-	return validValues, errs
+// TransactionData returns a copy of transactionData (section 6.49): "This
+// contains transaction usage details relevant for billing purposes." A change
+// to the returned slice does not change the message.
+func (r Req) TransactionData() []types.MeterValue {
+	return clone.Slice(r.transactionData)
 }

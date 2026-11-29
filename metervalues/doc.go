@@ -50,4 +50,16 @@
 // MeterValues.conf. Sanity checks MAY be applied, but SHALL NOT prevent
 // sending the confirmation. Failure to respond would cause the Charge Point
 // to retry the message according to transaction-related error handling.
+//
+// # Messages
+//
+// Each message is an immutable value: its fields are unexported, and each
+// field has an accessor with the spec name. An optional field is a pointer,
+// and nil means that the message does not have the field. The constructors
+// copy pointers and slices, and the accessors return copies.
+//
+// Build MeterValues.req with [NewReq] and [ReqFields]. NewReq returns an
+// error if connectorId is less than 0, if meterValue is empty, or if an item
+// of meterValue was not built by types.NewMeterValue. MeterValues.conf has
+// no fields: build it with [NewConf].
 package metervalues

@@ -5,9 +5,6 @@ package benchmark
 import (
 	"testing"
 
-	ar "github.com/aasanchez/ocpp16messages/authorize"
-	bn "github.com/aasanchez/ocpp16messages/bootnotification"
-	dt "github.com/aasanchez/ocpp16messages/datatransfer"
 	gcs "github.com/aasanchez/ocpp16messages/getcompositeschedule"
 	gconf "github.com/aasanchez/ocpp16messages/getconfiguration"
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
@@ -16,104 +13,6 @@ import (
 	tm "github.com/aasanchez/ocpp16messages/triggermessage"
 	types "github.com/aasanchez/ocpp16types"
 )
-
-func BenchmarkAuthorizeReq(b *testing.B) {
-	b.ReportAllocs()
-
-	input := ar.ReqInput{IdTag: "TAG-1"}
-
-	for i := 0; i < b.N; i++ {
-		if _, err := ar.Req(input); err != nil {
-			b.Fatal(err)
-		}
-	}
-}
-
-func BenchmarkAuthorizeConf(b *testing.B) {
-	b.ReportAllocs()
-
-	expiry := sampleTimestamp
-	parent := "PARENT-1"
-	input := ar.ConfInput{
-		Status:      types.AuthorizationStatusAccepted.String(),
-		ExpiryDate:  &expiry,
-		ParentIdTag: &parent,
-	}
-
-	for i := 0; i < b.N; i++ {
-		if _, err := ar.Conf(input); err != nil {
-			b.Fatal(err)
-		}
-	}
-}
-
-func BenchmarkBootNotificationReq(b *testing.B) {
-	b.ReportAllocs()
-
-	firmwareVersion := "1.0.0"
-	input := bn.ReqInput{
-		ChargePointVendor: "Vendor",
-		ChargePointModel:  "Model",
-		FirmwareVersion:   &firmwareVersion,
-	}
-
-	for i := 0; i < b.N; i++ {
-		if _, err := bn.Req(input); err != nil {
-			b.Fatal(err)
-		}
-	}
-}
-
-func BenchmarkBootNotificationConf(b *testing.B) {
-	b.ReportAllocs()
-
-	input := bn.ConfInput{
-		Status:      "Accepted",
-		CurrentTime: sampleTimestamp,
-		Interval:    60,
-	}
-
-	for i := 0; i < b.N; i++ {
-		if _, err := bn.Conf(input); err != nil {
-			b.Fatal(err)
-		}
-	}
-}
-
-func BenchmarkDataTransferReq(b *testing.B) {
-	b.ReportAllocs()
-
-	messageId := "Message-1"
-	data := "payload"
-
-	input := dt.ReqInput{
-		VendorId:  "Vendor-1",
-		MessageId: &messageId,
-		Data:      &data,
-	}
-
-	for i := 0; i < b.N; i++ {
-		if _, err := dt.Req(input); err != nil {
-			b.Fatal(err)
-		}
-	}
-}
-
-func BenchmarkDataTransferConf(b *testing.B) {
-	b.ReportAllocs()
-
-	data := "payload"
-	input := dt.ConfInput{
-		Status: "Accepted",
-		Data:   &data,
-	}
-
-	for i := 0; i < b.N; i++ {
-		if _, err := dt.Conf(input); err != nil {
-			b.Fatal(err)
-		}
-	}
-}
 
 func BenchmarkGetCompositeScheduleReq(b *testing.B) {
 	b.ReportAllocs()

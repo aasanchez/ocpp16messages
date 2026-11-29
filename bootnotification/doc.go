@@ -30,4 +30,16 @@
 //
 // While in Pending state, RemoteStartTransaction.req and
 // RemoteStopTransaction.req are not allowed.
+//
+// # Messages
+//
+// Each message is an immutable value: its fields are unexported, and each
+// field has an accessor with the spec name. An optional field is a pointer,
+// and nil means that the message does not have the field. The constructors
+// copy pointers and slices, and the accessors return copies.
+//
+// Build BootNotification.req with [NewReq] and [ReqFields]. Section 6.3
+// adds no rule to its fields, so NewReq returns no error. Build
+// BootNotification.conf with [NewConf] and [ConfFields]. NewConf returns an
+// error if status is not a value of RegistrationStatus (section 7.38).
 package bootnotification

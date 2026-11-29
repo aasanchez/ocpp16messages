@@ -7,95 +7,14 @@ import (
 	types "github.com/aasanchez/ocpp16types"
 )
 
-const (
-	exampleTxId           = 12345
-	exampleMeterStop      = 50000
-	exampleTimestamp      = "2025-01-15T10:30:00Z"
-	exampleReqErrorLabel  = "Error:"
-	exampleTxIdLabel      = "TransactionId:"
-	exampleMeterStopLabel = "MeterStop:"
-)
+const exampleTimestamp = "2025-01-15T10:30:00Z"
 
-// ExampleReq demonstrates creating a basic StopTransaction.req message.
-func ExampleReq() {
-	req, err := stoptransaction.Req(stoptransaction.ReqInput{
-		TransactionId:   exampleTxId,
-		IdTag:           nil,
-		MeterStop:       exampleMeterStop,
-		Timestamp:       exampleTimestamp,
-		Reason:          nil,
-		TransactionData: nil,
-	})
-	if err != nil {
-		fmt.Println(exampleReqErrorLabel, err)
-
-		return
-	}
-
-	fmt.Println(exampleTxIdLabel, req.TransactionId.Value())
-	fmt.Println(exampleMeterStopLabel, req.MeterStop.Value())
-	// Output:
-	// TransactionId: 12345
-	// MeterStop: 50000
-}
-
-// ExampleReq_withIdTag demonstrates stopping a transaction with an ID tag.
-func ExampleReq_withIdTag() {
-	idTag := "RFID-ABC123"
-
-	req, err := stoptransaction.Req(stoptransaction.ReqInput{
-		TransactionId:   exampleTxId,
-		IdTag:           &idTag,
-		MeterStop:       exampleMeterStop,
-		Timestamp:       exampleTimestamp,
-		Reason:          nil,
-		TransactionData: nil,
-	})
-	if err != nil {
-		fmt.Println(exampleReqErrorLabel, err)
-
-		return
-	}
-
-	fmt.Println(exampleTxIdLabel, req.TransactionId.Value())
-	fmt.Println("IdTag:", req.IdTag.String())
-	// Output:
-	// TransactionId: 12345
-	// IdTag: RFID-ABC123
-}
-
-// ExampleReq_withReason demonstrates stopping a transaction with a reason.
-func ExampleReq_withReason() {
-	reason := "Remote"
-
-	req, err := stoptransaction.Req(stoptransaction.ReqInput{
-		TransactionId:   exampleTxId,
-		IdTag:           nil,
-		MeterStop:       exampleMeterStop,
-		Timestamp:       exampleTimestamp,
-		Reason:          &reason,
-		TransactionData: nil,
-	})
-	if err != nil {
-		fmt.Println(exampleReqErrorLabel, err)
-
-		return
-	}
-
-	fmt.Println(exampleTxIdLabel, req.TransactionId.Value())
-	fmt.Println("Reason:", req.Reason.String())
-	// Output:
-	// TransactionId: 12345
-	// Reason: Remote
-}
-
-// ExampleReq_withTransactionData shows including meter values in the request.
-func ExampleReq_withTransactionData() {
+// exampleMeterValue builds the MeterValue of the examples: one sampled value
+// of 50000 at exampleTimestamp.
+func exampleMeterValue() (types.MeterValue, error) {
 	timestamp, err := types.NewDateTime(exampleTimestamp)
 	if err != nil {
-		fmt.Println(exampleReqErrorLabel, err)
-
-		return
+		return types.MeterValue{}, err
 	}
 
 	sampledValue, err := types.NewSampledValue(types.SampledValueFields{
@@ -108,55 +27,94 @@ func ExampleReq_withTransactionData() {
 		Unit:      nil,
 	})
 	if err != nil {
-		fmt.Println(exampleReqErrorLabel, err)
-
-		return
+		return types.MeterValue{}, err
 	}
 
-	meterValue, err := types.NewMeterValue(types.MeterValueFields{
+	return types.NewMeterValue(types.MeterValueFields{
 		Timestamp:    timestamp,
 		SampledValue: []types.SampledValue{sampledValue},
 	})
+}
+
+// ExampleNewReq builds a StopTransaction.req message with a reason and the
+// meter values of the transaction. See exampleMeterValue for how to build a
+// MeterValue.
+func ExampleNewReq() {
+	timestamp, err := types.NewDateTime(exampleTimestamp)
 	if err != nil {
-		fmt.Println(exampleReqErrorLabel, err)
+		fmt.Println(err)
 
 		return
 	}
 
-	req, err := stoptransaction.Req(stoptransaction.ReqInput{
-		TransactionId:   exampleTxId,
+	const (
+		id      = 12345
+		meterWh = 50000
+	)
+
+	transactionId, err := types.NewInteger(id)
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	meterStop, err := types.NewInteger(meterWh)
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	meterValue, err := exampleMeterValue()
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	reason := types.ReasonEVDisconnected
+
+	req, err := stoptransaction.NewReq(stoptransaction.ReqFields{
 		IdTag:           nil,
-		MeterStop:       exampleMeterStop,
-		Timestamp:       exampleTimestamp,
-		Reason:          nil,
+		MeterStop:       meterStop,
+		Timestamp:       timestamp,
+		TransactionId:   transactionId,
+		Reason:          &reason,
 		TransactionData: []types.MeterValue{meterValue},
 	})
 	if err != nil {
-		fmt.Println(exampleReqErrorLabel, err)
+		fmt.Println(err)
 
 		return
 	}
 
-	fmt.Println(exampleTxIdLabel, req.TransactionId.Value())
-	fmt.Println("TransactionData count:", len(req.TransactionData))
+	fmt.Println("transactionId:", req.TransactionId())
+	fmt.Println("reason:", *req.Reason())
+	fmt.Println("transactionData:", len(req.TransactionData()))
 	// Output:
-	// TransactionId: 12345
-	// TransactionData count: 1
+	// transactionId: 12345
+	// reason: EVDisconnected
+	// transactionData: 1
 }
 
-// ExampleReq_invalidTimestamp demonstrates validation error for bad timestamp.
-func ExampleReq_invalidTimestamp() {
-	_, err := stoptransaction.Req(stoptransaction.ReqInput{
-		TransactionId:   exampleTxId,
+// ExampleNewReq_invalidReason shows the error for a reason that is not a
+// value of Reason. Use [types.ParseReason] to turn text into a Reason.
+func ExampleNewReq_invalidReason() {
+	reason := types.Reason("Unplugged")
+
+	_, err := stoptransaction.NewReq(stoptransaction.ReqFields{
 		IdTag:           nil,
-		MeterStop:       exampleMeterStop,
-		Timestamp:       "invalid-timestamp",
-		Reason:          nil,
+		MeterStop:       types.Integer{},
+		Timestamp:       types.DateTime{},
+		TransactionId:   types.Integer{},
+		Reason:          &reason,
 		TransactionData: nil,
 	})
-	if err != nil {
-		fmt.Println("Validation failed as expected")
+
+	for _, validationErr := range types.ValidationErrors(err) {
+		fmt.Println(validationErr.Field+":", validationErr.Rule)
 	}
 	// Output:
-	// Validation failed as expected
+	// reason: not a value of the Reason enumeration
 }

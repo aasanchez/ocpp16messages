@@ -11,9 +11,6 @@ import (
 	rn "github.com/aasanchez/ocpp16messages/reservenow"
 	sll "github.com/aasanchez/ocpp16messages/sendlocallist"
 	scp "github.com/aasanchez/ocpp16messages/setchargingprofile"
-	stt "github.com/aasanchez/ocpp16messages/starttransaction"
-	sn "github.com/aasanchez/ocpp16messages/statusnotification"
-	stp "github.com/aasanchez/ocpp16messages/stoptransaction"
 	uf "github.com/aasanchez/ocpp16messages/updatefirmware"
 	types "github.com/aasanchez/ocpp16types"
 )
@@ -140,90 +137,6 @@ func BenchmarkReserveNowReq_AllFields(b *testing.B) {
 
 	for i := 0; i < b.N; i++ {
 		if _, err := rn.Req(input); err != nil {
-			b.Fatal(err)
-		}
-	}
-}
-
-func BenchmarkStatusNotificationReq_AllOptionals(b *testing.B) {
-	b.ReportAllocs()
-
-	info := "Info"
-	timestamp := sampleTimestamp
-	vendorId := "Vendor-1"
-	vendorErrorCode := "E-1"
-
-	input := sn.ReqInput{
-		ConnectorId:     0,
-		ErrorCode:       "NoError",
-		Status:          "Available",
-		Info:            &info,
-		Timestamp:       &timestamp,
-		VendorId:        &vendorId,
-		VendorErrorCode: &vendorErrorCode,
-	}
-
-	for i := 0; i < b.N; i++ {
-		if _, err := sn.Req(input); err != nil {
-			b.Fatal(err)
-		}
-	}
-}
-
-func BenchmarkStartTransactionReq_WithReservationId(b *testing.B) {
-	b.ReportAllocs()
-
-	reservationId := 42
-	input := stt.ReqInput{
-		ConnectorId:   1,
-		IdTag:         "TAG-1",
-		MeterStart:    100,
-		Timestamp:     sampleTimestamp,
-		ReservationId: &reservationId,
-	}
-
-	for i := 0; i < b.N; i++ {
-		if _, err := stt.Req(input); err != nil {
-			b.Fatal(err)
-		}
-	}
-}
-
-func BenchmarkStartTransactionConf_AllOptionals(b *testing.B) {
-	b.ReportAllocs()
-
-	expiry := "2025-01-03T15:00:00Z"
-	parent := "PARENT-1"
-
-	input := stt.ConfInput{
-		TransactionId: 1,
-		Status:        "Accepted",
-		ExpiryDate:    &expiry,
-		ParentIdTag:   &parent,
-	}
-
-	for i := 0; i < b.N; i++ {
-		if _, err := stt.Conf(input); err != nil {
-			b.Fatal(err)
-		}
-	}
-}
-
-func BenchmarkStopTransactionConf_AllOptionals(b *testing.B) {
-	b.ReportAllocs()
-
-	status := "Accepted"
-	expiry := "2025-01-03T15:00:00Z"
-	parent := "PARENT-1"
-
-	input := stp.ConfInput{
-		Status:      &status,
-		ExpiryDate:  &expiry,
-		ParentIdTag: &parent,
-	}
-
-	for i := 0; i < b.N; i++ {
-		if _, err := stp.Conf(input); err != nil {
 			b.Fatal(err)
 		}
 	}

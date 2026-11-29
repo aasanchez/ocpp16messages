@@ -16,4 +16,15 @@
 //
 // When using JSON over WebSocket, heartbeats are not mandatory, but at least
 // one heartbeat per 24 hours is advised for time synchronization.
+//
+// # Messages
+//
+// Each message is an immutable value: its fields are unexported, and each
+// field has an accessor with the spec name. An optional field is a pointer,
+// and nil means that the message does not have the field. The constructors
+// copy pointers and slices, and the accessors return copies.
+//
+// Heartbeat.req has no fields: build it with [NewReq]. Build Heartbeat.conf
+// with [NewConf] and [ConfFields]. Section 6.30 adds no rule to currentTime,
+// so NewConf returns no error.
 package heartbeat

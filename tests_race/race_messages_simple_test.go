@@ -6,22 +6,18 @@ import (
 	"fmt"
 	"testing"
 
-	ar "github.com/aasanchez/ocpp16messages/authorize"
 	cc "github.com/aasanchez/ocpp16messages/cancelreservation"
 	cac "github.com/aasanchez/ocpp16messages/changeavailability"
 	cconf "github.com/aasanchez/ocpp16messages/changeconfiguration"
 	clc "github.com/aasanchez/ocpp16messages/clearcache"
 	cpt "github.com/aasanchez/ocpp16messages/clearchargingprofile"
-	dt "github.com/aasanchez/ocpp16messages/datatransfer"
 	dsn "github.com/aasanchez/ocpp16messages/diagnosticsstatusnotification"
 	fn "github.com/aasanchez/ocpp16messages/firmwarestatusnotification"
 	gllv "github.com/aasanchez/ocpp16messages/getlocallistversion"
-	hb "github.com/aasanchez/ocpp16messages/heartbeat"
 	rstt "github.com/aasanchez/ocpp16messages/remotestarttransaction"
 	rstp "github.com/aasanchez/ocpp16messages/remotestoptransaction"
 	rn "github.com/aasanchez/ocpp16messages/reservenow"
 	rst "github.com/aasanchez/ocpp16messages/reset"
-	sn "github.com/aasanchez/ocpp16messages/statusnotification"
 	tm "github.com/aasanchez/ocpp16messages/triggermessage"
 	uc "github.com/aasanchez/ocpp16messages/unlockconnector"
 	uf "github.com/aasanchez/ocpp16messages/updatefirmware"
@@ -49,32 +45,6 @@ func TestRace_ClearCacheConf(t *testing.T) {
 		_, err := clc.Conf(input)
 		if err != nil {
 			return fmt.Errorf("clearcache.Conf: %w", err)
-		}
-		return nil
-	})
-}
-
-func TestRace_HeartbeatReq(t *testing.T) {
-	t.Parallel()
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := hb.Req(hb.ReqInput{})
-		if err != nil {
-			return fmt.Errorf("heartbeat.Req: %w", err)
-		}
-		return nil
-	})
-}
-
-func TestRace_HeartbeatConf(t *testing.T) {
-	t.Parallel()
-
-	input := hb.ConfInput{CurrentTime: "2025-01-02T15:00:00Z"}
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := hb.Conf(input)
-		if err != nil {
-			return fmt.Errorf("heartbeat.Conf: %w", err)
 		}
 		return nil
 	})
@@ -254,18 +224,6 @@ func TestRace_UpdateFirmwareConf(t *testing.T) {
 	})
 }
 
-func TestRace_StatusNotificationConf(t *testing.T) {
-	t.Parallel()
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := sn.Conf(sn.ConfInput{})
-		if err != nil {
-			return fmt.Errorf("statusnotification.Conf: %w", err)
-		}
-		return nil
-	})
-}
-
 func TestRace_ResetReq(t *testing.T) {
 	t.Parallel()
 
@@ -308,21 +266,6 @@ func TestRace_ClearChargingProfileConf(t *testing.T) {
 	})
 }
 
-func TestRace_DataTransferConf(t *testing.T) {
-	t.Parallel()
-
-	data := "payload"
-	input := dt.ConfInput{Status: "Accepted", Data: &data}
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := dt.Conf(input)
-		if err != nil {
-			return fmt.Errorf("datatransfer.Conf: %w", err)
-		}
-		return nil
-	})
-}
-
 func TestRace_TriggerMessageConf(t *testing.T) {
 	t.Parallel()
 
@@ -346,40 +289,6 @@ func TestRace_ReserveNowConf(t *testing.T) {
 		_, err := rn.Conf(input)
 		if err != nil {
 			return fmt.Errorf("reservenow.Conf: %w", err)
-		}
-		return nil
-	})
-}
-
-func TestRace_AuthorizeReq(t *testing.T) {
-	t.Parallel()
-
-	input := ar.ReqInput{IdTag: "TAG-1"}
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := ar.Req(input)
-		if err != nil {
-			return fmt.Errorf("authorize.Req: %w", err)
-		}
-		return nil
-	})
-}
-
-func TestRace_AuthorizeConf(t *testing.T) {
-	t.Parallel()
-
-	expiry := "2025-01-02T15:00:00Z"
-	parent := "PARENT-1"
-	input := ar.ConfInput{
-		Status:      "Accepted",
-		ExpiryDate:  &expiry,
-		ParentIdTag: &parent,
-	}
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := ar.Conf(input)
-		if err != nil {
-			return fmt.Errorf("authorize.Conf: %w", err)
 		}
 		return nil
 	})

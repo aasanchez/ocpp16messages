@@ -32,4 +32,16 @@
 //     checks.
 //   - Failing to respond with StartTransaction.conf will cause the Charge
 //     Point to retry according to transaction-related error handling rules.
+//
+// # Messages
+//
+// Each message is an immutable value: its fields are unexported, and each
+// field has an accessor with the spec name. An optional field is a pointer,
+// and nil means that the message does not have the field. The constructors
+// copy pointers and slices, and the accessors return copies.
+//
+// Build StartTransaction.req with [NewReq] and [ReqFields]. NewReq returns an
+// error if connectorId is not more than 0 (section 6.45). Build
+// StartTransaction.conf with [NewConf] and [ConfFields]. NewConf returns an
+// error if idTagInfo was not built by types.NewIdTagInfo.
 package starttransaction

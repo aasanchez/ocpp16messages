@@ -1,151 +1,103 @@
 package starttransaction
 
 import (
-	"errors"
-	"fmt"
-
 	"github.com/aasanchez/ocpp16messages/internal/check"
+	"github.com/aasanchez/ocpp16messages/internal/clone"
 	types "github.com/aasanchez/ocpp16types"
 )
 
-// Rules of chapter 6 that this file checks.
 const (
 	// sectionReq is the section of StartTransaction.req in OCPP 1.6.
 	sectionReq = "6.45"
-	// ruleConnectorId is the spec text of the connectorId rule in section
-	// 6.45.
+	// ruleConnectorId is the spec rule of connectorId (section 6.45).
 	ruleConnectorId = "integer connectorId > 0"
 )
 
-const (
-	// errCountZero is the empty error count.
-	errCountZero = 0
-)
-
-// ReqInput represents the raw input data for creating a StartTransaction.req
-// message. The constructor Req validates all fields automatically.
-type ReqInput struct {
-	// Required: The connector on which the transaction started.
-	// A value of 0 indicates that the transaction started on an unspecified
-	// connector.
-	ConnectorId int
-	// Required: The identifier that was used to authorize this transaction.
-	IdTag string
-	// Required: Energy meter reading at the start of the transaction in Wh.
-	MeterStart int
-	// Required: Timestamp of the start of the transaction.
-	Timestamp string
-	// Optional: If the transaction is started because of a reservation, this
-	// contains the reservation ID.
-	ReservationId *int
-}
-
-// ReqMessage represents an OCPP 1.6 StartTransaction.req message.
-type ReqMessage struct {
-	ConnectorId   types.Integer
-	IdTag         types.IdToken
-	MeterStart    types.Integer
-	Timestamp     types.DateTime
+// ReqFields holds the fields of a StartTransaction.req message (section 6.45).
+// Build each field with its constructor in ocpp16types.
+type ReqFields struct {
+	// ConnectorId is connectorId, integer connectorId > 0, 1..1. Spec:
+	// "Required. This identifies which connector of the Charge Point is used."
+	ConnectorId types.Integer
+	// IdTag is idTag, IdToken, 1..1. Spec: "Required. This contains the
+	// identifier for which a transaction has to be started."
+	IdTag types.IdToken
+	// MeterStart is meterStart, integer, 1..1. Spec: "Required. This contains
+	// the meter value in Wh for the connector at start of the transaction."
+	MeterStart types.Integer
+	// ReservationId is reservationId, integer, 0..1. Spec: "Optional. This
+	// contains the id of the reservation that terminates as a result of this
+	// transaction."
 	ReservationId *types.Integer
+	// Timestamp is timestamp, dateTime, 1..1. Spec: "Required. This contains
+	// the date and time on which the transaction is started."
+	Timestamp types.DateTime
 }
 
-// Req creates a StartTransaction.req message from the given input.
-// It validates all fields and accumulates all errors, returning them together.
-// Returns an error if:
-//   - ConnectorId is outside the signed 32-bit range
-//   - ConnectorId is 0 or negative (section 6.45: "integer connectorId > 0")
-//   - IdTag exceeds 20 characters or contains characters that are not
-//     printable ASCII
-//   - MeterStart is outside the signed 32-bit range
-//   - Timestamp is not a valid RFC3339 formatted date
-//   - ReservationId (if provided) is outside the signed 32-bit range
-func Req(input ReqInput) (ReqMessage, error) {
-	var errs []error
+// Req is the OCPP 1.6 StartTransaction.req message, sent by the Charge Point
+// to the Central System.
+//
+// Fields: connectorId ([types.Integer], 1..1), idTag ([types.IdToken], 1..1),
+// meterStart ([types.Integer], 1..1), reservationId ([types.Integer], 0..1)
+// and timestamp ([types.DateTime], 1..1).
+//
+// Spec: OCPP 1.6 Edition 2, section 6.45 StartTransaction.req.
+type Req struct {
+	connectorId   types.Integer
+	idTag         types.IdToken
+	meterStart    types.Integer
+	reservationId *types.Integer
+	timestamp     types.DateTime
+}
 
-	connectorId, errs := validateConnectorId(input.ConnectorId, errs)
-	idTag, errs := validateIdTag(input.IdTag, errs)
-	meterStart, errs := validateMeterStart(input.MeterStart, errs)
-	timestamp, errs := validateTimestamp(input.Timestamp, errs)
-
-	var reservationId *types.Integer
-
-	if input.ReservationId != nil {
-		reservationId, errs = validateReservationId(*input.ReservationId, errs)
+// NewReq returns the StartTransaction.req message with the given fields,
+// or a [*types.ValidationError] for the Field "connectorId" that wraps
+// [types.ErrInvalidValue] if connectorId is 0 or less (rule "integer
+// connectorId > 0").
+func NewReq(fields ReqFields) (Req, error) {
+	err := check.AboveZero(
+		"connectorId", fields.ConnectorId, ruleConnectorId, sectionReq,
+	)
+	if err != nil {
+		return Req{}, err
 	}
 
-	if len(errs) > errCountZero {
-		return ReqMessage{}, errors.Join(errs...)
-	}
-
-	return ReqMessage{
-		ConnectorId:   connectorId,
-		IdTag:         idTag,
-		MeterStart:    meterStart,
-		Timestamp:     timestamp,
-		ReservationId: reservationId,
+	return Req{
+		connectorId:   fields.ConnectorId,
+		idTag:         fields.IdTag,
+		meterStart:    fields.MeterStart,
+		reservationId: clone.Pointer(fields.ReservationId),
+		timestamp:     fields.Timestamp,
 	}, nil
 }
 
-// validateConnectorId validates the connectorId field.
-func validateConnectorId(
-	connectorId int,
-	errs []error,
-) (types.Integer, []error) {
-	val, err := types.NewInteger(connectorId)
-	if err != nil {
-		return types.Integer{}, append(errs, fmt.Errorf("connectorId: %w", err))
-	}
-
-	err = check.AboveZero("connectorId", val, ruleConnectorId, sectionReq)
-	if err != nil {
-		return types.Integer{}, append(errs, err)
-	}
-
-	return val, errs
+// ConnectorId returns connectorId (section 6.45): "This identifies which
+// connector of the Charge Point is used."
+func (r Req) ConnectorId() types.Integer {
+	return r.connectorId
 }
 
-// validateIdTag validates the idTag field.
-func validateIdTag(idTag string, errs []error) (types.IdToken, []error) {
-	ciStr, err := types.NewCiString20Type(idTag)
-	if err != nil {
-		return types.IdToken{}, append(errs, fmt.Errorf("idTag: %w", err))
-	}
-
-	return types.NewIdToken(ciStr), errs
+// IdTag returns idTag (section 6.45): "This contains the identifier for which
+// a transaction has to be started."
+func (r Req) IdTag() types.IdToken {
+	return r.idTag
 }
 
-// validateMeterStart validates the meterStart field.
-func validateMeterStart(meterStart int, errs []error) (types.Integer, []error) {
-	val, err := types.NewInteger(meterStart)
-	if err != nil {
-		return types.Integer{}, append(errs, fmt.Errorf("meterStart: %w", err))
-	}
-
-	return val, errs
+// MeterStart returns meterStart (section 6.45): "This contains the meter value
+// in Wh for the connector at start of the transaction."
+func (r Req) MeterStart() types.Integer {
+	return r.meterStart
 }
 
-// validateTimestamp validates the timestamp field.
-func validateTimestamp(
-	timestamp string,
-	errs []error,
-) (types.DateTime, []error) {
-	val, err := types.NewDateTime(timestamp)
-	if err != nil {
-		return types.DateTime{}, append(errs, fmt.Errorf("timestamp: %w", err))
-	}
-
-	return val, errs
+// ReservationId returns a copy of reservationId (section 6.45), or nil when
+// the message has none: "This contains the id of the reservation that
+// terminates as a result of this transaction."
+func (r Req) ReservationId() *types.Integer {
+	return clone.Pointer(r.reservationId)
 }
 
-// validateReservationId validates the reservationId field.
-func validateReservationId(
-	reservationId int,
-	errs []error,
-) (*types.Integer, []error) {
-	val, err := types.NewInteger(reservationId)
-	if err != nil {
-		return nil, append(errs, fmt.Errorf("reservationId: %w", err))
-	}
-
-	return &val, errs
+// Timestamp returns timestamp (section 6.45): "This contains the date and time
+// on which the transaction is started."
+func (r Req) Timestamp() types.DateTime {
+	return r.timestamp
 }

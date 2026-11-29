@@ -3,33 +3,13 @@ package metervalues_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	"github.com/aasanchez/ocpp16messages/metervalues"
 )
 
-func TestConf_Success(t *testing.T) {
+func TestNewConf(t *testing.T) {
 	t.Parallel()
 
-	input := metervalues.ConfInput{}
-
-	_, err := metervalues.Conf(input)
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-}
-
-func TestConf_ReturnsEmptyMessage(t *testing.T) {
-	t.Parallel()
-
-	input := metervalues.ConfInput{}
-
-	conf, err := metervalues.Conf(input)
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	expected := metervalues.ConfMessage{}
-	if conf != expected {
-		t.Errorf(testutil.ErrorMismatchValue, expected, conf)
+	if got := metervalues.NewConf(); got != (metervalues.Conf{}) {
+		t.Errorf("NewConf() = %+v, want the zero value", got)
 	}
 }

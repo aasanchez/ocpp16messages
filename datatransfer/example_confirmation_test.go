@@ -4,15 +4,13 @@ import (
 	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/datatransfer"
+	types "github.com/aasanchez/ocpp16types"
 )
 
-const labelStatus = "Status:"
-
-// ExampleConf demonstrates creating a valid DataTransfer.conf message
-// with an Accepted status.
-func ExampleConf() {
-	conf, err := datatransfer.Conf(datatransfer.ConfInput{
-		Status: "Accepted",
+// ExampleNewConf builds a DataTransfer.conf message with status Accepted.
+func ExampleNewConf() {
+	conf, err := datatransfer.NewConf(datatransfer.ConfFields{
+		Status: types.DataTransferStatusAccepted,
 		Data:   nil,
 	})
 	if err != nil {
@@ -21,97 +19,25 @@ func ExampleConf() {
 		return
 	}
 
-	fmt.Println(labelStatus, conf.Status.String())
+	fmt.Println("status:", conf.Status())
+	fmt.Println("data:", conf.Data())
 	// Output:
-	// Status: Accepted
+	// status: Accepted
+	// data: <nil>
 }
 
-// ExampleConf_rejected demonstrates creating a DataTransfer.conf message
-// with a Rejected status.
-func ExampleConf_rejected() {
-	conf, err := datatransfer.Conf(datatransfer.ConfInput{
-		Status: "Rejected",
+// ExampleNewConf_invalidStatus shows the error for a status that is not a
+// value of DataTransferStatus. Use [types.ParseDataTransferStatus] to turn
+// text into a status.
+func ExampleNewConf_invalidStatus() {
+	_, err := datatransfer.NewConf(datatransfer.ConfFields{
+		Status: "Unknown",
 		Data:   nil,
 	})
-	if err != nil {
-		fmt.Println(err)
 
-		return
-	}
-
-	fmt.Println(labelStatus, conf.Status.String())
-	// Output:
-	// Status: Rejected
-}
-
-// ExampleConf_unknownVendor demonstrates creating a DataTransfer.conf message
-// with an UnknownVendorId status, used when the vendorId is not recognized.
-func ExampleConf_unknownVendor() {
-	conf, err := datatransfer.Conf(datatransfer.ConfInput{
-		Status: "UnknownVendorId",
-		Data:   nil,
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(labelStatus, conf.Status.String())
-	// Output:
-	// Status: UnknownVendorId
-}
-
-// ExampleConf_unknownMessageId demonstrates creating a DataTransfer.conf
-// message with an UnknownMessageId status.
-func ExampleConf_unknownMessageId() {
-	conf, err := datatransfer.Conf(datatransfer.ConfInput{
-		Status: "UnknownMessageId",
-		Data:   nil,
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(labelStatus, conf.Status.String())
-	// Output:
-	// Status: UnknownMessageId
-}
-
-// ExampleConf_withData demonstrates creating a DataTransfer.conf message
-// with an optional data payload.
-func ExampleConf_withData() {
-	data := `{"temperature": 25.5}`
-
-	conf, err := datatransfer.Conf(datatransfer.ConfInput{
-		Status: "Accepted",
-		Data:   &data,
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(labelStatus, conf.Status.String())
-	fmt.Println("Data:", *conf.Data)
-	// Output:
-	// Status: Accepted
-	// Data: {"temperature": 25.5}
-}
-
-// ExampleConf_invalidStatus demonstrates the error returned when
-// an invalid status is provided.
-func ExampleConf_invalidStatus() {
-	_, err := datatransfer.Conf(datatransfer.ConfInput{
-		Status: "InvalidStatus",
-		Data:   nil,
-	})
-	if err != nil {
-		fmt.Println(err)
+	for _, validationErr := range types.ValidationErrors(err) {
+		fmt.Println(validationErr.Field, validationErr.Section)
 	}
 	// Output:
-	// status: invalid value
+	// status 7.23
 }

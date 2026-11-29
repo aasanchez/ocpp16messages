@@ -16,4 +16,16 @@
 // The Central System shall respond to Authorize.req with an Authorize.conf
 // indicating whether the idTag is accepted or rejected. An accepted response
 // must include an authorization status and may include a parentIdTag.
+//
+// # Messages
+//
+// Each message is an immutable value: its fields are unexported, and each
+// field has an accessor with the spec name. An optional field is a pointer,
+// and nil means that the message does not have the field. The constructors
+// copy pointers and slices, and the accessors return copies.
+//
+// Build Authorize.req with [NewReq] and [ReqFields]. Section 6.1 adds no
+// rule to idTag, so NewReq returns no error. Build Authorize.conf with
+// [NewConf] and [ConfFields]. NewConf returns an error if idTagInfo was not
+// built by types.NewIdTagInfo.
 package authorize

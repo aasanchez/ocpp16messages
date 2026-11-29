@@ -1,17 +1,14 @@
 package statusnotification
 
-// ConfInput represents the raw input data for creating a
-// StatusNotification.conf message.
-// The constructor Conf validates all fields automatically.
-// This message has no fields per OCPP 1.6 specification.
-type ConfInput struct{}
+// Conf is the OCPP 1.6 StatusNotification.conf message, sent by the Central
+// System to the Charge Point in response to a StatusNotification.req
+// message. Section 6.48: "No fields are defined."
+//
+// Spec: OCPP 1.6 Edition 2, section 6.48 StatusNotification.conf.
+type Conf struct{}
 
-// ConfMessage represents an OCPP 1.6 StatusNotification.conf message.
-// This message has no fields per OCPP 1.6 specification.
-type ConfMessage struct{}
-
-// Conf creates a StatusNotification.conf message from the given input.
-// This message has no fields, so it always succeeds.
-func Conf(_ ConfInput) (ConfMessage, error) {
-	return ConfMessage{}, nil
+// NewConf returns the StatusNotification.conf message. The message has no
+// fields, so NewConf takes no fields and returns no error.
+func NewConf() Conf {
+	return Conf{}
 }

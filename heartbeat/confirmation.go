@@ -1,31 +1,33 @@
 package heartbeat
 
-import (
-	"fmt"
+import types "github.com/aasanchez/ocpp16types"
 
-	types "github.com/aasanchez/ocpp16types"
-)
-
-// ConfInput represents the raw input data for creating a Heartbeat.conf
-// message. The constructor Conf validates all fields automatically.
-type ConfInput struct {
-	CurrentTime string // Required: RFC3339 formatted current time
-}
-
-// ConfMessage represents an OCPP 1.6 Heartbeat.conf message.
-type ConfMessage struct {
+// ConfFields holds the fields of a Heartbeat.conf message (section 6.30).
+// Build each field with its constructor in ocpp16types.
+type ConfFields struct {
+	// CurrentTime is currentTime, dateTime, 1..1. Spec: "Required. This
+	// contains the current time of the Central System."
 	CurrentTime types.DateTime
 }
 
-// Conf creates a Heartbeat.conf message from the given input.
-// It validates all fields automatically and returns an error if:
-//   - CurrentTime is empty
-//   - CurrentTime is not a valid RFC3339 date
-func Conf(input ConfInput) (ConfMessage, error) {
-	currentTime, err := types.NewDateTime(input.CurrentTime)
-	if err != nil {
-		return ConfMessage{}, fmt.Errorf("currentTime: %w", err)
-	}
+// Conf is the OCPP 1.6 Heartbeat.conf message, sent by the Central System
+// to the Charge Point in response to a Heartbeat.req message.
+//
+// Fields: currentTime ([types.DateTime], 1..1).
+//
+// Spec: OCPP 1.6 Edition 2, section 6.30 Heartbeat.conf.
+type Conf struct {
+	currentTime types.DateTime
+}
 
-	return ConfMessage{CurrentTime: currentTime}, nil
+// NewConf returns the Heartbeat.conf message with the given fields. Section
+// 6.30 adds no rule to the rules of dateTime, so NewConf returns no error.
+func NewConf(fields ConfFields) Conf {
+	return Conf{currentTime: fields.CurrentTime}
+}
+
+// CurrentTime returns currentTime (section 6.30): "This contains the current
+// time of the Central System."
+func (c Conf) CurrentTime() types.DateTime {
+	return c.currentTime
 }

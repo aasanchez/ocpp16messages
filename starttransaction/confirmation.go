@@ -1,144 +1,70 @@
 package starttransaction
 
 import (
-	"errors"
-	"fmt"
-
 	"github.com/aasanchez/ocpp16messages/internal/check"
 	types "github.com/aasanchez/ocpp16types"
 )
 
-// ConfInput represents the raw input data for creating a StartTransaction.conf
-// message. The constructor Conf validates all fields automatically.
-type ConfInput struct {
-	// Required: The transaction identifier assigned by the Central System.
-	TransactionId int
-	// Required: AuthorizationStatus value.
-	Status string
-	// Optional: RFC3339 formatted expiry date for the authorization.
-	ExpiryDate *string
-	// Optional: Parent ID tag (max 20 chars).
-	ParentIdTag *string
-}
-
-// ConfMessage represents an OCPP 1.6 StartTransaction.conf message.
-type ConfMessage struct {
+// ConfFields holds the fields of a StartTransaction.conf message (section
+// 6.46). Build each field with its constructor in ocpp16types.
+type ConfFields struct {
+	// IdTagInfo is idTagInfo, IdTagInfo, 1..1. Spec: "Required. This contains
+	// information about authorization status, expiry and parent id."
+	IdTagInfo types.IdTagInfo
+	// TransactionId is transactionId, integer, 1..1. Spec: "Required. This
+	// contains the transaction id supplied by the Central System. It is
+	// RECOMMENDED to use unique positive numbers for transactionIds. Negative
+	// numbers and zero (0) are possible, but don't have any special meaning to
+	// the Charge Point (they don't mean the transaction is rejected or
+	// something like that.) Note that the Charge Point might use transactionId
+	// = -1 in transaction related message when the Charge Point was not able
+	// to successfully deliver the StartTransaction.req."
 	TransactionId types.Integer
-	IdTagInfo     types.IdTagInfo
 }
 
-// confValidation holds validated fields during Conf construction.
-type confValidation struct {
-	transactionId types.Integer
+// Conf is the OCPP 1.6 StartTransaction.conf message, sent by the Central
+// System to the Charge Point in response to a StartTransaction.req message.
+// The description of transactionId is the one of errata v4.0, item 3.54.
+//
+// Fields: idTagInfo ([types.IdTagInfo], 1..1) and transactionId
+// ([types.Integer], 1..1).
+//
+// Spec: OCPP 1.6 Edition 2, section 6.46 StartTransaction.conf.
+type Conf struct {
 	idTagInfo     types.IdTagInfo
+	transactionId types.Integer
 }
 
-// Conf creates a StartTransaction.conf message from the given input.
-// It validates all fields and accumulates all errors, returning them together.
-// This allows callers to see all validation issues at once rather than one at
-// a time. Returns an error if:
-//   - TransactionId is outside the signed 32-bit range
-//   - Status is not a valid AuthorizationStatus value
-//   - ExpiryDate (if provided) is not a valid RFC3339 date
-//   - ParentIdTag (if provided) exceeds 20 characters or contains invalid chars
-func Conf(input ConfInput) (ConfMessage, error) {
-	validated, errs := validateConfInput(input)
-
-	if len(errs) > errCountZero {
-		return ConfMessage{}, errors.Join(errs...)
+// NewConf returns the StartTransaction.conf message with the given fields,
+// or an error if idTagInfo was not built by [types.NewIdTagInfo], such as the
+// zero value types.IdTagInfo{}. The error is a [*types.ValidationError]
+// whose Field starts with "idTagInfo", such as "idTagInfo.status".
+func NewConf(fields ConfFields) (Conf, error) {
+	err := check.IdTagInfo(fields.IdTagInfo)
+	if err != nil {
+		return Conf{}, check.InField("idTagInfo", err)
 	}
 
-	return ConfMessage{
-		TransactionId: validated.transactionId,
-		IdTagInfo:     validated.idTagInfo,
+	return Conf{
+		idTagInfo:     fields.IdTagInfo,
+		transactionId: fields.TransactionId,
 	}, nil
 }
 
-// validateConfInput validates all fields in ConfInput and returns validated
-// values along with any errors.
-func validateConfInput(input ConfInput) (confValidation, []error) {
-	var errs []error
-
-	var validated confValidation
-
-	// Validate transactionId (required)
-	validated.transactionId, errs = validateTransactionId(
-		input.TransactionId,
-		errs,
-	)
-
-	var expiryDate *types.DateTime
-	if input.ExpiryDate != nil {
-		expiryDate, errs = validateExpiryDate(*input.ExpiryDate, errs)
-	}
-
-	var parentIdTag *types.IdToken
-	if input.ParentIdTag != nil {
-		parentIdTag, errs = validateParentIdTag(*input.ParentIdTag, errs)
-	}
-
-	validated.idTagInfo, errs = validateIdTagInfo(
-		input.Status, expiryDate, parentIdTag, errs,
-	)
-
-	return validated, errs
+// IdTagInfo returns idTagInfo (section 6.46): "This contains information about
+// authorization status, expiry and parent id."
+func (c Conf) IdTagInfo() types.IdTagInfo {
+	return c.idTagInfo
 }
 
-// validateTransactionId validates the transactionId field.
-func validateTransactionId(
-	transactionId int,
-	errs []error,
-) (types.Integer, []error) {
-	val, err := types.NewInteger(transactionId)
-	if err != nil {
-		return types.Integer{}, append(
-			errs, fmt.Errorf("transactionId: %w", err),
-		)
-	}
-
-	return val, errs
-}
-
-// validateIdTagInfo builds the idTagInfo field. expiryDate and parentIdTag
-// are nil when the input leaves them out or when they failed their own check.
-func validateIdTagInfo(
-	status string,
-	expiryDate *types.DateTime,
-	parentIdTag *types.IdToken,
-	errs []error,
-) (types.IdTagInfo, []error) {
-	info, err := types.NewIdTagInfo(types.IdTagInfoFields{
-		Status:      types.AuthorizationStatus(status),
-		ExpiryDate:  expiryDate,
-		ParentIdTag: parentIdTag,
-	})
-	if err != nil {
-		return types.IdTagInfo{}, append(errs, check.InField("idTagInfo", err))
-	}
-
-	return info, errs
-}
-
-// validateExpiryDate validates the expiry date string. It returns nil if the
-// date is not valid.
-func validateExpiryDate(date string, errs []error) (*types.DateTime, []error) {
-	expiryDate, err := types.NewDateTime(date)
-	if err != nil {
-		return nil, append(errs, fmt.Errorf("expiryDate: %w", err))
-	}
-
-	return &expiryDate, errs
-}
-
-// validateParentIdTag validates the parent ID tag. It returns nil if the tag
-// is not valid.
-func validateParentIdTag(tag string, errs []error) (*types.IdToken, []error) {
-	ciStr, err := types.NewCiString20Type(tag)
-	if err != nil {
-		return nil, append(errs, fmt.Errorf("parentIdTag: %w", err))
-	}
-
-	token := types.NewIdToken(ciStr)
-
-	return &token, errs
+// TransactionId returns transactionId (section 6.46): "This contains the
+// transaction id supplied by the Central System. It is RECOMMENDED to use
+// unique positive numbers for transactionIds. Negative numbers and zero (0)
+// are possible, but don't have any special meaning to the Charge Point (they
+// don't mean the transaction is rejected or something like that.) Note that
+// the Charge Point might use transactionId = -1 in transaction related message
+// when the Charge Point was not able to successfully deliver the
+// StartTransaction.req."
+func (c Conf) TransactionId() types.Integer {
+	return c.transactionId
 }

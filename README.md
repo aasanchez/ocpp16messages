@@ -30,13 +30,15 @@ Charge Point, Central System.
 
 ### Key Features
 
-- **Type Safety** - `Req()`/`Conf()` constructors validate every field. The
+- **Type Safety** - `NewReq`/`NewConf` constructors take typed values. The
   OCPP 1.6 types (chapter 7) come from
   [`ocpp16types`](https://github.com/aasanchez/ocpp16types) v1.0.0
 - **OCPP 1.6 Compliance** - Strict adherence to protocol specification
-- **OCPP Naming** - Uses `Req()`/`Conf()` to match OCPP terminology
-  (Authorize.req, Authorize.conf)
-- **Immutable Types** - Thread-safe by design with value receivers
+- **OCPP Naming** - Uses `Req`/`Conf` and the spec field names to match OCPP
+  terminology (Authorize.req, Authorize.conf, idTagInfo)
+- **Immutable Messages** - Unexported fields, one accessor for each field, and
+  copies of pointers and slices, so a message is safe to share between
+  goroutines
 - **Comprehensive Testing** - Unit tests and example tests with high coverage
 - **Zero Panics** - All errors returned, never panicked
 - **Well Documented** - Full godoc coverage and examples
@@ -64,11 +66,12 @@ The library covers the full OCPP 1.6 message surface, including:
 
     .
     ├── authorize/ … updatefirmware/   # One package per OCPP 1.6 operation
-    │   ├── request.go                 # Req() and ReqInput for <Operation>.req
-    │   ├── confirmation.go            # Conf() and ConfInput for <Operation>.conf
+    │   ├── request.go                 # Req, ReqFields and NewReq for <Operation>.req
+    │   ├── confirmation.go            # Conf, ConfFields and NewConf for <Operation>.conf
     │   ├── doc.go                     # Package documentation
     │   └── tests/                     # Public API tests (black-box)
     ├── internal/check/                # Error helpers for chapter 6 rules
+    ├── internal/clone/                # Copies of pointers and slices
     ├── internal/testutil/             # Test fixtures (not part of the API)
     ├── tests_fuzz/                    # Fuzzers (build tag fuzz)
     ├── tests_race/                    # Race tests (build tag race)
@@ -116,37 +119,43 @@ of its type and returns an error if the value breaks one:
 
 ### Message Types
 
-Messages use OCPP terminology with `Req()` for requests and `Conf()` for responses:
+Each message is an immutable value. Build it with `NewReq` or `NewConf` and
+a `ReqFields` or `ConfFields` struct that holds the typed values of
+`ocpp16types`. An optional field is a pointer; nil means that the message
+does not have the field. Read each field with its accessor, named as in the
+spec:
 
-    import "github.com/aasanchez/ocpp16messages/authorize"
+    import (
+        "github.com/aasanchez/ocpp16messages/authorize"
+        types "github.com/aasanchez/ocpp16types"
+    )
 
-    // Create an Authorize.req message using the ReqInput struct
-    // Validation happens automatically in the constructor
-    req, err := authorize.Req(authorize.ReqInput{
-        IdTag: "RFID-ABC123",
-    })
+    idTag, err := types.NewCiString20Type("RFID-ABC123")
     if err != nil {
-        // Handle validation error (too long or not printable ASCII)
+        // The value is longer than 20 characters or is not printable ASCII.
     }
 
-    // Access the validated IdTag
-    fmt.Println(req.IdTag.String()) // "RFID-ABC123"
-
-    import "github.com/aasanchez/ocpp16messages/clearchargingprofile"
-
-    // ClearChargingProfile.req with optional fields
-    id := 123
-    req, err := clearchargingprofile.Req(clearchargingprofile.ReqInput{
-        Id:                     &id,
-        ConnectorId:            nil,
-        ChargingProfilePurpose: nil,
-        StackLevel:             nil,
+    // Section 6.1 adds no rule to idTag, so NewReq returns no error.
+    req := authorize.NewReq(authorize.ReqFields{
+        IdTag: types.NewIdToken(idTag),
     })
+    fmt.Println(req.IdTag()) // "RFID-ABC123"
 
-The `ReqMessage` type returned by `Req()` contains validated, typed fields.
-The types of `ocpp16types` are immutable and thread-safe. Message structs
-are safe to share between goroutines **as long as they are treated as
-read-only** (they have exported fields, so consumers can mutate them).
+A constructor returns an error only when chapter 6 gives the message a rule
+to check: a required enumeration, a required list (1..*), a connectorId rule,
+or a class value that its `ocpp16types` constructor did not build, such as
+the zero value `types.IdTagInfo{}`. A message without fields, such as
+Heartbeat.req, has a constructor without arguments: `heartbeat.NewReq()`.
+
+The constructors copy the pointers and slices of the fields, and the
+accessors return copies, so a change by the caller does not change the
+message.
+
+This API is in the packages `authorize`, `bootnotification`, `datatransfer`,
+`heartbeat`, `metervalues`, `starttransaction`, `statusnotification` and
+`stoptransaction`. The other packages still use `Req()`/`Conf()` with
+`ReqInput`/`ConfInput` structs. They move to `NewReq`/`NewConf` before
+v1.1.0.
 
 ### Error contract
 
@@ -171,24 +180,26 @@ Detect the common failure modes via `errors.Is`:
         "errors"
         "fmt"
 
-        "github.com/aasanchez/ocpp16messages/authorize"
+        "github.com/aasanchez/ocpp16messages/bootnotification"
         types "github.com/aasanchez/ocpp16types"
     )
 
-    req, err := authorize.Req(authorize.ReqInput{
-        IdTag: "RFID-ABC123456789012345", // 23 characters, the maximum is 20
+    conf, err := bootnotification.NewConf(bootnotification.ConfFields{
+        CurrentTime: currentTime,
+        Interval:    interval,
+        Status:      "Unknown", // not a RegistrationStatus value
     })
     if err != nil {
         switch {
         case errors.Is(err, types.ErrEmptyValue):
             fmt.Println("missing required field")
         case errors.Is(err, types.ErrInvalidValue):
-            fmt.Println("invalid value (length, charset, range, enum, etc.)")
+            fmt.Println("invalid value (enum, connectorId rule, etc.)")
         default:
             fmt.Println("unexpected error:", err)
         }
     }
-    _ = req
+    _ = conf
 
 Notes:
 
@@ -228,8 +239,10 @@ those module paths:
   - Nil means "field omitted"; empty means "field present but empty". Message
     constructors preserve this distinction.
 - **Are messages immutable?**
-  - The types of `ocpp16types` are immutable. Message structs have exported
-    fields, so they are concurrency-safe only when treated as read-only.
+  - Yes, for the packages that use `NewReq`/`NewConf`: their fields are
+    unexported and the accessors return copies. The packages that still use
+    `Req()`/`Conf()` return structs with exported fields; treat them as
+    read-only.
 
 ### Testing philosophy
 
@@ -311,7 +324,8 @@ Race tests live in `./tests_race` behind the `race` build tag (`//go:build race`
 They are not part of default `go test ./...`.
 
 - Add/update race tests for:
-  - Every new `Req()` / `Conf()` constructor.
+  - Every new `NewReq` / `NewConf` constructor that copies a pointer or a
+    slice.
   - Every new exported `New*` constructor.
   - Every new exported getter that returns a pointer or a slice.
 - Race tests should be high-signal:
@@ -347,9 +361,9 @@ To run a single fuzzer directly:
 
 The fuzz suite is intentionally "high-scrutiny" (high-signal):
 
-- **All message constructors**: every OCPP operation package has fuzzers for
-  both `Req()` and `Conf()` (including empty constructors that must always
-  succeed).
+- **Message rules**: fuzzers cover the message constructors that check a
+  chapter 6 rule, for example a required enumeration or a connectorId rule.
+  A constructor that returns no error has no rule to fuzz.
 - **Chapter 6 rules**: fuzzers check the connectorId rules of chapter 6, for
   example `connectorId >= 0` for StatusNotification.req. The rules of the
   types themselves are tested in `ocpp16types`.
@@ -436,11 +450,13 @@ the type integer with no other rule.
 
 ### Design Principles
 
-1. **OCPP Naming** - Messages use `Req()`/`Conf()` to match OCPP terminology
-2. **Constructor Validation** - All types require constructors that validate input
-3. **Input Struct Pattern** - Raw values passed via `ReqInput`/`ConfInput`
-   structs, validated automatically
-4. **Immutability** - Types use private fields and value receivers
+1. **OCPP Naming** - Messages use `Req`/`Conf` and the spec field names to
+   match OCPP terminology
+2. **Constructor Validation** - A constructor returns an error only for a rule
+   that chapter 6 states
+3. **Fields Struct Pattern** - Typed values of `ocpp16types` passed via
+   `ReqFields`/`ConfFields` structs
+4. **Immutability** - Messages use unexported fields, accessors and copies
 5. **Error Accumulation** - Constructors report all validation errors at once
    using `errors.Join()`
 6. **Error Wrapping** - Context preserved via `fmt.Errorf` with `%w`
