@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	bn "github.com/aasanchez/ocpp16messages/bootnotification"
+	bn "github.com/aasanchez/ocpp16messages/v2/bootnotification"
 	types "github.com/aasanchez/ocpp16types"
 )
 

@@ -3,7 +3,7 @@ package testsjson_test
 import (
 	"testing"
 
-	fsn "github.com/aasanchez/ocpp16messages/firmwarestatusnotification"
+	fsn "github.com/aasanchez/ocpp16messages/v2/firmwarestatusnotification"
 )
 
 func TestFirmwareStatusNotificationReq_JSONRoundTrip(t *testing.T) {

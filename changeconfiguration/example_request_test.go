@@ -3,7 +3,7 @@ package changeconfiguration_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/changeconfiguration"
+	"github.com/aasanchez/ocpp16messages/v2/changeconfiguration"
 )
 
 const (

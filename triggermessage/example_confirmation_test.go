@@ -3,7 +3,7 @@ package triggermessage_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/triggermessage"
+	"github.com/aasanchez/ocpp16messages/v2/triggermessage"
 )
 
 const (

@@ -7,7 +7,7 @@ import (
 	"math"
 	"testing"
 
-	tm "github.com/aasanchez/ocpp16messages/triggermessage"
+	tm "github.com/aasanchez/ocpp16messages/v2/triggermessage"
 	types "github.com/aasanchez/ocpp16types"
 )
 

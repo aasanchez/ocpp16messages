@@ -5,7 +5,7 @@ package fuzz
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/updatefirmware"
+	"github.com/aasanchez/ocpp16messages/v2/updatefirmware"
 )
 
 func FuzzUpdateFirmwareConf(f *testing.F) {

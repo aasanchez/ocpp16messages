@@ -3,7 +3,7 @@ package testsjson_test
 import (
 	"testing"
 
-	dsn "github.com/aasanchez/ocpp16messages/diagnosticsstatusnotification"
+	dsn "github.com/aasanchez/ocpp16messages/v2/diagnosticsstatusnotification"
 )
 
 func TestDiagnosticsStatusNotificationReq_JSONRoundTrip(t *testing.T) {

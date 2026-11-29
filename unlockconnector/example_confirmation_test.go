@@ -3,7 +3,7 @@ package unlockconnector_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/unlockconnector"
+	"github.com/aasanchez/ocpp16messages/v2/unlockconnector"
 )
 
 const (

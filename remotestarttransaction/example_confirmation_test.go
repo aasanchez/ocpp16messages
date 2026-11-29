@@ -3,7 +3,7 @@ package remotestarttransaction_test
 import (
 	"fmt"
 
-	rst "github.com/aasanchez/ocpp16messages/remotestarttransaction"
+	rst "github.com/aasanchez/ocpp16messages/v2/remotestarttransaction"
 )
 
 // ExampleConf demonstrates creating a valid RemoteStartTransaction.conf message

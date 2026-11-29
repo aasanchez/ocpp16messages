@@ -7,7 +7,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/cancelreservation"
+	"github.com/aasanchez/ocpp16messages/v2/cancelreservation"
 	types "github.com/aasanchez/ocpp16types"
 )
 

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	uf "github.com/aasanchez/ocpp16messages/updatefirmware"
+	uf "github.com/aasanchez/ocpp16messages/v2/updatefirmware"
 	types "github.com/aasanchez/ocpp16types"
 )
 

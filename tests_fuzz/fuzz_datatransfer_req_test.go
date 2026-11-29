@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	dt "github.com/aasanchez/ocpp16messages/datatransfer"
+	dt "github.com/aasanchez/ocpp16messages/v2/datatransfer"
 	types "github.com/aasanchez/ocpp16types"
 )
 

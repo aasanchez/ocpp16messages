@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	dsn "github.com/aasanchez/ocpp16messages/diagnosticsstatusnotification"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	dsn "github.com/aasanchez/ocpp16messages/v2/diagnosticsstatusnotification"
+	"github.com/aasanchez/ocpp16messages/v2/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 

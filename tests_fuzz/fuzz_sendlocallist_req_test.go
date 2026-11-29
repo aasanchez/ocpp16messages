@@ -7,7 +7,7 @@ import (
 	"math"
 	"testing"
 
-	sl "github.com/aasanchez/ocpp16messages/sendlocallist"
+	sl "github.com/aasanchez/ocpp16messages/v2/sendlocallist"
 	types "github.com/aasanchez/ocpp16types"
 )
 

@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	"github.com/aasanchez/ocpp16messages/reservenow"
+	"github.com/aasanchez/ocpp16messages/v2/internal/testutil"
+	"github.com/aasanchez/ocpp16messages/v2/reservenow"
 	types "github.com/aasanchez/ocpp16types"
 )
 

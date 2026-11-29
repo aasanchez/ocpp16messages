@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/changeavailability"
+	"github.com/aasanchez/ocpp16messages/v2/changeavailability"
 	types "github.com/aasanchez/ocpp16types"
 )
 

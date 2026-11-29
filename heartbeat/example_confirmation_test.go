@@ -3,7 +3,7 @@ package heartbeat_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/heartbeat"
+	"github.com/aasanchez/ocpp16messages/v2/heartbeat"
 )
 
 // ExampleConf demonstrates creating a valid Heartbeat.conf message

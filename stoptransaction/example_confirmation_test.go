@@ -3,7 +3,7 @@ package stoptransaction_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/stoptransaction"
+	"github.com/aasanchez/ocpp16messages/v2/stoptransaction"
 )
 
 const (

@@ -5,14 +5,14 @@ package benchmark
 import (
 	"testing"
 
-	ar "github.com/aasanchez/ocpp16messages/authorize"
-	bn "github.com/aasanchez/ocpp16messages/bootnotification"
-	dt "github.com/aasanchez/ocpp16messages/datatransfer"
-	gcs "github.com/aasanchez/ocpp16messages/getcompositeschedule"
-	gconf "github.com/aasanchez/ocpp16messages/getconfiguration"
-	sll "github.com/aasanchez/ocpp16messages/sendlocallist"
-	scp "github.com/aasanchez/ocpp16messages/setchargingprofile"
-	tm "github.com/aasanchez/ocpp16messages/triggermessage"
+	ar "github.com/aasanchez/ocpp16messages/v2/authorize"
+	bn "github.com/aasanchez/ocpp16messages/v2/bootnotification"
+	dt "github.com/aasanchez/ocpp16messages/v2/datatransfer"
+	gcs "github.com/aasanchez/ocpp16messages/v2/getcompositeschedule"
+	gconf "github.com/aasanchez/ocpp16messages/v2/getconfiguration"
+	sll "github.com/aasanchez/ocpp16messages/v2/sendlocallist"
+	scp "github.com/aasanchez/ocpp16messages/v2/setchargingprofile"
+	tm "github.com/aasanchez/ocpp16messages/v2/triggermessage"
 	types "github.com/aasanchez/ocpp16types"
 )
 

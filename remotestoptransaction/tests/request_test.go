@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	rst "github.com/aasanchez/ocpp16messages/remotestoptransaction"
+	"github.com/aasanchez/ocpp16messages/v2/internal/testutil"
+	rst "github.com/aasanchez/ocpp16messages/v2/remotestoptransaction"
 )
 
 const (

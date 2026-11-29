@@ -3,7 +3,7 @@ package testsjson_test
 import (
 	"testing"
 
-	gcs "github.com/aasanchez/ocpp16messages/getcompositeschedule"
+	gcs "github.com/aasanchez/ocpp16messages/v2/getcompositeschedule"
 )
 
 func TestGetCompositeScheduleReq_JSONRoundTrip(t *testing.T) {

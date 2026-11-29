@@ -3,7 +3,7 @@ package testsjson_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/getconfiguration"
+	"github.com/aasanchez/ocpp16messages/v2/getconfiguration"
 	types "github.com/aasanchez/ocpp16types"
 )
 

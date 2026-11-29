@@ -3,7 +3,7 @@ package testsjson_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/reservenow"
+	"github.com/aasanchez/ocpp16messages/v2/reservenow"
 )
 
 func TestReserveNowReq_JSONRoundTrip(t *testing.T) {

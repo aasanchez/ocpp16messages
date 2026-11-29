@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	sn "github.com/aasanchez/ocpp16messages/statusnotification"
+	sn "github.com/aasanchez/ocpp16messages/v2/statusnotification"
 	types "github.com/aasanchez/ocpp16types"
 )
 

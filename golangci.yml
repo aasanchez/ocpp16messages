@@ -37,7 +37,7 @@ linters:
         main:
           allow:
             - $gostd
-            - github.com/aasanchez/ocpp16messages
+            - github.com/aasanchez/ocpp16messages/v2
             - github.com/aasanchez/ocpp16types
 
 output:

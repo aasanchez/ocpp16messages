@@ -3,8 +3,8 @@ package updatefirmware_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	"github.com/aasanchez/ocpp16messages/updatefirmware"
+	"github.com/aasanchez/ocpp16messages/v2/internal/testutil"
+	"github.com/aasanchez/ocpp16messages/v2/updatefirmware"
 )
 
 func TestConf_Success(t *testing.T) {

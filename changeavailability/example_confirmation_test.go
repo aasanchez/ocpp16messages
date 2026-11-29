@@ -3,7 +3,7 @@ package changeavailability_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/changeavailability"
+	"github.com/aasanchez/ocpp16messages/v2/changeavailability"
 )
 
 const statusLabel = "Status:"

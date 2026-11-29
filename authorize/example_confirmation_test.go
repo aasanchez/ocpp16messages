@@ -3,7 +3,7 @@ package authorize_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/authorize"
+	"github.com/aasanchez/ocpp16messages/v2/authorize"
 )
 
 const labelStatus = "Status:"

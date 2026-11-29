@@ -3,7 +3,7 @@ package cancelreservation_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/cancelreservation"
+	"github.com/aasanchez/ocpp16messages/v2/cancelreservation"
 )
 
 const reservationIdLabel = "ReservationId:"

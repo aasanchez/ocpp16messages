@@ -3,7 +3,7 @@ package updatefirmware_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/updatefirmware"
+	"github.com/aasanchez/ocpp16messages/v2/updatefirmware"
 )
 
 // ExampleConf demonstrates creating an UpdateFirmware.conf message.

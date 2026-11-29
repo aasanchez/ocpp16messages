@@ -3,7 +3,7 @@ package testsjson_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/authorize"
+	"github.com/aasanchez/ocpp16messages/v2/authorize"
 )
 
 func TestAuthorizeReq_JSONRoundTrip(t *testing.T) {

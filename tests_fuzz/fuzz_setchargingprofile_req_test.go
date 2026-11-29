@@ -7,7 +7,7 @@ import (
 	"math"
 	"testing"
 
-	scp "github.com/aasanchez/ocpp16messages/setchargingprofile"
+	scp "github.com/aasanchez/ocpp16messages/v2/setchargingprofile"
 	types "github.com/aasanchez/ocpp16types"
 )
 

@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/clearcache"
+	"github.com/aasanchez/ocpp16messages/v2/clearcache"
 	types "github.com/aasanchez/ocpp16types"
 )
 

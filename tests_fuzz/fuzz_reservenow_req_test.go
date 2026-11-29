@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	rn "github.com/aasanchez/ocpp16messages/reservenow"
+	rn "github.com/aasanchez/ocpp16messages/v2/reservenow"
 	types "github.com/aasanchez/ocpp16types"
 )
 

@@ -3,7 +3,7 @@ package testsjson_test
 import (
 	"testing"
 
-	bn "github.com/aasanchez/ocpp16messages/bootnotification"
+	bn "github.com/aasanchez/ocpp16messages/v2/bootnotification"
 )
 
 func TestBootNotificationReq_JSONRoundTrip(t *testing.T) {

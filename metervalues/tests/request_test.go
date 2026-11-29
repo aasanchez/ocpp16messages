@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	"github.com/aasanchez/ocpp16messages/metervalues"
+	"github.com/aasanchez/ocpp16messages/v2/internal/testutil"
+	"github.com/aasanchez/ocpp16messages/v2/metervalues"
 	types "github.com/aasanchez/ocpp16types"
 )
 

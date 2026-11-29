@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	stt "github.com/aasanchez/ocpp16messages/starttransaction"
+	stt "github.com/aasanchez/ocpp16messages/v2/starttransaction"
 	types "github.com/aasanchez/ocpp16types"
 )
 

@@ -3,7 +3,7 @@ package testsjson_test
 import (
 	"testing"
 
-	ccp "github.com/aasanchez/ocpp16messages/clearchargingprofile"
+	ccp "github.com/aasanchez/ocpp16messages/v2/clearchargingprofile"
 )
 
 func TestClearChargingProfileReq_JSONRoundTrip(t *testing.T) {

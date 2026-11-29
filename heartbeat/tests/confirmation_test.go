@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aasanchez/ocpp16messages/heartbeat"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	"github.com/aasanchez/ocpp16messages/v2/heartbeat"
+	"github.com/aasanchez/ocpp16messages/v2/internal/testutil"
 )
 
 const (

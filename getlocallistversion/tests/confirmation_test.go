@@ -3,8 +3,8 @@ package getlocallistversion_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/getlocallistversion"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	"github.com/aasanchez/ocpp16messages/v2/getlocallistversion"
+	"github.com/aasanchez/ocpp16messages/v2/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 

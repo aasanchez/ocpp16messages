@@ -5,16 +5,16 @@ package benchmark
 import (
 	"testing"
 
-	ccp "github.com/aasanchez/ocpp16messages/clearchargingprofile"
-	gconf "github.com/aasanchez/ocpp16messages/getconfiguration"
-	gd "github.com/aasanchez/ocpp16messages/getdiagnostics"
-	rn "github.com/aasanchez/ocpp16messages/reservenow"
-	sll "github.com/aasanchez/ocpp16messages/sendlocallist"
-	scp "github.com/aasanchez/ocpp16messages/setchargingprofile"
-	stt "github.com/aasanchez/ocpp16messages/starttransaction"
-	sn "github.com/aasanchez/ocpp16messages/statusnotification"
-	stp "github.com/aasanchez/ocpp16messages/stoptransaction"
-	uf "github.com/aasanchez/ocpp16messages/updatefirmware"
+	ccp "github.com/aasanchez/ocpp16messages/v2/clearchargingprofile"
+	gconf "github.com/aasanchez/ocpp16messages/v2/getconfiguration"
+	gd "github.com/aasanchez/ocpp16messages/v2/getdiagnostics"
+	rn "github.com/aasanchez/ocpp16messages/v2/reservenow"
+	sll "github.com/aasanchez/ocpp16messages/v2/sendlocallist"
+	scp "github.com/aasanchez/ocpp16messages/v2/setchargingprofile"
+	stt "github.com/aasanchez/ocpp16messages/v2/starttransaction"
+	sn "github.com/aasanchez/ocpp16messages/v2/statusnotification"
+	stp "github.com/aasanchez/ocpp16messages/v2/stoptransaction"
+	uf "github.com/aasanchez/ocpp16messages/v2/updatefirmware"
 	types "github.com/aasanchez/ocpp16types"
 )
 

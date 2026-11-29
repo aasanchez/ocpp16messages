@@ -3,7 +3,7 @@ package firmwarestatusnotification_test
 import (
 	"fmt"
 
-	fsn "github.com/aasanchez/ocpp16messages/firmwarestatusnotification"
+	fsn "github.com/aasanchez/ocpp16messages/v2/firmwarestatusnotification"
 )
 
 const labelStatus = "Status:"

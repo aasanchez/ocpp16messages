@@ -5,7 +5,7 @@ package benchmark
 import (
 	"testing"
 
-	gconf "github.com/aasanchez/ocpp16messages/getconfiguration"
+	gconf "github.com/aasanchez/ocpp16messages/v2/getconfiguration"
 )
 
 var (

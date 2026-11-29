@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	cc "github.com/aasanchez/ocpp16messages/changeconfiguration"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	cc "github.com/aasanchez/ocpp16messages/v2/changeconfiguration"
+	"github.com/aasanchez/ocpp16messages/v2/internal/testutil"
 )
 
 const (

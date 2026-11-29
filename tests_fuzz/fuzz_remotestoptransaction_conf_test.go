@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/remotestoptransaction"
+	"github.com/aasanchez/ocpp16messages/v2/remotestoptransaction"
 	types "github.com/aasanchez/ocpp16types"
 )
 

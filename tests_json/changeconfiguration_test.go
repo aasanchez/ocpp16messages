@@ -3,7 +3,7 @@ package testsjson_test
 import (
 	"testing"
 
-	cc "github.com/aasanchez/ocpp16messages/changeconfiguration"
+	cc "github.com/aasanchez/ocpp16messages/v2/changeconfiguration"
 )
 
 func TestChangeConfigurationReq_JSONRoundTrip(t *testing.T) {

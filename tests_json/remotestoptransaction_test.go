@@ -3,7 +3,7 @@ package testsjson_test
 import (
 	"testing"
 
-	rst "github.com/aasanchez/ocpp16messages/remotestoptransaction"
+	rst "github.com/aasanchez/ocpp16messages/v2/remotestoptransaction"
 )
 
 func TestRemoteStopTransactionReq_JSONRoundTrip(t *testing.T) {

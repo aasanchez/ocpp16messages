@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	uc "github.com/aasanchez/ocpp16messages/unlockconnector"
+	"github.com/aasanchez/ocpp16messages/v2/internal/testutil"
+	uc "github.com/aasanchez/ocpp16messages/v2/unlockconnector"
 )
 
 const (

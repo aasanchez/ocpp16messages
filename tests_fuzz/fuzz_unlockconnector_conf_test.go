@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/unlockconnector"
+	"github.com/aasanchez/ocpp16messages/v2/unlockconnector"
 	types "github.com/aasanchez/ocpp16types"
 )
 

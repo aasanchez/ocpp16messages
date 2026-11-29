@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	rst "github.com/aasanchez/ocpp16messages/remotestarttransaction"
+	"github.com/aasanchez/ocpp16messages/v2/internal/testutil"
+	rst "github.com/aasanchez/ocpp16messages/v2/remotestarttransaction"
 	types "github.com/aasanchez/ocpp16types"
 )
 

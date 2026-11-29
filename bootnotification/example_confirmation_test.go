@@ -3,7 +3,7 @@ package bootnotification_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/bootnotification"
+	"github.com/aasanchez/ocpp16messages/v2/bootnotification"
 )
 
 const labelStatus = "Status:"

@@ -5,7 +5,7 @@ package benchmark
 import (
 	"testing"
 
-	sll "github.com/aasanchez/ocpp16messages/sendlocallist"
+	sll "github.com/aasanchez/ocpp16messages/v2/sendlocallist"
 	types "github.com/aasanchez/ocpp16types"
 )
 

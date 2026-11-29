@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	gd "github.com/aasanchez/ocpp16messages/getdiagnostics"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	gd "github.com/aasanchez/ocpp16messages/v2/getdiagnostics"
+	"github.com/aasanchez/ocpp16messages/v2/internal/testutil"
 )
 
 const (

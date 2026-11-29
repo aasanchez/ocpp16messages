@@ -3,7 +3,7 @@ package metervalues_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/metervalues"
+	"github.com/aasanchez/ocpp16messages/v2/metervalues"
 	types "github.com/aasanchez/ocpp16types"
 )
 

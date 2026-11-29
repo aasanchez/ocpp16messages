@@ -3,7 +3,7 @@ package remotestoptransaction_test
 import (
 	"fmt"
 
-	rst "github.com/aasanchez/ocpp16messages/remotestoptransaction"
+	rst "github.com/aasanchez/ocpp16messages/v2/remotestoptransaction"
 )
 
 // ExampleConf demonstrates creating a valid RemoteStopTransaction.conf message

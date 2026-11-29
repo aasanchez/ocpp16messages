@@ -3,7 +3,7 @@ package testsjson_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/sendlocallist"
+	"github.com/aasanchez/ocpp16messages/v2/sendlocallist"
 )
 
 func TestSendLocalListReq_JSONRoundTrip(t *testing.T) {

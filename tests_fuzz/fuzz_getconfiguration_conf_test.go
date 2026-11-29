@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	gc "github.com/aasanchez/ocpp16messages/getconfiguration"
+	gc "github.com/aasanchez/ocpp16messages/v2/getconfiguration"
 	types "github.com/aasanchez/ocpp16types"
 )
 

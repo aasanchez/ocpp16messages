@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	ca "github.com/aasanchez/ocpp16messages/changeavailability"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	ca "github.com/aasanchez/ocpp16messages/v2/changeavailability"
+	"github.com/aasanchez/ocpp16messages/v2/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 

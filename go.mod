@@ -1,4 +1,4 @@
-module github.com/aasanchez/ocpp16messages
+module github.com/aasanchez/ocpp16messages/v2
 
 go 1.26
 

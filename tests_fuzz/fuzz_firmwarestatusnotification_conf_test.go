@@ -5,7 +5,7 @@ package fuzz
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/firmwarestatusnotification"
+	"github.com/aasanchez/ocpp16messages/v2/firmwarestatusnotification"
 )
 
 func FuzzFirmwareStatusNotificationConf(f *testing.F) {

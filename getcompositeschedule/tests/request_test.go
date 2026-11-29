@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	gcs "github.com/aasanchez/ocpp16messages/getcompositeschedule"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	gcs "github.com/aasanchez/ocpp16messages/v2/getcompositeschedule"
+	"github.com/aasanchez/ocpp16messages/v2/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 

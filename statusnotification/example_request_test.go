@@ -3,7 +3,7 @@ package statusnotification_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/statusnotification"
+	"github.com/aasanchez/ocpp16messages/v2/statusnotification"
 )
 
 const (

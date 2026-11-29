@@ -3,7 +3,7 @@ package getconfiguration_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/getconfiguration"
+	"github.com/aasanchez/ocpp16messages/v2/getconfiguration"
 )
 
 // ExampleReq demonstrates creating a valid GetConfiguration.req message

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/getconfiguration"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	"github.com/aasanchez/ocpp16messages/v2/getconfiguration"
+	"github.com/aasanchez/ocpp16messages/v2/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 

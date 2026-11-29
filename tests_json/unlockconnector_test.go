@@ -3,7 +3,7 @@ package testsjson_test
 import (
 	"testing"
 
-	uc "github.com/aasanchez/ocpp16messages/unlockconnector"
+	uc "github.com/aasanchez/ocpp16messages/v2/unlockconnector"
 )
 
 func TestUnlockConnectorReq_JSONRoundTrip(t *testing.T) {

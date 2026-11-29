@@ -3,7 +3,7 @@ package setchargingprofile_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/setchargingprofile"
+	"github.com/aasanchez/ocpp16messages/v2/setchargingprofile"
 	types "github.com/aasanchez/ocpp16types"
 )
 

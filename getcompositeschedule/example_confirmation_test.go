@@ -3,7 +3,7 @@ package getcompositeschedule_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/getcompositeschedule"
+	"github.com/aasanchez/ocpp16messages/v2/getcompositeschedule"
 	types "github.com/aasanchez/ocpp16types"
 )
 

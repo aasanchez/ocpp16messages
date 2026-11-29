@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	ccp "github.com/aasanchez/ocpp16messages/clearchargingprofile"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	ccp "github.com/aasanchez/ocpp16messages/v2/clearchargingprofile"
+	"github.com/aasanchez/ocpp16messages/v2/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 

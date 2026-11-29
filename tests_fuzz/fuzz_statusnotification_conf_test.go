@@ -5,7 +5,7 @@ package fuzz
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/statusnotification"
+	"github.com/aasanchez/ocpp16messages/v2/statusnotification"
 )
 
 func FuzzStatusNotificationConf(f *testing.F) {

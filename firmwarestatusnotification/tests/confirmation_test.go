@@ -3,8 +3,8 @@ package firmwarestatusnotification_test
 import (
 	"testing"
 
-	fsn "github.com/aasanchez/ocpp16messages/firmwarestatusnotification"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	fsn "github.com/aasanchez/ocpp16messages/v2/firmwarestatusnotification"
+	"github.com/aasanchez/ocpp16messages/v2/internal/testutil"
 )
 
 const repeatCount = 3

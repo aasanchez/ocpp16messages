@@ -3,7 +3,7 @@ package starttransaction_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/starttransaction"
+	"github.com/aasanchez/ocpp16messages/v2/starttransaction"
 )
 
 const (

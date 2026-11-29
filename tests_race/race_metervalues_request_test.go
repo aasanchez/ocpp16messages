@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"testing"
 
-	mv "github.com/aasanchez/ocpp16messages/metervalues"
+	mv "github.com/aasanchez/ocpp16messages/v2/metervalues"
 	types "github.com/aasanchez/ocpp16types"
 )
 

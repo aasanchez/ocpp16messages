@@ -7,7 +7,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/clearchargingprofile"
+	"github.com/aasanchez/ocpp16messages/v2/clearchargingprofile"
 	types "github.com/aasanchez/ocpp16types"
 )
 

@@ -3,7 +3,7 @@ package testsjson_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/triggermessage"
+	"github.com/aasanchez/ocpp16messages/v2/triggermessage"
 )
 
 func TestTriggerMessageReq_JSONRoundTrip(t *testing.T) {

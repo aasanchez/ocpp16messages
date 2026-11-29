@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/firmwarestatusnotification"
+	"github.com/aasanchez/ocpp16messages/v2/firmwarestatusnotification"
 	types "github.com/aasanchez/ocpp16types"
 )
 

@@ -3,8 +3,8 @@ package diagnosticsstatusnotification_test
 import (
 	"testing"
 
-	dsn "github.com/aasanchez/ocpp16messages/diagnosticsstatusnotification"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	dsn "github.com/aasanchez/ocpp16messages/v2/diagnosticsstatusnotification"
+	"github.com/aasanchez/ocpp16messages/v2/internal/testutil"
 )
 
 const repeatCount = 3

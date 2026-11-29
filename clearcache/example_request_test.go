@@ -3,7 +3,7 @@ package clearcache_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/clearcache"
+	"github.com/aasanchez/ocpp16messages/v2/clearcache"
 )
 
 // ExampleReq demonstrates creating a valid ClearCache.req message.

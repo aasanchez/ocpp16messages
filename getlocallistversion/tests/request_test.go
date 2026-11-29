@@ -3,8 +3,8 @@ package getlocallistversion_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/getlocallistversion"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	"github.com/aasanchez/ocpp16messages/v2/getlocallistversion"
+	"github.com/aasanchez/ocpp16messages/v2/internal/testutil"
 )
 
 func TestReq_Valid_EmptyInput(t *testing.T) {

@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/sendlocallist"
+	"github.com/aasanchez/ocpp16messages/v2/sendlocallist"
 	types "github.com/aasanchez/ocpp16types"
 )
 

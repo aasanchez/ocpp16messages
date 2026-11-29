@@ -3,7 +3,7 @@ package datatransfer_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/datatransfer"
+	"github.com/aasanchez/ocpp16messages/v2/datatransfer"
 )
 
 const labelStatus = "Status:"

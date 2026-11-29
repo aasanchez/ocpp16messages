@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	stp "github.com/aasanchez/ocpp16messages/stoptransaction"
+	stp "github.com/aasanchez/ocpp16messages/v2/stoptransaction"
 	types "github.com/aasanchez/ocpp16types"
 )
 

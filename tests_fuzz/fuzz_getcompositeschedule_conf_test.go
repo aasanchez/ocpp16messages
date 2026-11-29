@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	gc "github.com/aasanchez/ocpp16messages/getcompositeschedule"
+	gc "github.com/aasanchez/ocpp16messages/v2/getcompositeschedule"
 	types "github.com/aasanchez/ocpp16types"
 )
 

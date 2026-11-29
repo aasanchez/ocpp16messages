@@ -3,7 +3,7 @@ package testsjson_test
 import (
 	"testing"
 
-	gd "github.com/aasanchez/ocpp16messages/getdiagnostics"
+	gd "github.com/aasanchez/ocpp16messages/v2/getdiagnostics"
 )
 
 func TestGetDiagnosticsReq_JSONRoundTrip(t *testing.T) {

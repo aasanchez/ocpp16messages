@@ -3,8 +3,8 @@ package clearcache_test
 import (
 	"testing"
 
-	cc "github.com/aasanchez/ocpp16messages/clearcache"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	cc "github.com/aasanchez/ocpp16messages/v2/clearcache"
+	"github.com/aasanchez/ocpp16messages/v2/internal/testutil"
 )
 
 func TestReq_Valid_EmptyInput(t *testing.T) {
