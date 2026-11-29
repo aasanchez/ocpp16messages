@@ -21,7 +21,7 @@ const (
 // ExampleReq demonstrates creating a valid SetChargingProfile.req message
 // with a basic charging profile. Build the profile with the constructors of
 // ocpp16types, from the innermost class outwards.
-func ExampleReq() { //nolint:funlen,revive // Shows every build step.
+func ExampleReq() { //nolint:funlen // Shows every build step.
 	startPeriod, err := types.NewInteger(exampleStartPeriod)
 	if err != nil {
 		fmt.Println(err)
