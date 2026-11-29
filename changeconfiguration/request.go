@@ -1,51 +1,49 @@
 package changeconfiguration
 
-import (
-	"errors"
-	"fmt"
+import types "github.com/aasanchez/ocpp16types"
 
-	types "github.com/aasanchez/ocpp16types"
-)
-
-// ReqInput represents the raw input data for creating a ChangeConfiguration.req
-// message. The constructor Req validates all fields automatically.
-type ReqInput struct {
-	Key   string // Required: Configuration key name (max 50 chars)
-	Value string // Required: New configuration value (max 500 chars)
-}
-
-// ReqMessage represents an OCPP 1.6 ChangeConfiguration.req message.
-type ReqMessage struct {
-	Key   types.CiString50Type
+// ReqFields holds the fields of a ChangeConfiguration.req message (section
+// 6.9). Build each field with its constructor in ocpp16types.
+type ReqFields struct {
+	// Key is key, CiString50Type, 1..1. Spec: "Required. The name of the
+	// configuration setting to change. See for standard configuration key
+	// names and associated values"
+	Key types.CiString50Type
+	// Value is value, CiString500Type, 1..1. Spec: "Required. The new value
+	// as string for the setting. See for standard configuration key names and
+	// associated values"
 	Value types.CiString500Type
 }
 
-// Req creates a ChangeConfiguration.req message from the given input.
-// It validates all fields and accumulates all errors, returning them together.
-// Returns an error if:
-//   - Key exceeds 50 characters
-//   - Key contains characters that are not printable ASCII
-//   - Value exceeds 500 characters
-//   - Value contains characters that are not printable ASCII
-func Req(input ReqInput) (ReqMessage, error) {
-	var errs []error
+// Req is the OCPP 1.6 ChangeConfiguration.req message, sent by the Central
+// System to the Charge Point. Section 6.9: "It is RECOMMENDED that the
+// content and meaning of the 'key' and 'value' fields is agreed upon between
+// Charge Point and Central System."
+//
+// Fields: key ([types.CiString50Type], 1..1) and value
+// ([types.CiString500Type], 1..1).
+//
+// Spec: OCPP 1.6 Edition 2, section 6.9 ChangeConfiguration.req.
+type Req struct {
+	key   types.CiString50Type
+	value types.CiString500Type
+}
 
-	key, err := types.NewCiString50Type(input.Key)
-	if err != nil {
-		errs = append(errs, fmt.Errorf("key: %w", err))
-	}
+// NewReq returns the ChangeConfiguration.req message with the given fields.
+// Section 6.9 adds no rule to the rules of CiString50Type and
+// CiString500Type (sections 7.17 and 7.19), so NewReq returns no error.
+func NewReq(fields ReqFields) Req {
+	return Req{key: fields.Key, value: fields.Value}
+}
 
-	value, err := types.NewCiString500Type(input.Value)
-	if err != nil {
-		errs = append(errs, fmt.Errorf("value: %w", err))
-	}
+// Key returns key (section 6.9): "The name of the configuration setting to
+// change."
+func (r Req) Key() types.CiString50Type {
+	return r.key
+}
 
-	if errs != nil {
-		return ReqMessage{}, errors.Join(errs...)
-	}
-
-	return ReqMessage{
-		Key:   key,
-		Value: value,
-	}, nil
+// Value returns value (section 6.9): "The new value as string for the
+// setting."
+func (r Req) Value() types.CiString500Type {
+	return r.value
 }

@@ -1,7 +1,6 @@
 package reset_test
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
@@ -9,92 +8,38 @@ import (
 	types "github.com/aasanchez/ocpp16types"
 )
 
-const (
-	errStatus = "status"
-)
-
-func TestConf_Valid_Accepted(t *testing.T) {
+func TestNewConf(t *testing.T) {
 	t.Parallel()
 
-	conf, err := reset.Conf(reset.ConfInput{Status: "Accepted"})
+	got, err := reset.NewConf(reset.ConfFields{
+		Status: types.ResetStatusAccepted,
+	})
 	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
+		t.Fatalf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if conf.Status != types.ResetStatusAccepted {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			types.ResetStatusAccepted,
-			conf.Status,
-		)
+	want := types.ResetStatusAccepted
+	if got.Status() != want {
+		t.Errorf(testutil.ErrorMismatch, want, got.Status())
 	}
 }
 
-func TestConf_Valid_Rejected(t *testing.T) {
+func TestNewConf_EmptyStatus(t *testing.T) {
 	t.Parallel()
 
-	conf, err := reset.Conf(reset.ConfInput{Status: "Rejected"})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
+	_, err := reset.NewConf(reset.ConfFields{
+		Status: "",
+	})
 
-	if conf.Status != types.ResetStatusRejected {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			types.ResetStatusRejected,
-			conf.Status,
-		)
-	}
+	testutil.AssertFields(t, err, types.ErrEmptyValue, "status")
 }
 
-func TestConf_EmptyStatus(t *testing.T) {
+func TestNewConf_InvalidStatus(t *testing.T) {
 	t.Parallel()
 
-	_, err := reset.Conf(reset.ConfInput{Status: ""})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "empty status")
-	}
+	_, err := reset.NewConf(reset.ConfFields{
+		Status: "Unknown",
+	})
 
-	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(testutil.ErrorWantContains, err, errStatus)
-	}
-}
-
-func TestConf_InvalidStatus_Unknown(t *testing.T) {
-	t.Parallel()
-
-	_, err := reset.Conf(reset.ConfInput{Status: "Unknown"})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "unknown status")
-	}
-
-	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(testutil.ErrorWantContains, err, errStatus)
-	}
-}
-
-func TestConf_InvalidStatus_Lowercase(t *testing.T) {
-	t.Parallel()
-
-	_, err := reset.Conf(reset.ConfInput{Status: "accepted"})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "lowercase status")
-	}
-
-	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(testutil.ErrorWantContains, err, errStatus)
-	}
-}
-
-func TestConf_InvalidStatus_Pending(t *testing.T) {
-	t.Parallel()
-
-	_, err := reset.Conf(reset.ConfInput{Status: "Pending"})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "Pending (invalid for Reset)")
-	}
-
-	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(testutil.ErrorWantContains, err, errStatus)
-	}
+	testutil.AssertFields(t, err, types.ErrInvalidValue, "status")
 }

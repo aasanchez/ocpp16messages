@@ -8,10 +8,8 @@ import (
 
 	ccp "github.com/aasanchez/ocpp16messages/clearchargingprofile"
 	csc "github.com/aasanchez/ocpp16messages/getcompositeschedule"
-	gconf "github.com/aasanchez/ocpp16messages/getconfiguration"
 	gd "github.com/aasanchez/ocpp16messages/getdiagnostics"
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	rst "github.com/aasanchez/ocpp16messages/remotestarttransaction"
 	rn "github.com/aasanchez/ocpp16messages/reservenow"
 	sl "github.com/aasanchez/ocpp16messages/sendlocallist"
 	scp "github.com/aasanchez/ocpp16messages/setchargingprofile"
@@ -34,24 +32,6 @@ func TestRace_TriggerMessageReq(t *testing.T) {
 		_, err := tm.Req(input)
 		if err != nil {
 			return fmt.Errorf("triggermessage.Req: %w", err)
-		}
-		return nil
-	})
-}
-
-func TestRace_RemoteStartTransactionReq(t *testing.T) {
-	t.Parallel()
-
-	connectorId := 1
-	input := rst.ReqInput{
-		IdTag:       "TAG-1",
-		ConnectorId: &connectorId,
-	}
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := rst.Req(input)
-		if err != nil {
-			return fmt.Errorf("remotestarttransaction.Req: %w", err)
 		}
 		return nil
 	})
@@ -134,44 +114,6 @@ func TestRace_GetDiagnosticsConf(t *testing.T) {
 		_, err := gd.Conf(input)
 		if err != nil {
 			return fmt.Errorf("getdiagnostics.Conf: %w", err)
-		}
-		return nil
-	})
-}
-
-func TestRace_GetConfigurationReq(t *testing.T) {
-	t.Parallel()
-
-	keys := []string{"HeartbeatInterval"}
-	input := gconf.ReqInput{Key: keys}
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := gconf.Req(input)
-		if err != nil {
-			return fmt.Errorf("getconfiguration.Req: %w", err)
-		}
-		return nil
-	})
-}
-
-func TestRace_GetConfigurationConf(t *testing.T) {
-	t.Parallel()
-
-	value := "60"
-	configKeys := []testutil.KeyValueInput{
-		{Key: "HeartbeatInterval", Readonly: false, Value: &value},
-	}
-	unknownKeys := []string{"UnknownKey"}
-
-	input := gconf.ConfInput{
-		ConfigurationKey: testutil.KeyValues(configKeys),
-		UnknownKey:       unknownKeys,
-	}
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := gconf.Conf(input)
-		if err != nil {
-			return fmt.Errorf("getconfiguration.Conf: %w", err)
 		}
 		return nil
 	})

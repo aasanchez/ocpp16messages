@@ -8,6 +8,7 @@ import (
 	ccp "github.com/aasanchez/ocpp16messages/clearchargingprofile"
 	gconf "github.com/aasanchez/ocpp16messages/getconfiguration"
 	gd "github.com/aasanchez/ocpp16messages/getdiagnostics"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	rn "github.com/aasanchez/ocpp16messages/reservenow"
 	sll "github.com/aasanchez/ocpp16messages/sendlocallist"
 	scp "github.com/aasanchez/ocpp16messages/setchargingprofile"
@@ -18,30 +19,27 @@ import (
 func BenchmarkGetConfigurationReq_SingleKey(b *testing.B) {
 	b.ReportAllocs()
 
-	keys := []string{"HeartbeatInterval"}
-	input := gconf.ReqInput{Key: keys}
+	fields := gconf.ReqFields{
+		Key: []types.CiString50Type{testutil.CiString50("HeartbeatInterval")},
+	}
 
-	for i := 0; i < b.N; i++ {
-		if _, err := gconf.Req(input); err != nil {
-			b.Fatal(err)
-		}
+	for b.Loop() {
+		_ = gconf.NewReq(fields)
 	}
 }
 
 func BenchmarkGetConfigurationReq_25Keys(b *testing.B) {
 	b.ReportAllocs()
 
-	var keys []string
-	for i := 0; i < 25; i++ {
-		keys = append(keys, "HeartbeatInterval")
+	keys := make([]types.CiString50Type, 0, 25)
+	for range 25 {
+		keys = append(keys, testutil.CiString50("HeartbeatInterval"))
 	}
 
-	input := gconf.ReqInput{Key: keys}
+	fields := gconf.ReqFields{Key: keys}
 
-	for i := 0; i < b.N; i++ {
-		if _, err := gconf.Req(input); err != nil {
-			b.Fatal(err)
-		}
+	for b.Loop() {
+		_ = gconf.NewReq(fields)
 	}
 }
 

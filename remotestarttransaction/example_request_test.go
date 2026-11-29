@@ -1,7 +1,6 @@
 package remotestarttransaction_test
 
 import (
-	"errors"
 	"fmt"
 
 	rst "github.com/aasanchez/ocpp16messages/remotestarttransaction"
@@ -9,17 +8,32 @@ import (
 )
 
 const (
-	connectorIdOne        = 1
-	connectorIdNegative   = -1
-	testExampleValidIdTag = "RFID-TAG-12345"
+	exampleConnectorId        = 1
+	exampleInvalidConnectorId = 0
 )
 
-// ExampleReq demonstrates creating a valid RemoteStartTransaction.req message
-// with only the required idTag field.
-func ExampleReq() {
-	req, err := rst.Req(rst.ReqInput{
-		IdTag:       testExampleValidIdTag,
-		ConnectorId: nil,
+// ExampleNewReq builds a RemoteStartTransaction.req message that starts a
+// transaction on connector 1. connectorId and chargingProfile are optional;
+// nil leaves them out.
+func ExampleNewReq() {
+	idTag, err := types.NewCiString20Type("RFID-ABC123")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	connectorId, err := types.NewInteger(exampleConnectorId)
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	req, err := rst.NewReq(rst.ReqFields{
+		ConnectorId:     &connectorId,
+		IdTag:           types.NewIdToken(idTag),
+		ChargingProfile: nil,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -27,58 +41,41 @@ func ExampleReq() {
 		return
 	}
 
-	fmt.Println("IdTag:", req.IdTag.Value())
+	fmt.Println("connectorId:", *req.ConnectorId())
+	fmt.Println("idTag:", req.IdTag())
+	fmt.Println("chargingProfile:", req.ChargingProfile())
 	// Output:
-	// IdTag: RFID-TAG-12345
+	// connectorId: 1
+	// idTag: RFID-ABC123
+	// chargingProfile: <nil>
 }
 
-// ExampleReq_withConnectorId demonstrates creating a RemoteStartTransaction.req
-// message with both idTag and connectorId.
-func ExampleReq_withConnectorId() {
-	connectorId := connectorIdOne
-
-	req, err := rst.Req(rst.ReqInput{
-		IdTag:       testExampleValidIdTag,
-		ConnectorId: &connectorId,
-	})
+// ExampleNewReq_connectorIdZero shows that NewReq rejects connectorId 0:
+// section 6.33 says "connectorId SHALL be > 0".
+func ExampleNewReq_connectorIdZero() {
+	idTag, err := types.NewCiString20Type("RFID-ABC123")
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	fmt.Println("IdTag:", req.IdTag.Value())
-	fmt.Println("ConnectorId:", req.ConnectorId.Value())
-	// Output:
-	// IdTag: RFID-TAG-12345
-	// ConnectorId: 1
-}
-
-// ExampleReq_idTagTooLong demonstrates the error returned when
-// the idTag exceeds the maximum length of 20 characters.
-func ExampleReq_idTagTooLong() {
-	// 23 chars, max is 20
-	_, err := rst.Req(rst.ReqInput{
-		IdTag:       "RFID-ABC123456789012345",
-		ConnectorId: nil,
-	})
-	fmt.Println(errors.Is(err, types.ErrInvalidValue))
-	// Output:
-	// true
-}
-
-// ExampleReq_invalidConnectorId demonstrates the error returned when
-// the connectorId is negative.
-func ExampleReq_invalidConnectorId() {
-	connectorId := connectorIdNegative
-
-	_, err := rst.Req(rst.ReqInput{
-		IdTag:       testExampleValidIdTag,
-		ConnectorId: &connectorId,
-	})
+	connectorId, err := types.NewInteger(exampleInvalidConnectorId)
 	if err != nil {
-		fmt.Println("connectorId: invalid value")
+		fmt.Println(err)
+
+		return
+	}
+
+	_, err = rst.NewReq(rst.ReqFields{
+		ConnectorId:     &connectorId,
+		IdTag:           types.NewIdToken(idTag),
+		ChargingProfile: nil,
+	})
+
+	for _, validationErr := range types.ValidationErrors(err) {
+		fmt.Println(validationErr.Field, validationErr.Rule)
 	}
 	// Output:
-	// connectorId: invalid value
+	// connectorId connectorId SHALL be > 0
 }

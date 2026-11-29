@@ -1,7 +1,6 @@
 package reset_test
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
@@ -9,79 +8,36 @@ import (
 	types "github.com/aasanchez/ocpp16types"
 )
 
-const (
-	errType = "type"
-)
-
-func TestReq_Valid_Hard(t *testing.T) {
+// TestNewReq builds a Reset.req message for each value of ResetType
+// (section 7.42), and checks the errors for an empty and an unknown type.
+func TestNewReq(t *testing.T) {
 	t.Parallel()
 
-	req, err := reset.Req(reset.ReqInput{Type: "Hard"})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
+	tests := []struct {
+		resetType types.ResetType
+		want      error
+	}{
+		{resetType: types.ResetTypeHard, want: nil},
+		{resetType: types.ResetTypeSoft, want: nil},
+		{resetType: "", want: types.ErrEmptyValue},
+		{resetType: "hard", want: types.ErrInvalidValue},
 	}
 
-	if req.Type != types.ResetTypeHard {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			types.ResetTypeHard,
-			req.Type,
-		)
-	}
-}
+	for _, test := range tests {
+		req, err := reset.NewReq(reset.ReqFields{Type: test.resetType})
 
-func TestReq_Valid_Soft(t *testing.T) {
-	t.Parallel()
+		if test.want != nil {
+			testutil.AssertFields(t, err, test.want, "type")
 
-	req, err := reset.Req(reset.ReqInput{Type: "Soft"})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
+			continue
+		}
 
-	if req.Type != types.ResetTypeSoft {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			types.ResetTypeSoft,
-			req.Type,
-		)
-	}
-}
+		if err != nil {
+			t.Fatalf(testutil.ErrorUnexpectedError, err)
+		}
 
-func TestReq_EmptyType(t *testing.T) {
-	t.Parallel()
-
-	_, err := reset.Req(reset.ReqInput{Type: ""})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "empty type")
-	}
-
-	if !strings.Contains(err.Error(), errType) {
-		t.Errorf(testutil.ErrorWantContains, err, errType)
-	}
-}
-
-func TestReq_InvalidType_Unknown(t *testing.T) {
-	t.Parallel()
-
-	_, err := reset.Req(reset.ReqInput{Type: "Unknown"})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "unknown type")
-	}
-
-	if !strings.Contains(err.Error(), errType) {
-		t.Errorf(testutil.ErrorWantContains, err, errType)
-	}
-}
-
-func TestReq_InvalidType_Lowercase(t *testing.T) {
-	t.Parallel()
-
-	_, err := reset.Req(reset.ReqInput{Type: "hard"})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "lowercase type")
-	}
-
-	if !strings.Contains(err.Error(), errType) {
-		t.Errorf(testutil.ErrorWantContains, err, errType)
+		if req.Type() != test.resetType {
+			t.Errorf(testutil.ErrorMismatch, test.resetType, req.Type())
+		}
 	}
 }

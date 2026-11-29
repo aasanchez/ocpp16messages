@@ -4,13 +4,13 @@ import (
 	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/reset"
+	types "github.com/aasanchez/ocpp16types"
 )
 
-// ExampleConf demonstrates creating a valid Reset.conf message
-// with an Accepted status.
-func ExampleConf() {
-	conf, err := reset.Conf(reset.ConfInput{
-		Status: "Accepted",
+// ExampleNewConf builds a Reset.conf message with status Accepted.
+func ExampleNewConf() {
+	conf, err := reset.NewConf(reset.ConfFields{
+		Status: types.ResetStatusAccepted,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -18,50 +18,22 @@ func ExampleConf() {
 		return
 	}
 
-	fmt.Println("Status:", conf.Status.String())
+	fmt.Println("status:", conf.Status())
 	// Output:
-	// Status: Accepted
+	// status: Accepted
 }
 
-// ExampleConf_rejected demonstrates creating a Reset.conf
-// message with a Rejected status.
-func ExampleConf_rejected() {
-	conf, err := reset.Conf(reset.ConfInput{
-		Status: "Rejected",
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println("Status:", conf.Status.String())
-	// Output:
-	// Status: Rejected
-}
-
-// ExampleConf_invalidStatus demonstrates the error returned when
-// an invalid status is provided.
-func ExampleConf_invalidStatus() {
-	_, err := reset.Conf(reset.ConfInput{
+// ExampleNewConf_invalidStatus shows the error for a status that is not a
+// value of ResetStatus. Use [types.ParseResetStatus] to turn text into a
+// ResetStatus.
+func ExampleNewConf_invalidStatus() {
+	_, err := reset.NewConf(reset.ConfFields{
 		Status: "Unknown",
 	})
-	if err != nil {
-		fmt.Println("Error: invalid status")
-	}
-	// Output:
-	// Error: invalid status
-}
 
-// ExampleConf_emptyStatus demonstrates the error returned when
-// an empty status is provided.
-func ExampleConf_emptyStatus() {
-	_, err := reset.Conf(reset.ConfInput{
-		Status: "",
-	})
-	if err != nil {
-		fmt.Println("Error: invalid status")
+	for _, validationErr := range types.ValidationErrors(err) {
+		fmt.Println(validationErr.Field, validationErr.Section)
 	}
 	// Output:
-	// Error: invalid status
+	// status 7.41
 }

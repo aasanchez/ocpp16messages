@@ -4,13 +4,14 @@ import (
 	"fmt"
 
 	rst "github.com/aasanchez/ocpp16messages/remotestarttransaction"
+	types "github.com/aasanchez/ocpp16types"
 )
 
-// ExampleConf demonstrates creating a valid RemoteStartTransaction.conf message
-// with an Accepted status.
-func ExampleConf() {
-	conf, err := rst.Conf(rst.ConfInput{
-		Status: "Accepted",
+// ExampleNewConf builds a RemoteStartTransaction.conf message with status
+// Accepted.
+func ExampleNewConf() {
+	conf, err := rst.NewConf(rst.ConfFields{
+		Status: types.RemoteStartStopStatusAccepted,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -18,50 +19,22 @@ func ExampleConf() {
 		return
 	}
 
-	fmt.Println("Status:", conf.Status.String())
+	fmt.Println("status:", conf.Status())
 	// Output:
-	// Status: Accepted
+	// status: Accepted
 }
 
-// ExampleConf_rejected demonstrates creating a RemoteStartTransaction.conf
-// message with a Rejected status.
-func ExampleConf_rejected() {
-	conf, err := rst.Conf(rst.ConfInput{
-		Status: "Rejected",
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println("Status:", conf.Status.String())
-	// Output:
-	// Status: Rejected
-}
-
-// ExampleConf_invalidStatus demonstrates the error returned when
-// an invalid status is provided.
-func ExampleConf_invalidStatus() {
-	_, err := rst.Conf(rst.ConfInput{
+// ExampleNewConf_invalidStatus shows the error for a status that is not a
+// value of RemoteStartStopStatus. Use [types.ParseRemoteStartStopStatus] to
+// turn text into a RemoteStartStopStatus.
+func ExampleNewConf_invalidStatus() {
+	_, err := rst.NewConf(rst.ConfFields{
 		Status: "Unknown",
 	})
-	if err != nil {
-		fmt.Println("Error: invalid status")
-	}
-	// Output:
-	// Error: invalid status
-}
 
-// ExampleConf_emptyStatus demonstrates the error returned when
-// an empty status is provided.
-func ExampleConf_emptyStatus() {
-	_, err := rst.Conf(rst.ConfInput{
-		Status: "",
-	})
-	if err != nil {
-		fmt.Println("Error: invalid status")
+	for _, validationErr := range types.ValidationErrors(err) {
+		fmt.Println(validationErr.Field, validationErr.Section)
 	}
 	// Output:
-	// Error: invalid status
+	// status 7.39
 }

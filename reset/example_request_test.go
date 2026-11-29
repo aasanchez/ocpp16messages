@@ -4,13 +4,13 @@ import (
 	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/reset"
+	types "github.com/aasanchez/ocpp16types"
 )
 
-// ExampleReq demonstrates creating a valid Reset.req message
-// with a Hard reset type.
-func ExampleReq() {
-	req, err := reset.Req(reset.ReqInput{
-		Type: "Hard",
+// ExampleNewReq builds a Reset.req message with type Hard.
+func ExampleNewReq() {
+	req, err := reset.NewReq(reset.ReqFields{
+		Type: types.ResetTypeHard,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -18,50 +18,21 @@ func ExampleReq() {
 		return
 	}
 
-	fmt.Println("Type:", req.Type.String())
+	fmt.Println("type:", req.Type())
 	// Output:
-	// Type: Hard
+	// type: Hard
 }
 
-// ExampleReq_soft demonstrates creating a Reset.req message
-// with a Soft reset type.
-func ExampleReq_soft() {
-	req, err := reset.Req(reset.ReqInput{
-		Type: "Soft",
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println("Type:", req.Type.String())
-	// Output:
-	// Type: Soft
-}
-
-// ExampleReq_invalidType demonstrates the error returned when
-// an invalid type is provided.
-func ExampleReq_invalidType() {
-	_, err := reset.Req(reset.ReqInput{
+// ExampleNewReq_invalidType shows the error for a type that is not a value of
+// ResetType. Use [types.ParseResetType] to turn text into a ResetType.
+func ExampleNewReq_invalidType() {
+	_, err := reset.NewReq(reset.ReqFields{
 		Type: "Unknown",
 	})
-	if err != nil {
-		fmt.Println("Error: invalid type")
-	}
-	// Output:
-	// Error: invalid type
-}
 
-// ExampleReq_emptyType demonstrates the error returned when
-// an empty type is provided.
-func ExampleReq_emptyType() {
-	_, err := reset.Req(reset.ReqInput{
-		Type: "",
-	})
-	if err != nil {
-		fmt.Println("Error: invalid type")
+	for _, validationErr := range types.ValidationErrors(err) {
+		fmt.Println(validationErr.Field, validationErr.Section)
 	}
 	// Output:
-	// Error: invalid type
+	// type 7.42
 }

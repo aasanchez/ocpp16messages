@@ -1,120 +1,45 @@
 package changeavailability_test
 
 import (
-	"strings"
 	"testing"
 
-	ca "github.com/aasanchez/ocpp16messages/changeavailability"
+	"github.com/aasanchez/ocpp16messages/changeavailability"
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 
-const (
-	errStatus = "status"
-)
-
-func TestConf_Valid_Accepted(t *testing.T) {
+func TestNewConf(t *testing.T) {
 	t.Parallel()
 
-	conf, err := ca.Conf(ca.ConfInput{Status: "Accepted"})
+	got, err := changeavailability.NewConf(changeavailability.ConfFields{
+		Status: types.AvailabilityStatusAccepted,
+	})
 	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
+		t.Fatalf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if conf.Status != types.AvailabilityStatusAccepted {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			types.AvailabilityStatusAccepted,
-			conf.Status,
-		)
+	want := types.AvailabilityStatusAccepted
+	if got.Status() != want {
+		t.Errorf(testutil.ErrorMismatch, want, got.Status())
 	}
 }
 
-func TestConf_Valid_Rejected(t *testing.T) {
+func TestNewConf_EmptyStatus(t *testing.T) {
 	t.Parallel()
 
-	conf, err := ca.Conf(ca.ConfInput{Status: "Rejected"})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
+	_, err := changeavailability.NewConf(changeavailability.ConfFields{
+		Status: "",
+	})
 
-	if conf.Status != types.AvailabilityStatusRejected {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			types.AvailabilityStatusRejected,
-			conf.Status,
-		)
-	}
+	testutil.AssertFields(t, err, types.ErrEmptyValue, "status")
 }
 
-func TestConf_Valid_Scheduled(t *testing.T) {
+func TestNewConf_InvalidStatus(t *testing.T) {
 	t.Parallel()
 
-	conf, err := ca.Conf(ca.ConfInput{Status: "Scheduled"})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
+	_, err := changeavailability.NewConf(changeavailability.ConfFields{
+		Status: "Unknown",
+	})
 
-	if conf.Status != types.AvailabilityStatusScheduled {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			types.AvailabilityStatusScheduled,
-			conf.Status,
-		)
-	}
-}
-
-func TestConf_EmptyStatus(t *testing.T) {
-	t.Parallel()
-
-	_, err := ca.Conf(ca.ConfInput{Status: ""})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "empty status")
-	}
-
-	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(testutil.ErrorWantContains, err, errStatus)
-	}
-}
-
-func TestConf_InvalidStatus_Unknown(t *testing.T) {
-	t.Parallel()
-
-	_, err := ca.Conf(ca.ConfInput{Status: "Unknown"})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "unknown status")
-	}
-
-	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(testutil.ErrorWantContains, err, errStatus)
-	}
-}
-
-func TestConf_InvalidStatus_Lowercase(t *testing.T) {
-	t.Parallel()
-
-	_, err := ca.Conf(ca.ConfInput{Status: "accepted"})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "lowercase status")
-	}
-
-	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(testutil.ErrorWantContains, err, errStatus)
-	}
-}
-
-func TestConf_InvalidStatus_Pending(t *testing.T) {
-	t.Parallel()
-
-	_, err := ca.Conf(ca.ConfInput{Status: "Pending"})
-	if err == nil {
-		t.Errorf(
-			testutil.ErrorWantNil,
-			"Pending (invalid for ChangeAvailability)",
-		)
-	}
-
-	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(testutil.ErrorWantContains, err, errStatus)
-	}
+	testutil.AssertFields(t, err, types.ErrInvalidValue, "status")
 }

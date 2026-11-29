@@ -22,4 +22,17 @@
 //
 // Once the availability change has taken effect, the Charge Point SHALL
 // notify the Central System by sending StatusNotification.req.
+//
+// # Messages
+//
+// Each message is an immutable value: its fields are unexported, and each
+// field has an accessor with the spec name. An optional field is a pointer,
+// and nil means that the message does not have the field. The constructors
+// copy pointers and slices, and the accessors return copies.
+//
+// Build ChangeAvailability.req with [NewReq] and [ReqFields]. NewReq returns
+// an error if connectorId is less than 0 (section 6.7) or if type is not a
+// value of AvailabilityType (section 7.4). Build ChangeAvailability.conf with
+// [NewConf] and [ConfFields]. NewConf returns an error if status is not a
+// value of AvailabilityStatus (section 7.3).
 package changeavailability

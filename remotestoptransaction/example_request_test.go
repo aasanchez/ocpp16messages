@@ -3,24 +3,27 @@ package remotestoptransaction_test
 import (
 	"fmt"
 
-	rst "github.com/aasanchez/ocpp16messages/remotestoptransaction"
+	"github.com/aasanchez/ocpp16messages/remotestoptransaction"
+	types "github.com/aasanchez/ocpp16types"
 )
 
-const (
-	exampleTransactionId    = 12345
-	exampleTransactionIdNeg = -1
-)
+const exampleTransactionId = 12345
 
-// ExampleReq demonstrates creating a valid RemoteStopTransaction.req message.
-func ExampleReq() {
-	req, err := rst.Req(rst.ReqInput{TransactionId: exampleTransactionId})
+// ExampleNewReq builds a RemoteStopTransaction.req message for a
+// transaction.
+func ExampleNewReq() {
+	transactionId, err := types.NewInteger(exampleTransactionId)
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	fmt.Println("TransactionId:", req.TransactionId.Value())
+	req := remotestoptransaction.NewReq(remotestoptransaction.ReqFields{
+		TransactionId: transactionId,
+	})
+
+	fmt.Println("transactionId:", req.TransactionId())
 	// Output:
-	// TransactionId: 12345
+	// transactionId: 12345
 }

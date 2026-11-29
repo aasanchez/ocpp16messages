@@ -4,91 +4,35 @@ import (
 	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/getconfiguration"
+	types "github.com/aasanchez/ocpp16types"
 )
 
-// ExampleReq demonstrates creating a valid GetConfiguration.req message
-// without specifying any keys (requests all configuration settings).
-func ExampleReq() {
-	req, err := getconfiguration.Req(getconfiguration.ReqInput{
-		Key: nil,
-	})
+// ExampleNewReq builds a GetConfiguration.req message that asks for one key.
+func ExampleNewReq() {
+	key, err := types.NewCiString50Type("HeartbeatInterval")
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	fmt.Println("HasKeys:", req.Key != nil)
+	req := getconfiguration.NewReq(getconfiguration.ReqFields{
+		Key: []types.CiString50Type{key},
+	})
+
+	fmt.Println("key:", req.Key())
 	// Output:
-	// HasKeys: false
+	// key: [HeartbeatInterval]
 }
 
-// ExampleReq_withEmptyKeys demonstrates creating a GetConfiguration.req
-// message with an empty key list (equivalent to requesting all settings).
-func ExampleReq_withEmptyKeys() {
-	req, err := getconfiguration.Req(getconfiguration.ReqInput{
-		Key: []string{},
-	})
-	if err != nil {
-		fmt.Println(err)
+// ExampleNewReq_allKeys builds a GetConfiguration.req message without key.
+// Section 5.8: "If the list of keys in the request PDU is empty or missing
+// (it is optional), the Charge Point SHALL return a list of all
+// configuration settings in GetConfiguration.conf."
+func ExampleNewReq_allKeys() {
+	req := getconfiguration.NewReq(getconfiguration.ReqFields{Key: nil})
 
-		return
-	}
-
-	fmt.Println("HasKeys:", req.Key != nil)
+	fmt.Println("key:", req.Key())
 	// Output:
-	// HasKeys: false
-}
-
-// ExampleReq_withSingleKey demonstrates creating a GetConfiguration.req
-// message requesting a single configuration key.
-func ExampleReq_withSingleKey() {
-	req, err := getconfiguration.Req(getconfiguration.ReqInput{
-		Key: []string{"HeartbeatInterval"},
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println("KeyCount:", len(req.Key))
-	fmt.Println("Key[0]:", req.Key[0].Value())
-	// Output:
-	// KeyCount: 1
-	// Key[0]: HeartbeatInterval
-}
-
-// ExampleReq_withMultipleKeys demonstrates creating a GetConfiguration.req
-// message requesting multiple configuration keys.
-func ExampleReq_withMultipleKeys() {
-	req, err := getconfiguration.Req(getconfiguration.ReqInput{
-		Key: []string{
-			"HeartbeatInterval",
-			"ConnectionTimeOut",
-			"MeterValueSampleInterval",
-		},
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println("KeyCount:", len(req.Key))
-	// Output:
-	// KeyCount: 3
-}
-
-// ExampleReq_invalidKeyChars demonstrates the error returned when
-// a key contains non-printable ASCII characters.
-func ExampleReq_invalidKeyChars() {
-	_, err := getconfiguration.Req(getconfiguration.ReqInput{
-		Key: []string{"Invalid\x00Key"},
-	})
-	if err != nil {
-		fmt.Println("key has non-printable ASCII characters")
-	}
-	// Output:
-	// key has non-printable ASCII characters
+	// key: []
 }

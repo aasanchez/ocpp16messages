@@ -6,10 +6,11 @@ import (
 	"testing"
 
 	gconf "github.com/aasanchez/ocpp16messages/getconfiguration"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 var (
-	sinkGetConfigurationCustom    gconf.ReqMessage
+	sinkGetConfigurationCustom    gconf.Req
 	sinkGetConfigurationPrimitive primitiveGetConfigurationReq
 )
 
@@ -85,14 +86,32 @@ func BenchmarkGetConfigurationReq_PrimitiveValidated_1000(b *testing.B) {
 	benchmarkGetConfigurationPrimitiveValidated(b, scaleOneThousand)
 }
 
+// buildGetConfigurationReq builds each key from raw input with
+// types.NewCiString50Type, then the message, so the benchmark measures the
+// same checks as benchmarkGetConfigurationPrimitiveValidated.
+func buildGetConfigurationReq(input []string) (gconf.Req, error) {
+	keys := make([]types.CiString50Type, 0, len(input))
+
+	for _, value := range input {
+		key, err := types.NewCiString50Type(value)
+		if err != nil {
+			return gconf.Req{}, err
+		}
+
+		keys = append(keys, key)
+	}
+
+	return gconf.NewReq(gconf.ReqFields{Key: keys}), nil
+}
+
 func benchmarkGetConfigurationCustom(b *testing.B, size int) {
 	b.Helper()
 	b.ReportAllocs()
 
-	input := gconf.ReqInput{Key: makeConfigurationKeys(size)}
+	input := makeConfigurationKeys(size)
 
 	for i := 0; i < b.N; i++ {
-		message, err := gconf.Req(input)
+		message, err := buildGetConfigurationReq(input)
 		if err != nil {
 			b.Fatal(err)
 		}
