@@ -65,11 +65,13 @@ func exampleProfile(
 		return types.ChargingProfile{}, err
 	}
 
+	purpose := types.ChargingProfilePurposeTypeTxDefaultProfile
+
 	return types.NewChargingProfile(types.ChargingProfileFields{
 		ChargingProfileId:      profileId,
 		TransactionId:          nil,
 		StackLevel:             stackLevel,
-		ChargingProfilePurpose: types.ChargingProfilePurposeTypeTxDefaultProfile,
+		ChargingProfilePurpose: purpose,
 		ChargingProfileKind:    types.ChargingProfileKindTypeAbsolute,
 		RecurrencyKind:         nil,
 		ValidFrom:              nil,
