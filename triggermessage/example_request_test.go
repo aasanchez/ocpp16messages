@@ -4,40 +4,26 @@ import (
 	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/triggermessage"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 const (
-	labelRequestedMessage = "RequestedMessage:"
-	labelConnectorId      = "ConnectorId:"
-	connectorIdZero       = 0
-	connectorIdOne        = 1
+	exampleConnectorId        = 1
+	exampleInvalidConnectorId = 0
 )
 
-// ExampleReq demonstrates creating a valid TriggerMessage.req message
-// to trigger a Heartbeat message.
-func ExampleReq() {
-	req, err := triggermessage.Req(triggermessage.ReqInput{
-		RequestedMessage: "Heartbeat",
-		ConnectorId:      nil,
-	})
+// ExampleNewReq builds a TriggerMessage.req message that asks for the
+// StatusNotification of connector 1.
+func ExampleNewReq() {
+	connectorId, err := types.NewInteger(exampleConnectorId)
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	fmt.Println(labelRequestedMessage, req.RequestedMessage.String())
-	// Output:
-	// RequestedMessage: Heartbeat
-}
-
-// ExampleReq_withConnectorId demonstrates creating a TriggerMessage.req
-// message with an optional connectorId.
-func ExampleReq_withConnectorId() {
-	connectorId := connectorIdOne
-
-	req, err := triggermessage.Req(triggermessage.ReqInput{
-		RequestedMessage: "StatusNotification",
+	req, err := triggermessage.NewReq(triggermessage.ReqFields{
+		RequestedMessage: types.MessageTriggerStatusNotification,
 		ConnectorId:      &connectorId,
 	})
 	if err != nil {
@@ -46,58 +32,32 @@ func ExampleReq_withConnectorId() {
 		return
 	}
 
-	fmt.Println(labelRequestedMessage, req.RequestedMessage.String())
-	fmt.Println(labelConnectorId, req.ConnectorId.Value())
+	fmt.Println("requestedMessage:", req.RequestedMessage())
+	fmt.Println("connectorId:", *req.ConnectorId())
 	// Output:
-	// RequestedMessage: StatusNotification
-	// ConnectorId: 1
+	// requestedMessage: StatusNotification
+	// connectorId: 1
 }
 
-// ExampleReq_metervalues demonstrates triggering a MeterValues message.
-func ExampleReq_metervalues() {
-	connectorId := connectorIdOne
-
-	req, err := triggermessage.Req(triggermessage.ReqInput{
-		RequestedMessage: "MeterValues",
-		ConnectorId:      &connectorId,
-	})
+// ExampleNewReq_connectorIdZero shows that NewReq rejects connectorId 0:
+// section 6.51 requires connectorId > 0. Leave connectorId nil when the
+// request does not apply to a specific connector.
+func ExampleNewReq_connectorIdZero() {
+	connectorId, err := types.NewInteger(exampleInvalidConnectorId)
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	fmt.Println(labelRequestedMessage, req.RequestedMessage.String())
-	fmt.Println(labelConnectorId, req.ConnectorId.Value())
-	// Output:
-	// RequestedMessage: MeterValues
-	// ConnectorId: 1
-}
-
-// ExampleReq_invalidMessage demonstrates the error returned when
-// an invalid message trigger is provided.
-func ExampleReq_invalidMessage() {
-	_, err := triggermessage.Req(triggermessage.ReqInput{
-		RequestedMessage: "Unknown",
-		ConnectorId:      nil,
+	_, err = triggermessage.NewReq(triggermessage.ReqFields{
+		RequestedMessage: types.MessageTriggerStatusNotification,
+		ConnectorId:      &connectorId,
 	})
-	if err != nil {
-		fmt.Println("Error: invalid requestedMessage")
+
+	for _, validationErr := range types.ValidationErrors(err) {
+		fmt.Println(validationErr.Field, validationErr.Rule)
 	}
 	// Output:
-	// Error: invalid requestedMessage
-}
-
-// ExampleReq_emptyMessage demonstrates the error returned when
-// an empty message trigger is provided.
-func ExampleReq_emptyMessage() {
-	_, err := triggermessage.Req(triggermessage.ReqInput{
-		RequestedMessage: "",
-		ConnectorId:      nil,
-	})
-	if err != nil {
-		fmt.Println("Error: invalid requestedMessage")
-	}
-	// Output:
-	// Error: invalid requestedMessage
+	// connectorId integer connectorId > 0
 }

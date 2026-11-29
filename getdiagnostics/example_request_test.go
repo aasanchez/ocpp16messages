@@ -4,91 +4,44 @@ import (
 	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/getdiagnostics"
+	types "github.com/aasanchez/ocpp16types"
 )
 
-const (
-	exampleLocationValue  = "https://example.com/diagnostics"
-	exampleRetriesValue   = 3
-	exampleRetryIntValue  = 60
-	exampleStartTimeValue = "2025-01-01T00:00:00Z"
-	exampleStopTimeValue  = "2025-01-02T00:00:00Z"
-	exampleNegativeValue  = -1
+const exampleRetries = 3
 
-	outLocationLabel = "Location:"
-)
-
-// ExampleReq demonstrates creating a GetDiagnostics.req message
-// with required fields only.
-func ExampleReq() {
-	req, err := getdiagnostics.Req(getdiagnostics.ReqInput{
-		Location:      exampleLocationValue,
-		Retries:       nil,
-		RetryInterval: nil,
-		StartTime:     nil,
-		StopTime:      nil,
-	})
+// ExampleNewReq builds a GetDiagnostics.req message. location is an anyURI
+// (section 6.25), held as text. The optional fields are pointers; nil leaves
+// them out.
+func ExampleNewReq() {
+	retries, err := types.NewInteger(exampleRetries)
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	fmt.Println(outLocationLabel, req.Location.Value())
-	// Output:
-	// Location: https://example.com/diagnostics
-}
-
-// ExampleReq_withRetries demonstrates creating a GetDiagnostics.req message
-// with the optional Retries field.
-func ExampleReq_withRetries() {
-	retries := exampleRetriesValue
-
-	req, err := getdiagnostics.Req(getdiagnostics.ReqInput{
-		Location:      exampleLocationValue,
-		Retries:       &retries,
-		RetryInterval: nil,
-		StartTime:     nil,
-		StopTime:      nil,
-	})
+	startTime, err := types.NewDateTime("2025-01-01T00:00:00Z")
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	fmt.Println(outLocationLabel, req.Location.Value())
-	fmt.Println("Retries:", req.Retries.Value())
-	// Output:
-	// Location: https://example.com/diagnostics
-	// Retries: 3
-}
-
-// ExampleReq_withAllFields demonstrates creating a GetDiagnostics.req message
-// with all optional fields.
-func ExampleReq_withAllFields() {
-	retries := exampleRetriesValue
-	retryInterval := exampleRetryIntValue
-	startTime := exampleStartTimeValue
-	stopTime := exampleStopTimeValue
-
-	req, err := getdiagnostics.Req(getdiagnostics.ReqInput{
-		Location:      exampleLocationValue,
+	req := getdiagnostics.NewReq(getdiagnostics.ReqFields{
+		Location:      "ftp://example.com/diagnostics/",
 		Retries:       &retries,
-		RetryInterval: &retryInterval,
+		RetryInterval: nil,
 		StartTime:     &startTime,
-		StopTime:      &stopTime,
+		StopTime:      nil,
 	})
-	if err != nil {
-		fmt.Println(err)
 
-		return
-	}
-
-	fmt.Println(outLocationLabel, req.Location.Value())
-	fmt.Println("Retries:", req.Retries.Value())
-	fmt.Println("RetryInterval:", req.RetryInterval.Value())
+	fmt.Println("location:", req.Location())
+	fmt.Println("retries:", *req.Retries())
+	fmt.Println("startTime:", *req.StartTime())
+	fmt.Println("stopTime:", req.StopTime())
 	// Output:
-	// Location: https://example.com/diagnostics
-	// Retries: 3
-	// RetryInterval: 60
+	// location: ftp://example.com/diagnostics/
+	// retries: 3
+	// startTime: 2025-01-01T00:00:00Z
+	// stopTime: <nil>
 }

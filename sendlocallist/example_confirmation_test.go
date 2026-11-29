@@ -4,15 +4,13 @@ import (
 	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/sendlocallist"
+	types "github.com/aasanchez/ocpp16types"
 )
 
-const fmtStatusStr = "Status: %s\n"
-
-// ExampleConf demonstrates creating a valid SendLocalList.conf message
-// with an Accepted status.
-func ExampleConf() {
-	conf, err := sendlocallist.Conf(sendlocallist.ConfInput{
-		Status: "Accepted",
+// ExampleNewConf builds a SendLocalList.conf message with status Accepted.
+func ExampleNewConf() {
+	conf, err := sendlocallist.NewConf(sendlocallist.ConfFields{
+		Status: types.UpdateStatusAccepted,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -20,54 +18,22 @@ func ExampleConf() {
 		return
 	}
 
-	fmt.Printf(fmtStatusStr, conf.Status.String())
+	fmt.Println("status:", conf.Status())
 	// Output:
-	// Status: Accepted
+	// status: Accepted
 }
 
-// ExampleConf_failed demonstrates creating a SendLocalList.conf message
-// with a Failed status.
-func ExampleConf_failed() {
-	conf, err := sendlocallist.Conf(sendlocallist.ConfInput{
-		Status: "Failed",
+// ExampleNewConf_invalidStatus shows the error for a status that is not a
+// value of UpdateStatus. Use [types.ParseUpdateStatus] to turn text into an
+// UpdateStatus.
+func ExampleNewConf_invalidStatus() {
+	_, err := sendlocallist.NewConf(sendlocallist.ConfFields{
+		Status: "Invalid",
 	})
-	if err != nil {
-		fmt.Println(err)
 
-		return
-	}
-
-	fmt.Printf(fmtStatusStr, conf.Status.String())
-	// Output:
-	// Status: Failed
-}
-
-// ExampleConf_versionMismatch demonstrates creating a SendLocalList.conf
-// message with a VersionMismatch status.
-func ExampleConf_versionMismatch() {
-	conf, err := sendlocallist.Conf(sendlocallist.ConfInput{
-		Status: "VersionMismatch",
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Printf(fmtStatusStr, conf.Status.String())
-	// Output:
-	// Status: VersionMismatch
-}
-
-// ExampleConf_invalidStatus demonstrates the error returned when
-// an invalid status is provided.
-func ExampleConf_invalidStatus() {
-	_, err := sendlocallist.Conf(sendlocallist.ConfInput{
-		Status: "Unknown",
-	})
-	if err != nil {
-		fmt.Println("Error: invalid status")
+	for _, validationErr := range types.ValidationErrors(err) {
+		fmt.Println(validationErr.Field, validationErr.Section)
 	}
 	// Output:
-	// Error: invalid status
+	// status 7.47
 }

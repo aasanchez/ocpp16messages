@@ -1,15 +1,13 @@
 package getlocallistversion
 
-// ReqInput represents the raw input data for creating a GetLocalListVersion.req
-// message. GetLocalListVersion.req has no fields per OCPP 1.6 specification.
-type ReqInput struct{}
+// Req is the OCPP 1.6 GetLocalListVersion.req message, sent by the Central
+// System to the Charge Point. Section 6.27: "No fields are defined."
+//
+// Spec: OCPP 1.6 Edition 2, section 6.27 GetLocalListVersion.req.
+type Req struct{}
 
-// ReqMessage represents an OCPP 1.6 GetLocalListVersion.req message.
-// This message has no fields as per OCPP 1.6 specification.
-type ReqMessage struct{}
-
-// Req creates a GetLocalListVersion.req message from the given input.
-// GetLocalListVersion.req has no fields, so this always succeeds.
-func Req(_ ReqInput) (ReqMessage, error) {
-	return ReqMessage{}, nil
+// NewReq returns the GetLocalListVersion.req message. The message has no
+// fields, so NewReq takes no fields and returns no error.
+func NewReq() Req {
+	return Req{}
 }

@@ -151,14 +151,7 @@ The constructors copy the pointers and slices of the fields, and the
 accessors return copies, so a change by the caller does not change the
 message.
 
-This API is in the 16 packages of the Core profile: `authorize`,
-`bootnotification`, `changeavailability`, `changeconfiguration`,
-`clearcache`, `datatransfer`, `getconfiguration`, `heartbeat`,
-`metervalues`, `remotestarttransaction`, `remotestoptransaction`, `reset`,
-`starttransaction`, `statusnotification`, `stoptransaction` and
-`unlockconnector`. The other packages still use `Req()`/`Conf()` with
-`ReqInput`/`ConfInput` structs. They move to `NewReq`/`NewConf` before
-v1.1.0.
+All 28 message packages use this API.
 
 ### Error contract
 
@@ -242,10 +235,9 @@ those module paths:
   - Nil means "field omitted"; empty means "field present but empty". Message
     constructors preserve this distinction.
 - **Are messages immutable?**
-  - Yes, for the packages that use `NewReq`/`NewConf`: their fields are
-    unexported and the accessors return copies. The packages that still use
-    `Req()`/`Conf()` return structs with exported fields; treat them as
-    read-only.
+  - Yes. Their fields are unexported, the constructors copy pointers and
+    slices, and the accessors return copies. A message is safe to share
+    between goroutines.
 
 ### Testing philosophy
 
@@ -402,19 +394,24 @@ Reports are generated in the `reports/` directory:
 Every field of a message uses a type of
 [`ocpp16types`](https://pkg.go.dev/github.com/aasanchez/ocpp16types), which
 holds the types of chapter 7 and their rules. This package adds only the
-rules that chapter 6 states for a message field:
+rules that the spec states for a message field. The SendLocalList.req rule on
+idTagInfo is in AuthorizationData (section 7.1), but it depends on updateType,
+a field of the message, so this package checks it:
 
-| Message                     | Field       | Rule (chapter 6)                 |
-|-----------------------------|-------------|----------------------------------|
-| ChangeAvailability.req      | connectorId | integer connectorId >= 0 (6.7)   |
-| MeterValues.req             | connectorId | integer connectorId >= 0 (6.31)  |
-| RemoteStartTransaction.req  | connectorId | connectorId SHALL be > 0 (6.33)  |
-| RemoteStartTransaction.req  | chargingProfile | ChargingProfilePurpose MUST be set to TxProfile (6.33) |
-| ReserveNow.req              | connectorId | integer connectorId >= 0 (6.37)  |
-| StartTransaction.req        | connectorId | integer connectorId > 0 (6.45)   |
-| StatusNotification.req      | connectorId | integer connectorId >= 0 (6.47)  |
-| TriggerMessage.req          | connectorId | integer connectorId > 0 (6.51)   |
-| UnlockConnector.req         | connectorId | integer connectorId > 0 (6.53)   |
+| Message                    | Field                  | Rule                                            | Section          |
+|----------------------------|------------------------|-------------------------------------------------|------------------|
+| ChangeAvailability.req     | connectorId            | integer connectorId >= 0                        | 6.7              |
+| MeterValues.req            | connectorId            | integer connectorId >= 0                        | 6.31             |
+| RemoteStartTransaction.req | connectorId            | connectorId SHALL be > 0                        | 6.33             |
+| RemoteStartTransaction.req | chargingProfile        | ChargingProfilePurpose MUST be set to TxProfile | 6.33             |
+| ReserveNow.req             | connectorId            | integer connectorId >= 0                        | 6.37             |
+| SendLocalList.req          | listVersion            | SHALL NOT be -1 or 0                            | errata v4.0 3.52 |
+| SendLocalList.req          | localAuthorizationList | All idTags ... MUST be unique                   | 6.41             |
+| SendLocalList.req          | idTagInfo              | Required when UpdateType is Full                | 7.1              |
+| StartTransaction.req       | connectorId            | integer connectorId > 0                         | 6.45             |
+| StatusNotification.req     | connectorId            | integer connectorId >= 0                        | 6.47             |
+| TriggerMessage.req         | connectorId            | integer connectorId > 0                         | 6.51             |
+| UnlockConnector.req        | connectorId            | integer connectorId > 0                         | 6.53             |
 
 Other integer fields accept any signed 32-bit value, as the spec gives them
 the type integer with no other rule.

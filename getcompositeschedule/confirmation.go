@@ -2,133 +2,115 @@ package getcompositeschedule
 
 import (
 	"errors"
-	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/internal/check"
+	"github.com/aasanchez/ocpp16messages/internal/clone"
 	types "github.com/aasanchez/ocpp16types"
 )
 
-// ConfInput represents the raw input data for creating a
-// GetCompositeSchedule.conf message.
-// The constructor Conf validates all fields automatically.
-type ConfInput struct {
-	// Required: Status of the request (Accepted or Rejected)
-	Status string
-	// Optional: The connector ID for which the schedule is reported
-	ConnectorId *int
-	// Optional: Time at which the schedule starts (RFC3339 format)
-	ScheduleStart *string
-	// Optional: The composite charging schedule. Build it with
-	// types.NewChargingSchedule.
+// sectionConf is the section of GetCompositeSchedule.conf in OCPP 1.6.
+const sectionConf = "6.22"
+
+// ConfFields holds the fields of a GetCompositeSchedule.conf message (section
+// 6.22). Build each field with its constructor in ocpp16types.
+type ConfFields struct {
+	// Status is status, GetCompositeScheduleStatus, 1..1. Spec: "Required.
+	// Status of the request. The Charge Point will indicate if it was able to
+	// process the request"
+	Status types.GetCompositeScheduleStatus
+	// ConnectorId is connectorId, integer, 0..1. Spec: "Optional. The charging
+	// schedule contained in this notification applies to a Connector."
+	ConnectorId *types.Integer
+	// ScheduleStart is scheduleStart, dateTime, 0..1. Spec: "Optional. Time.
+	// Periods contained in the charging profile are relative to this point in
+	// time. If status is "Rejected", this field may be absent."
+	ScheduleStart *types.DateTime
+	// ChargingSchedule is chargingSchedule, ChargingSchedule, 0..1. Spec:
+	// "Optional. Planned Composite Charging Schedule, the energy consumption
+	// over time. Always relative to ScheduleStart. If status is "Rejected",
+	// this field may be absent."
 	ChargingSchedule *types.ChargingSchedule
 }
 
-// ConfMessage represents an OCPP 1.6 GetCompositeSchedule.conf message.
-type ConfMessage struct {
-	Status           types.GetCompositeScheduleStatus
-	ConnectorId      *types.Integer
-	ScheduleStart    *types.DateTime
-	ChargingSchedule *types.ChargingSchedule
+// Conf is the OCPP 1.6 GetCompositeSchedule.conf message, sent by the Charge
+// Point to the Central System in response to a GetCompositeSchedule.req
+// message.
+//
+// Fields: status ([types.GetCompositeScheduleStatus], 1..1), connectorId
+// ([types.Integer], 0..1), scheduleStart ([types.DateTime], 0..1) and
+// chargingSchedule ([types.ChargingSchedule], 0..1).
+//
+// Spec: OCPP 1.6 Edition 2, section 6.22 GetCompositeSchedule.conf.
+type Conf struct {
+	status           types.GetCompositeScheduleStatus
+	connectorId      *types.Integer
+	scheduleStart    *types.DateTime
+	chargingSchedule *types.ChargingSchedule
 }
 
-// Conf creates a GetCompositeSchedule.conf message from the given input.
-// It validates all fields and accumulates all errors, returning them together.
-// Returns an error if:
-//   - Status is not a valid GetCompositeScheduleStatus value
-//   - ConnectorId (if provided) is outside the signed 32-bit range
-//   - ScheduleStart (if provided) is not a valid RFC3339 timestamp
-//   - ChargingSchedule (if provided) is invalid
-func Conf(input ConfInput) (ConfMessage, error) {
-	var errs []error
-
-	status, err := confValidateStatus(input.Status)
-	if err != nil {
-		errs = append(errs, err)
-	}
-
-	connectorId, err := confValidateConnectorId(input.ConnectorId)
-	if err != nil {
-		errs = append(errs, err)
-	}
-
-	scheduleStart, err := confValidateScheduleStart(input.ScheduleStart)
-	if err != nil {
-		errs = append(errs, err)
-	}
-
-	chargingSchedule, err := confValidateChargingSchedule(
-		input.ChargingSchedule,
+// NewConf returns the GetCompositeSchedule.conf message with the given
+// fields. It returns an error, a join of [*types.ValidationError] values, if:
+//   - status is empty (the error wraps [types.ErrEmptyValue]) or not a value
+//     of GetCompositeScheduleStatus (the error wraps [types.ErrInvalidValue]).
+//   - chargingSchedule is present and was not built by
+//     [types.NewChargingSchedule], such as the zero value
+//     types.ChargingSchedule{}. The Field of the error starts with
+//     "chargingSchedule", such as "chargingSchedule.chargingRateUnit".
+func NewConf(fields ConfFields) (Conf, error) {
+	err := errors.Join(
+		check.RequiredEnum(
+			"status", "GetCompositeScheduleStatus", fields.Status,
+			sectionConf, "7.26",
+		),
+		checkChargingSchedule(fields.ChargingSchedule),
 	)
 	if err != nil {
-		errs = append(errs, err)
+		return Conf{}, err
 	}
 
-	if len(errs) > errCountZero {
-		return ConfMessage{}, errors.Join(errs...)
-	}
-
-	return ConfMessage{
-		Status:           status,
-		ConnectorId:      connectorId,
-		ScheduleStart:    scheduleStart,
-		ChargingSchedule: chargingSchedule,
+	return Conf{
+		status:           fields.Status,
+		connectorId:      clone.Pointer(fields.ConnectorId),
+		scheduleStart:    clone.Pointer(fields.ScheduleStart),
+		chargingSchedule: clone.Pointer(fields.ChargingSchedule),
 	}, nil
 }
 
-// confValidateStatus validates the status field.
-func confValidateStatus(
-	statusStr string,
-) (types.GetCompositeScheduleStatus, error) {
-	status := types.GetCompositeScheduleStatus(statusStr)
-	if !status.IsValid() {
-		return "", fmt.Errorf("status: %w", types.ErrInvalidValue)
-	}
-
-	return status, nil
-}
-
-// confValidateConnectorId validates the optional connector ID field.
-func confValidateConnectorId(connectorId *int) (*types.Integer, error) {
-	if connectorId == nil {
-		return nil, nil //nolint:nilnil // nil is valid for optional field
-	}
-
-	cid, err := types.NewInteger(*connectorId)
-	if err != nil {
-		return nil, fmt.Errorf("connectorId: %w", err)
-	}
-
-	return &cid, nil
-}
-
-// confValidateScheduleStart validates the optional schedule start field.
-func confValidateScheduleStart(scheduleStart *string) (*types.DateTime, error) {
-	if scheduleStart == nil {
-		return nil, nil //nolint:nilnil // nil is valid for optional field
-	}
-
-	ss, err := types.NewDateTime(*scheduleStart)
-	if err != nil {
-		return nil, fmt.Errorf("scheduleStart: %w", err)
-	}
-
-	return &ss, nil
-}
-
-// confValidateChargingSchedule validates the optional charging schedule field.
-func confValidateChargingSchedule(
-	schedule *types.ChargingSchedule,
-) (*types.ChargingSchedule, error) {
+// checkChargingSchedule checks a chargingSchedule that the message has with
+// the rules of ChargingSchedule (section 7.13).
+func checkChargingSchedule(schedule *types.ChargingSchedule) error {
 	if schedule == nil {
-		return nil, nil //nolint:nilnil // nil is valid for optional field
+		return nil
 	}
 
-	err := check.ChargingSchedule(*schedule)
-	if err != nil {
-		return nil, check.InField("chargingSchedule", err)
-	}
+	return check.InField("chargingSchedule", check.ChargingSchedule(*schedule))
+}
 
-	scheduleCopy := *schedule
+// Status returns status (section 6.22): "Status of the request. The Charge
+// Point will indicate if it was able to process the request"
+func (c Conf) Status() types.GetCompositeScheduleStatus {
+	return c.status
+}
 
-	return &scheduleCopy, nil
+// ConnectorId returns a copy of connectorId (section 6.22), or nil when the
+// message has none: "The charging schedule contained in this notification
+// applies to a Connector."
+func (c Conf) ConnectorId() *types.Integer {
+	return clone.Pointer(c.connectorId)
+}
+
+// ScheduleStart returns a copy of scheduleStart (section 6.22), or nil when
+// the message has none: "Time. Periods contained in the charging profile are
+// relative to this point in time. If status is "Rejected", this field may be
+// absent."
+func (c Conf) ScheduleStart() *types.DateTime {
+	return clone.Pointer(c.scheduleStart)
+}
+
+// ChargingSchedule returns a copy of chargingSchedule (section 6.22), or nil
+// when the message has none: "Planned Composite Charging Schedule, the energy
+// consumption over time. Always relative to ScheduleStart. If status is
+// "Rejected", this field may be absent."
+func (c Conf) ChargingSchedule() *types.ChargingSchedule {
+	return clone.Pointer(c.chargingSchedule)
 }

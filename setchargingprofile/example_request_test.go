@@ -18,7 +18,7 @@ const (
 	fmtChargingProfileKind = "ChargingProfileKind: %s\n"
 )
 
-// exampleSchedule builds the ChargingSchedule of ExampleReq: one period of
+// exampleSchedule builds the ChargingSchedule of ExampleNewReq: one period of
 // 32.0 W from the start of the schedule.
 func exampleSchedule() (types.ChargingSchedule, error) {
 	startPeriod, err := types.NewInteger(exampleStartPeriod)
@@ -51,7 +51,7 @@ func exampleSchedule() (types.ChargingSchedule, error) {
 	})
 }
 
-// exampleProfile builds the ChargingProfile of ExampleReq around schedule.
+// exampleProfile builds the ChargingProfile of ExampleNewReq around schedule.
 func exampleProfile(
 	schedule types.ChargingSchedule,
 ) (types.ChargingProfile, error) {
@@ -80,11 +80,10 @@ func exampleProfile(
 	})
 }
 
-// ExampleReq demonstrates creating a valid SetChargingProfile.req message
-// with a basic charging profile. Build the profile with the constructors of
-// ocpp16types, from the innermost class outwards: see exampleSchedule and
-// exampleProfile.
-func ExampleReq() {
+// ExampleNewReq builds a SetChargingProfile.req message. Build the profile
+// with the constructors of ocpp16types, from the innermost class outwards:
+// see exampleSchedule and exampleProfile.
+func ExampleNewReq() {
 	schedule, err := exampleSchedule()
 	if err != nil {
 		fmt.Println(err)
@@ -99,8 +98,15 @@ func ExampleReq() {
 		return
 	}
 
-	req, err := setchargingprofile.Req(setchargingprofile.ReqInput{
-		ConnectorId:        exampleConnectorId,
+	connectorId, err := types.NewInteger(exampleConnectorId)
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	req, err := setchargingprofile.NewReq(setchargingprofile.ReqFields{
+		ConnectorId:        connectorId,
 		CsChargingProfiles: profile,
 	})
 	if err != nil {
@@ -109,12 +115,12 @@ func ExampleReq() {
 		return
 	}
 
-	fmt.Printf(fmtConnectorId, req.ConnectorId.Value())
+	fmt.Printf(fmtConnectorId, req.ConnectorId().Value())
 
-	gotProfileId := req.CsChargingProfiles.ChargingProfileId().Value()
+	gotProfileId := req.CsChargingProfiles().ChargingProfileId().Value()
 	fmt.Printf(fmtChargingProfileId, gotProfileId)
 
-	profileKind := req.CsChargingProfiles.ChargingProfileKind().String()
+	profileKind := req.CsChargingProfiles().ChargingProfileKind().String()
 	fmt.Printf(fmtChargingProfileKind, profileKind)
 	// Output:
 	// ConnectorId: 1
@@ -122,11 +128,12 @@ func ExampleReq() {
 	// ChargingProfileKind: Absolute
 }
 
-// ExampleReq_zeroValueProfile demonstrates that the message rejects a
-// ChargingProfile that no constructor built.
-func ExampleReq_zeroValueProfile() {
-	_, err := setchargingprofile.Req(setchargingprofile.ReqInput{
-		ConnectorId:        0,
+// ExampleNewReq_zeroValueProfile shows that NewReq rejects a ChargingProfile
+// that [types.NewChargingProfile] did not build. The Field of each error is
+// the path of the field in the message.
+func ExampleNewReq_zeroValueProfile() {
+	_, err := setchargingprofile.NewReq(setchargingprofile.ReqFields{
+		ConnectorId:        types.Integer{},
 		CsChargingProfiles: types.ChargingProfile{},
 	})
 

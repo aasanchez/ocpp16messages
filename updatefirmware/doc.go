@@ -33,4 +33,16 @@
 //   - Rebooting the Charge Point after installation before sending
 //     "Installed" status is recommended to verify connectivity and firmware
 //     integrity, but is not mandatory.
+//
+// # Messages
+//
+// Each message is an immutable value: its fields are unexported, and each field
+// has an accessor with the spec name. An optional field is a pointer, and nil
+// means that the message does not have the field. The constructors copy
+// pointers and slices, and the accessors return copies.
+//
+// Build UpdateFirmware.req with [NewReq] and [ReqFields]. NewReq returns no
+// error: the location is a plain string, because its spec type is anyURI and
+// section 6.55 gives no other rule. UpdateFirmware.conf has no fields (section
+// 6.54): build it with [NewConf], which takes no arguments.
 package updatefirmware

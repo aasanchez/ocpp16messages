@@ -43,11 +43,7 @@ release that breaks the v1.0.3 API.
   `types.ErrEmptyValue` or `types.ErrInvalidValue`, and
   `types.ValidationErrors` to read the field path of each error, for example
   `idTagInfo.status`.
-- The 16 messages of the Core profile (Authorize, BootNotification,
-  ChangeAvailability, ChangeConfiguration, ClearCache, DataTransfer,
-  GetConfiguration, Heartbeat, MeterValues, RemoteStartTransaction,
-  RemoteStopTransaction, Reset, StartTransaction, StatusNotification,
-  StopTransaction and UnlockConnector) have a new API:
+- All 28 message packages have a new API:
   - `Req(ReqInput)` and `Conf(ConfInput)` are replaced by `NewReq(ReqFields)`
     and `NewConf(ConfFields)`. The types `ReqMessage` and `ConfMessage` are
     replaced by `Req` and `Conf`.
@@ -58,12 +54,22 @@ release that breaks the v1.0.3 API.
     slices, and the accessors return copies.
   - A constructor returns an error only when chapter 6 gives the message a
     rule to check. `authorize.NewReq`, `bootnotification.NewReq`,
-    `changeconfiguration.NewReq`, `datatransfer.NewReq`,
-    `getconfiguration.NewReq`, `getconfiguration.NewConf`,
-    `heartbeat.NewConf` and `remotestoptransaction.NewReq` return no error.
+    `cancelreservation.NewReq`, `changeconfiguration.NewReq`,
+    `datatransfer.NewReq`, `getconfiguration.NewReq`,
+    `getconfiguration.NewConf`, `getdiagnostics.NewReq`,
+    `getdiagnostics.NewConf`, `getlocallistversion.NewConf`,
+    `heartbeat.NewConf`, `remotestoptransaction.NewReq` and
+    `updatefirmware.NewReq` return no error.
   - A message without fields has a constructor without arguments:
-    `clearcache.NewReq()`, `heartbeat.NewReq()`, `metervalues.NewConf()` and
-    `statusnotification.NewConf()`.
+    `clearcache.NewReq()`, `diagnosticsstatusnotification.NewConf()`,
+    `firmwarestatusnotification.NewConf()`, `getlocallistversion.NewReq()`,
+    `heartbeat.NewReq()`, `metervalues.NewConf()`,
+    `statusnotification.NewConf()` and `updatefirmware.NewConf()`.
+  - GetDiagnostics.req and UpdateFirmware.req `location` is a `string`, not a
+    `types.CiString255Type`. Its spec type is anyURI (sections 6.25 and
+    6.55), which has no length limit of 255.
+  - ReserveNow.req `idTag` and `parentIdTag` are `types.IdToken`, not
+    `types.CiString20Type` (section 6.37).
 
   Migrate: build each field with its constructor in `ocpp16types`, call
   `NewReq` or `NewConf`, and read the fields with the accessors.
@@ -95,6 +101,16 @@ release that breaks the v1.0.3 API.
   `types.ErrInvalidValue`.
 - StartTransaction.conf documents `transactionId` with the text of errata
   3.54.
+- SendLocalList.req checks the rules of the spec: `listVersion` is not -1 or
+  0 (errata v4.0 item 3.52), the idTags of `localAuthorizationList` are
+  unique, compared without case (section 6.41), and every item has an
+  `idTagInfo` when `updateType` is Full (section 7.1). The check for unique
+  idTags takes linear time.
+- The messages of the other profiles check every required and optional
+  enumeration, for example ReserveNow.conf `status`, TriggerMessage.req
+  `requestedMessage` and ClearChargingProfile.req `chargingProfilePurpose`,
+  and a class value that its `ocpp16types` constructor did not build, such
+  as `types.ChargingProfile{}` in SetChargingProfile.req.
 
 ### Tests
 
@@ -102,13 +118,14 @@ release that breaks the v1.0.3 API.
   removed. The types are tested in `ocpp16types`, and JSON belongs to the
   OCPP-J library.
 - Coverage counts only the library code, not `internal/testutil`.
-- The fuzz, race and benchmark suites of the 16 Core profile messages are
-  rewritten for the new API. The fuzz targets that only fuzzed
-  the rules of `ocpp16types` are removed; the new targets fuzz the rules of
-  chapter 6. `tests_benchmark/bench_worstcase_test.go` is removed. The
-  StartTransaction.req and GetConfiguration.req benchmarks of
-  `analysis_benchmak` build their fields with the constructors of
-  `ocpp16types`.
+- The fuzz, race and benchmark suites of all 28 messages are rewritten for
+  the new API. The fuzz targets that only fuzzed the rules of `ocpp16types`
+  are removed; the new targets fuzz the rules of chapter 6.
+  `tests_benchmark/bench_worstcase_test.go` is removed. The
+  StartTransaction.req, GetConfiguration.req and SendLocalList.req benchmarks
+  of `analysis_benchmak` build their fields with the constructors of
+  `ocpp16types`. The primitive SendLocalList.req check also checks the
+  `listVersion` rule and unique idTags, so both sides check the same rules.
 
 ### Build System
 

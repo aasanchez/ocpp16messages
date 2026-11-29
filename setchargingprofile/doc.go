@@ -72,4 +72,17 @@
 //   - If recurrencyKind period is longer than schedule duration, Charge
 //     Point SHALL fall back to default behavior or lower stackLevel profile;
 //     if none available, normal charging is allowed.
+//
+// # Messages
+//
+// Each message is an immutable value: its fields are unexported, and each field
+// has an accessor with the spec name. An optional field is a pointer, and nil
+// means that the message does not have the field. The constructors copy
+// pointers and slices, and the accessors return copies.
+//
+// Build SetChargingProfile.req with [NewReq] and [ReqFields]. NewReq returns an
+// error if csChargingProfiles was not built by [types.NewChargingProfile].
+// Build SetChargingProfile.conf with [NewConf] and [ConfFields]. NewConf
+// returns an error if status is not a value of ChargingProfileStatus (section
+// 7.11).
 package setchargingprofile

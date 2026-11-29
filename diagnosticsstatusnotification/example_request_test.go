@@ -4,77 +4,37 @@ import (
 	"fmt"
 
 	dsn "github.com/aasanchez/ocpp16messages/diagnosticsstatusnotification"
+	types "github.com/aasanchez/ocpp16types"
 )
 
-const labelStatus = "Status:"
-
-// ExampleReq demonstrates creating a valid DiagnosticsStatusNotification.req
-// message with an Idle status.
-func ExampleReq() {
-	req, err := dsn.Req(dsn.ReqInput{Status: "Idle"})
+// ExampleNewReq builds a DiagnosticsStatusNotification.req message with status
+// Uploaded.
+func ExampleNewReq() {
+	req, err := dsn.NewReq(dsn.ReqFields{
+		Status: types.DiagnosticsStatusUploaded,
+	})
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	fmt.Println(labelStatus, req.Status.String())
+	fmt.Println("status:", req.Status())
 	// Output:
-	// Status: Idle
+	// status: Uploaded
 }
 
-// ExampleReq_uploading demonstrates creating a
-// DiagnosticsStatusNotification.req message with an Uploading status.
-func ExampleReq_uploading() {
-	req, err := dsn.Req(dsn.ReqInput{Status: "Uploading"})
-	if err != nil {
-		fmt.Println(err)
+// ExampleNewReq_invalidStatus shows the error for a status that is not a value
+// of DiagnosticsStatus. Use [types.ParseDiagnosticsStatus] to turn text into a
+// DiagnosticsStatus.
+func ExampleNewReq_invalidStatus() {
+	_, err := dsn.NewReq(dsn.ReqFields{
+		Status: "Invalid",
+	})
 
-		return
-	}
-
-	fmt.Println(labelStatus, req.Status.String())
-	// Output:
-	// Status: Uploading
-}
-
-// ExampleReq_uploaded demonstrates creating a DiagnosticsStatusNotification.req
-// message with an Uploaded status.
-func ExampleReq_uploaded() {
-	req, err := dsn.Req(dsn.ReqInput{Status: "Uploaded"})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(labelStatus, req.Status.String())
-	// Output:
-	// Status: Uploaded
-}
-
-// ExampleReq_uploadFailed demonstrates creating a
-// DiagnosticsStatusNotification.req message with an UploadFailed status.
-func ExampleReq_uploadFailed() {
-	req, err := dsn.Req(dsn.ReqInput{Status: "UploadFailed"})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(labelStatus, req.Status.String())
-	// Output:
-	// Status: UploadFailed
-}
-
-// ExampleReq_invalidStatus demonstrates the error returned when
-// an invalid status is provided.
-func ExampleReq_invalidStatus() {
-	_, err := dsn.Req(dsn.ReqInput{Status: "InvalidStatus"})
-	if err != nil {
-		fmt.Println(err)
+	for _, validationErr := range types.ValidationErrors(err) {
+		fmt.Println(validationErr.Field, validationErr.Section)
 	}
 	// Output:
-	// status: invalid value
+	// status 7.24
 }

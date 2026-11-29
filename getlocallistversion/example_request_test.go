@@ -6,17 +6,11 @@ import (
 	"github.com/aasanchez/ocpp16messages/getlocallistversion"
 )
 
-// ExampleReq demonstrates creating a valid GetLocalListVersion.req message.
-// GetLocalListVersion.req has no fields per OCPP 1.6 specification.
-func ExampleReq() {
-	_, err := getlocallistversion.Req(getlocallistversion.ReqInput{})
-	if err != nil {
-		fmt.Println(err)
+// ExampleNewReq builds a GetLocalListVersion.req message. It has no fields.
+func ExampleNewReq() {
+	req := getlocallistversion.NewReq()
 
-		return
-	}
-
-	fmt.Println("GetLocalListVersion.req created successfully")
+	fmt.Printf("%+v\n", req)
 	// Output:
-	// GetLocalListVersion.req created successfully
+	// {}
 }

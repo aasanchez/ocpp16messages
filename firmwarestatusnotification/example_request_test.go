@@ -4,122 +4,37 @@ import (
 	"fmt"
 
 	fsn "github.com/aasanchez/ocpp16messages/firmwarestatusnotification"
+	types "github.com/aasanchez/ocpp16types"
 )
 
-const labelStatus = "Status:"
-
-// ExampleReq demonstrates creating a valid FirmwareStatusNotification.req
-// message with an Idle status.
-func ExampleReq() {
-	req, err := fsn.Req(fsn.ReqInput{Status: "Idle"})
+// ExampleNewReq builds a FirmwareStatusNotification.req message with status
+// Installed.
+func ExampleNewReq() {
+	req, err := fsn.NewReq(fsn.ReqFields{
+		Status: types.FirmwareStatusInstalled,
+	})
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	fmt.Println(labelStatus, req.Status.String())
+	fmt.Println("status:", req.Status())
 	// Output:
-	// Status: Idle
+	// status: Installed
 }
 
-// ExampleReq_downloading demonstrates creating a FirmwareStatusNotification.req
-// message with a Downloading status.
-func ExampleReq_downloading() {
-	req, err := fsn.Req(fsn.ReqInput{Status: "Downloading"})
-	if err != nil {
-		fmt.Println(err)
+// ExampleNewReq_invalidStatus shows the error for a status that is not a value
+// of FirmwareStatus. Use [types.ParseFirmwareStatus] to turn text into a
+// FirmwareStatus.
+func ExampleNewReq_invalidStatus() {
+	_, err := fsn.NewReq(fsn.ReqFields{
+		Status: "Invalid",
+	})
 
-		return
-	}
-
-	fmt.Println(labelStatus, req.Status.String())
-	// Output:
-	// Status: Downloading
-}
-
-// ExampleReq_downloaded demonstrates creating a FirmwareStatusNotification.req
-// message with a Downloaded status.
-func ExampleReq_downloaded() {
-	req, err := fsn.Req(fsn.ReqInput{Status: "Downloaded"})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(labelStatus, req.Status.String())
-	// Output:
-	// Status: Downloaded
-}
-
-// ExampleReq_installing demonstrates creating a FirmwareStatusNotification.req
-// message with an Installing status.
-func ExampleReq_installing() {
-	req, err := fsn.Req(fsn.ReqInput{Status: "Installing"})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(labelStatus, req.Status.String())
-	// Output:
-	// Status: Installing
-}
-
-// ExampleReq_installed demonstrates creating a FirmwareStatusNotification.req
-// message with an Installed status.
-func ExampleReq_installed() {
-	req, err := fsn.Req(fsn.ReqInput{Status: "Installed"})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(labelStatus, req.Status.String())
-	// Output:
-	// Status: Installed
-}
-
-// ExampleReq_downloadFailed demonstrates creating a
-// FirmwareStatusNotification.req message with a DownloadFailed status.
-func ExampleReq_downloadFailed() {
-	req, err := fsn.Req(fsn.ReqInput{Status: "DownloadFailed"})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(labelStatus, req.Status.String())
-	// Output:
-	// Status: DownloadFailed
-}
-
-// ExampleReq_installationFailed demonstrates creating a
-// FirmwareStatusNotification.req message with an InstallationFailed status.
-func ExampleReq_installationFailed() {
-	req, err := fsn.Req(fsn.ReqInput{Status: "InstallationFailed"})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(labelStatus, req.Status.String())
-	// Output:
-	// Status: InstallationFailed
-}
-
-// ExampleReq_invalidStatus demonstrates the error returned when
-// an invalid status is provided.
-func ExampleReq_invalidStatus() {
-	_, err := fsn.Req(fsn.ReqInput{Status: "InvalidStatus"})
-	if err != nil {
-		fmt.Println(err)
+	for _, validationErr := range types.ValidationErrors(err) {
+		fmt.Println(validationErr.Field, validationErr.Section)
 	}
 	// Output:
-	// status: invalid value
+	// status 7.25
 }

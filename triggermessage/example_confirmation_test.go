@@ -4,17 +4,13 @@ import (
 	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/triggermessage"
+	types "github.com/aasanchez/ocpp16types"
 )
 
-const (
-	labelStatus = "Status:"
-)
-
-// ExampleConf demonstrates creating a valid TriggerMessage.conf message
-// with an Accepted status.
-func ExampleConf() {
-	conf, err := triggermessage.Conf(triggermessage.ConfInput{
-		Status: "Accepted",
+// ExampleNewConf builds a TriggerMessage.conf message with status Accepted.
+func ExampleNewConf() {
+	conf, err := triggermessage.NewConf(triggermessage.ConfFields{
+		Status: types.TriggerMessageStatusAccepted,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -22,67 +18,22 @@ func ExampleConf() {
 		return
 	}
 
-	fmt.Println(labelStatus, conf.Status.String())
+	fmt.Println("status:", conf.Status())
 	// Output:
-	// Status: Accepted
+	// status: Accepted
 }
 
-// ExampleConf_rejected demonstrates creating a TriggerMessage.conf message
-// with a Rejected status.
-func ExampleConf_rejected() {
-	conf, err := triggermessage.Conf(triggermessage.ConfInput{
-		Status: "Rejected",
+// ExampleNewConf_invalidStatus shows the error for a status that is not a
+// value of TriggerMessageStatus. Use [types.ParseTriggerMessageStatus] to turn
+// text into a TriggerMessageStatus.
+func ExampleNewConf_invalidStatus() {
+	_, err := triggermessage.NewConf(triggermessage.ConfFields{
+		Status: "Invalid",
 	})
-	if err != nil {
-		fmt.Println(err)
 
-		return
-	}
-
-	fmt.Println(labelStatus, conf.Status.String())
-	// Output:
-	// Status: Rejected
-}
-
-// ExampleConf_notImplemented demonstrates creating a TriggerMessage.conf
-// message with a NotImplemented status.
-func ExampleConf_notImplemented() {
-	conf, err := triggermessage.Conf(triggermessage.ConfInput{
-		Status: "NotImplemented",
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(labelStatus, conf.Status.String())
-	// Output:
-	// Status: NotImplemented
-}
-
-// ExampleConf_invalidStatus demonstrates the error returned when
-// an invalid status is provided.
-func ExampleConf_invalidStatus() {
-	_, err := triggermessage.Conf(triggermessage.ConfInput{
-		Status: "Unknown",
-	})
-	if err != nil {
-		fmt.Println("Error: invalid status")
+	for _, validationErr := range types.ValidationErrors(err) {
+		fmt.Println(validationErr.Field, validationErr.Section)
 	}
 	// Output:
-	// Error: invalid status
-}
-
-// ExampleConf_emptyStatus demonstrates the error returned when
-// an empty status is provided.
-func ExampleConf_emptyStatus() {
-	_, err := triggermessage.Conf(triggermessage.ConfInput{
-		Status: "",
-	})
-	if err != nil {
-		fmt.Println("Error: invalid status")
-	}
-	// Output:
-	// Error: invalid status
+	// status 7.44
 }

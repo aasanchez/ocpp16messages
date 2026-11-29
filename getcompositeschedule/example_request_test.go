@@ -4,48 +4,36 @@ import (
 	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/getcompositeschedule"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 const (
-	exampleConnectorIdOne    = 1
-	exampleConnectorIdZero   = 0
-	exampleDurationThreeHund = 300
-	exampleDurationSixHund   = 600
-	exampleNegativeValue     = -1
-
-	outConnectorId = "ConnectorId:"
-	outDuration    = "Duration:"
+	exampleConnectorId = 1
+	exampleDuration    = 3600
 )
 
-// ExampleReq demonstrates creating a GetCompositeSchedule.req message
-// with required fields only.
-func ExampleReq() {
-	req, err := getcompositeschedule.Req(getcompositeschedule.ReqInput{
-		ConnectorId:      exampleConnectorIdOne,
-		Duration:         exampleDurationThreeHund,
-		ChargingRateUnit: nil,
-	})
+// ExampleNewReq builds a GetCompositeSchedule.req message for one hour of
+// connector 1, in W. chargingRateUnit is optional; nil leaves it out.
+func ExampleNewReq() {
+	connectorId, err := types.NewInteger(exampleConnectorId)
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	fmt.Println(outConnectorId, req.ConnectorId.Value())
-	fmt.Println(outDuration, req.Duration.Value())
-	// Output:
-	// ConnectorId: 1
-	// Duration: 300
-}
+	duration, err := types.NewInteger(exampleDuration)
+	if err != nil {
+		fmt.Println(err)
 
-// ExampleReq_withChargingRateUnit demonstrates creating a
-// GetCompositeSchedule.req message with the optional ChargingRateUnit field.
-func ExampleReq_withChargingRateUnit() {
-	unit := "W"
+		return
+	}
 
-	req, err := getcompositeschedule.Req(getcompositeschedule.ReqInput{
-		ConnectorId:      exampleConnectorIdOne,
-		Duration:         exampleDurationSixHund,
+	unit := types.ChargingRateUnitTypeW
+
+	req, err := getcompositeschedule.NewReq(getcompositeschedule.ReqFields{
+		ConnectorId:      connectorId,
+		Duration:         duration,
 		ChargingRateUnit: &unit,
 	})
 	if err != nil {
@@ -54,49 +42,11 @@ func ExampleReq_withChargingRateUnit() {
 		return
 	}
 
-	fmt.Println(outConnectorId, req.ConnectorId.Value())
-	fmt.Println(outDuration, req.Duration.Value())
-	fmt.Println("ChargingRateUnit:", req.ChargingRateUnit.String())
+	fmt.Println("connectorId:", req.ConnectorId())
+	fmt.Println("duration:", req.Duration())
+	fmt.Println("chargingRateUnit:", *req.ChargingRateUnit())
 	// Output:
-	// ConnectorId: 1
-	// Duration: 600
-	// ChargingRateUnit: W
-}
-
-// ExampleReq_entireChargePoint demonstrates requesting a composite schedule
-// for the entire Charge Point by using ConnectorId 0.
-func ExampleReq_entireChargePoint() {
-	req, err := getcompositeschedule.Req(getcompositeschedule.ReqInput{
-		ConnectorId:      exampleConnectorIdZero,
-		Duration:         exampleDurationThreeHund,
-		ChargingRateUnit: nil,
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(outConnectorId, req.ConnectorId.Value())
-	fmt.Println(outDuration, req.Duration.Value())
-	// Output:
-	// ConnectorId: 0
-	// Duration: 300
-}
-
-// ExampleReq_invalidChargingRateUnit demonstrates the error returned when
-// an invalid ChargingRateUnit is provided.
-func ExampleReq_invalidChargingRateUnit() {
-	unit := "X"
-
-	_, err := getcompositeschedule.Req(getcompositeschedule.ReqInput{
-		ConnectorId:      exampleConnectorIdOne,
-		Duration:         exampleDurationThreeHund,
-		ChargingRateUnit: &unit,
-	})
-	if err != nil {
-		fmt.Println("Error: invalid charging rate unit")
-	}
-	// Output:
-	// Error: invalid charging rate unit
+	// connectorId: 1
+	// duration: 3600
+	// chargingRateUnit: W
 }

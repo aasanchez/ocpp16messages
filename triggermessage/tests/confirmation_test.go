@@ -1,7 +1,6 @@
 package triggermessage_test
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
@@ -9,115 +8,38 @@ import (
 	types "github.com/aasanchez/ocpp16types"
 )
 
-const (
-	errStatus = "status"
-)
-
-func TestConf_Valid_Accepted(t *testing.T) {
+func TestNewConf(t *testing.T) {
 	t.Parallel()
 
-	conf, err := triggermessage.Conf(triggermessage.ConfInput{
-		Status: "Accepted",
+	got, err := triggermessage.NewConf(triggermessage.ConfFields{
+		Status: types.TriggerMessageStatusAccepted,
 	})
 	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
+		t.Fatalf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if conf.Status != types.TriggerMessageStatusAccepted {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			types.TriggerMessageStatusAccepted,
-			conf.Status,
-		)
+	want := types.TriggerMessageStatusAccepted
+	if got.Status() != want {
+		t.Errorf(testutil.ErrorMismatch, want, got.Status())
 	}
 }
 
-func TestConf_Valid_Rejected(t *testing.T) {
+func TestNewConf_EmptyStatus(t *testing.T) {
 	t.Parallel()
 
-	conf, err := triggermessage.Conf(triggermessage.ConfInput{
-		Status: "Rejected",
+	_, err := triggermessage.NewConf(triggermessage.ConfFields{
+		Status: "",
 	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
 
-	if conf.Status != types.TriggerMessageStatusRejected {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			types.TriggerMessageStatusRejected,
-			conf.Status,
-		)
-	}
+	testutil.AssertFields(t, err, types.ErrEmptyValue, "status")
 }
 
-func TestConf_Valid_NotImplemented(t *testing.T) {
+func TestNewConf_InvalidStatus(t *testing.T) {
 	t.Parallel()
 
-	conf, err := triggermessage.Conf(triggermessage.ConfInput{
-		Status: "NotImplemented",
+	_, err := triggermessage.NewConf(triggermessage.ConfFields{
+		Status: "Invalid",
 	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
 
-	if conf.Status != types.TriggerMessageStatusNotImplemented {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			types.TriggerMessageStatusNotImplemented,
-			conf.Status,
-		)
-	}
-}
-
-func TestConf_EmptyStatus(t *testing.T) {
-	t.Parallel()
-
-	_, err := triggermessage.Conf(triggermessage.ConfInput{Status: ""})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "empty status")
-	}
-
-	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(testutil.ErrorWantContains, err, errStatus)
-	}
-}
-
-func TestConf_InvalidStatus_Unknown(t *testing.T) {
-	t.Parallel()
-
-	_, err := triggermessage.Conf(triggermessage.ConfInput{Status: "Unknown"})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "unknown status")
-	}
-
-	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(testutil.ErrorWantContains, err, errStatus)
-	}
-}
-
-func TestConf_InvalidStatus_Lowercase(t *testing.T) {
-	t.Parallel()
-
-	_, err := triggermessage.Conf(triggermessage.ConfInput{Status: "accepted"})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "lowercase status")
-	}
-
-	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(testutil.ErrorWantContains, err, errStatus)
-	}
-}
-
-func TestConf_InvalidStatus_Pending(t *testing.T) {
-	t.Parallel()
-
-	_, err := triggermessage.Conf(triggermessage.ConfInput{Status: "Pending"})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "Pending (invalid for TriggerMessage)")
-	}
-
-	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(testutil.ErrorWantContains, err, errStatus)
-	}
+	testutil.AssertFields(t, err, types.ErrInvalidValue, "status")
 }
