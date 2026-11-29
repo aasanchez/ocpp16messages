@@ -4,7 +4,7 @@
 [![Go Report Card](https://goreportcard.com/badge/github.com/aasanchez/ocpp16messages)](https://goreportcard.com/report/github.com/aasanchez/ocpp16messages)
 [![codecov](https://codecov.io/gh/aasanchez/ocpp16messages/graph/badge.svg?token=1I9VVL7DWO)](https://codecov.io/gh/aasanchez/ocpp16messages)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/aasanchez/ocpp16messages/badge)](https://securityscorecards.dev/viewer/?uri=github.com/aasanchez/ocpp16messages)
-[![Supported Go versions](https://img.shields.io/badge/Go-1.25.8%20%7C%201.26.1-00ADD8?logo=go)](#versioning-and-support)
+[![Supported Go versions](https://img.shields.io/badge/Go-1.26-00ADD8?logo=go)](#versioning-and-support)
 [![CLA assistant](https://cla-assistant.io/readme/badge/aasanchez/ocpp16messages)](https://cla-assistant.io/aasanchez/ocpp16messages)
 
 A type-safe Go implementation of the Open Charge Point Protocol (OCPP) 1.6
@@ -30,8 +30,9 @@ Charge Point, Central System.
 
 ### Key Features
 
-- **Type Safety** - Constructor pattern with validation
-  (`New*()` for types, `Req()`/`Conf()` for messages)
+- **Type Safety** - `Req()`/`Conf()` constructors validate every field. The
+  OCPP 1.6 types (chapter 7) come from
+  [`ocpp16types`](https://github.com/aasanchez/ocpp16types) v1.0.0
 - **OCPP 1.6 Compliance** - Strict adherence to protocol specification
 - **OCPP Naming** - Uses `Req()`/`Conf()` to match OCPP terminology
   (Authorize.req, Authorize.conf)
@@ -62,90 +63,55 @@ The library covers the full OCPP 1.6 message surface, including:
 ## Project Structure
 
     .
-    ├── types/                      # Core OCPP data types (shared across messages)
-    │   ├── cistring.go             # CiString20/25/50/255/500 types
-    │   ├── datetime.go             # RFC3339 DateTime with UTC normalization
-    │   ├── integer.go              # Validated Integer type (0-2147483647)
-    │   ├── errors.go               # Shared error constants and sentinels
-    │   ├── authorizationstatus.go  # AuthorizationStatus enum
-    │   ├── idtoken.go              # IDToken type
-    │   ├── idtaginfo.go            # IDTagInfo type
-    │   ├── chargingprofilepurposetype.go  # ChargingProfilePurposeType enum
-    │   ├── chargingrateunit.go     # ChargingRateUnit enum
-    │   ├── chargingschedule.go     # ChargingSchedule type
-    │   ├── chargingscheduleperiod.go  # ChargingSchedulePeriod type
-    │   ├── metervalue.go           # MeterValue and MeterValueInput types
-    │   ├── sampledvalue.go         # SampledValue and SampledValueInput types
-    │   ├── measurand.go            # Measurand enum
-    │   ├── readingcontext.go       # ReadingContext enum
-    │   ├── valueformat.go          # ValueFormat enum
-    │   ├── phase.go                # Phase enum
-    │   ├── location.go             # Location enum
-    │   ├── unitofmeasure.go        # UnitOfMeasure enum
-    │   ├── doc.go                  # Package documentation
-    │   └── tests/                  # Public API tests (black-box)
-    ├── authorize/                       # Authorize message
-    ├── bootnotification/                # BootNotification message
-    ├── cancelreservation/               # CancelReservation message
-    ├── changeavailability/              # ChangeAvailability message
-    ├── changeconfiguration/             # ChangeConfiguration message
-    ├── clearcache/                      # ClearCache message
-    ├── clearchargingprofile/            # ClearChargingProfile message
-    ├── datatransfer/                    # DataTransfer message
-    ├── diagnosticsstatusnotification/   # DiagnosticsStatusNotification message
-    ├── firmwarestatusnotification/      # FirmwareStatusNotification message
-    ├── getcompositeschedule/            # GetCompositeSchedule message
-    ├── getconfiguration/                # GetConfiguration message
-    ├── getdiagnostics/                  # GetDiagnostics message
-    ├── getlocallistversion/             # GetLocalListVersion message
-    ├── heartbeat/                       # Heartbeat message
-    ├── metervalues/                     # MeterValues message
-    ├── remotestarttransaction/          # RemoteStartTransaction message
-    ├── remotestoptransaction/           # RemoteStopTransaction message
-    ├── reservenow/                      # ReserveNow message
-    ├── reset/                           # Reset message
-    ├── sendlocallist/                   # SendLocalList message
-    ├── setchargingprofile/              # SetChargingProfile message
-    ├── starttransaction/                # StartTransaction message
-    ├── statusnotification/              # StatusNotification message
-    ├── stoptransaction/                 # StopTransaction message
-    ├── triggermessage/                  # TriggerMessage message
-    ├── unlockconnector/                 # UnlockConnector message
-    ├── updatefirmware/                  # UpdateFirmware message
-    └── SECURITY.md                 # Security policy and vulnerability reporting
+    ├── authorize/ … updatefirmware/   # One package per OCPP 1.6 operation
+    │   ├── request.go                 # Req() and ReqInput for <Operation>.req
+    │   ├── confirmation.go            # Conf() and ConfInput for <Operation>.conf
+    │   ├── doc.go                     # Package documentation
+    │   └── tests/                     # Public API tests (black-box)
+    ├── internal/check/                # Error helpers for chapter 6 rules
+    ├── internal/testutil/             # Test fixtures (not part of the API)
+    ├── tests_fuzz/                    # Fuzzers (build tag fuzz)
+    ├── tests_race/                    # Race tests (build tag race)
+    └── tests_benchmark/               # Benchmarks (build tag bench)
+
+The OCPP 1.6 types, such as `CiString20Type`, `DateTime`, `Integer`,
+`IdTagInfo`, `MeterValue`, `ChargingProfile` and every enumeration, live in
+[`ocpp16types`](https://pkg.go.dev/github.com/aasanchez/ocpp16types).
 
 ## Versioning and support
 
-- Semantic Versioning: API surface follows SemVer starting with v1.0.0.
-- Compatibility contract: see [COMPATIBILITY.md](COMPATIBILITY.md) for exact
-  SemVer guarantees, deprecation policy, and what counts as breaking.
-- Supported Go versions: >= 1.25 (aligned with go.mod and CI).
-- Changelog: see [CHANGELOG](CHANGELOG.md) for releases and upgrade notes.
+- Semantic Versioning. The module path stays
+  `github.com/aasanchez/ocpp16messages`, so the next release is v1.1.0. It
+  breaks the API of v1.0.3; see [CHANGELOG](CHANGELOG.md).
+- Supported Go versions: 1.26 or later (aligned with go.mod and CI).
 
 ## Usage
 
 ### Core Types
 
-The library provides validated OCPP 1.6 data types:
+The OCPP 1.6 types come from `ocpp16types`. Each constructor checks the rules
+of its type and returns an error if the value breaks one:
 
-    import "github.com/aasanchez/ocpp16messages/types"
+    import types "github.com/aasanchez/ocpp16types"
 
-    // CiString types (case-insensitive, ASCII printable, length-validated)
+    // CiString types: printable ASCII, at most the maximum length.
+    // An empty CiString is valid.
     idTag, err := types.NewCiString20Type("RFID-ABC123")
     if err != nil {
-        // Handle validation error (length > 20 or non-ASCII chars)
+        // The value is longer than 20 characters or is not printable ASCII.
     }
 
-    // DateTime (RFC3339, must be UTC)
-    timestamp, err := types.NewDateTime("2025-01-02T15:04:05Z")
+    // DateTime: RFC 3339. Any time zone offset is accepted; the value is
+    // stored in UTC.
+    timestamp, err := types.NewDateTime("2025-01-02T17:04:05+02:00")
     if err != nil {
-        // Handle parsing error
+        // The value is not an RFC 3339 date-time.
     }
 
-    // Integer (validated, 0-2147483647)
+    // Integer: a signed 32-bit value.
     retryCount, err := types.NewInteger(3)
     if err != nil {
-        // Handle conversion/range error
+        // The value is outside the signed 32-bit range.
     }
 
 ### Message Types
@@ -160,7 +126,7 @@ Messages use OCPP terminology with `Req()` for requests and `Conf()` for respons
         IdTag: "RFID-ABC123",
     })
     if err != nil {
-        // Handle validation error (empty, too long, or invalid characters)
+        // Handle validation error (too long or not printable ASCII)
     }
 
     // Access the validated IdTag
@@ -178,7 +144,7 @@ Messages use OCPP terminology with `Req()` for requests and `Conf()` for respons
     })
 
 The `ReqMessage` type returned by `Req()` contains validated, typed fields.
-Core value types in `types/` are immutable and thread-safe. Message structs
+The types of `ocpp16types` are immutable and thread-safe. Message structs
 are safe to share between goroutines **as long as they are treated as
 read-only** (they have exported fields, so consumers can mutate them).
 
@@ -206,11 +172,11 @@ Detect the common failure modes via `errors.Is`:
         "fmt"
 
         "github.com/aasanchez/ocpp16messages/authorize"
-        "github.com/aasanchez/ocpp16messages/types"
+        types "github.com/aasanchez/ocpp16types"
     )
 
     req, err := authorize.Req(authorize.ReqInput{
-        IdTag: "",
+        IdTag: "RFID-ABC123456789012345", // 23 characters, the maximum is 20
     })
     if err != nil {
         switch {
@@ -230,6 +196,9 @@ Notes:
   `errors.Is` still works against joined errors.
 - Avoid depending on exact error strings; they may change as long as
   `errors.Is` behavior remains stable.
+- Use `types.ValidationErrors(err)` to get each `*types.ValidationError`. Its
+  `Field` holds the path of the field in the message, for example
+  `idTagInfo.status` or `csChargingProfiles.chargingSchedule.chargingRateUnit`.
 
 ## Development
 
@@ -252,16 +221,15 @@ those module paths:
 
 ### FAQ
 
-- **Why does `NewDateTime` reject `+02:00` timestamps?**
-  - OCPP 1.6 requires UTC. This library enforces UTC-only dateTimes, so provide
-    values like `2025-01-02T15:04:05Z`.
+- **Does `NewDateTime` accept `+02:00` timestamps?**
+  - Yes. OCPP 1.6 section 3.15 says receivers must handle time zone offsets.
+    `DateTime` accepts any offset and stores the value in UTC.
 - **Nil vs empty slices: what's the difference?**
   - Nil means "field omitted"; empty means "field present but empty". Message
     constructors preserve this distinction.
 - **Are messages immutable?**
-  - Core types in `types/` are immutable. Message structs have exported fields,
-    so they are concurrency-safe only when treated as read-only. See
-    `ROADMAP.md` for the v2 plan to make messages structurally immutable.
+  - The types of `ocpp16types` are immutable. Message structs have exported
+    fields, so they are concurrency-safe only when treated as read-only.
 
 ### Testing philosophy
 
@@ -294,11 +262,6 @@ Local workflow:
 
 On releases (tag pushes), CI generates a `benchstat` comparison against the
 previous tag and attaches it to the GitHub release assets.
-
-### Adding a new message type
-
-See `ADDING_MESSAGE.md` for a minimal, copy/paste-friendly template that
-matches the project's constructor + validation style and test organization.
 
 ### Common Commands (including opt-in suites)
 
@@ -356,18 +319,11 @@ They are not part of default `go test ./...`.
   - Include "immutability" tests that mutate a returned pointer/slice and
     assert the original value is unchanged.
   - Do not call `t.Fatal*` from goroutines. Use the shared concurrency helper
-    in `race/helpers_test.go` (`runConcurrent`).
+    in `tests_race/helpers_test.go` (`runConcurrent`).
 
 Run locally via:
 
     make test-race
-
-#### TODO (future major redesign)
-
-- TODO(v2): Redesign `ReqMessage` / `ConfMessage` structs to be truly immutable
-  (unexported fields + getters and/or deep-copy semantics). Today, message
-  structs have exported fields, so they are concurrency-safe only when treated
-  as read-only.
 
 ### Fuzz testing
 
@@ -394,18 +350,14 @@ The fuzz suite is intentionally "high-scrutiny" (high-signal):
 - **All message constructors**: every OCPP operation package has fuzzers for
   both `Req()` and `Conf()` (including empty constructors that must always
   succeed).
-- **Core validation types**: fuzzers exist for constructors like `NewDateTime`,
-  `NewInteger`, all `NewCiString*Type` variants, `NewChargingSchedule` and
-  `NewChargingSchedulePeriod`, `NewIDTagInfo`, `NewSampledValue`, and
-  `NewMeterValue` (plus their message-scoped equivalents).
-- **Enum correctness**: strict membership fuzzers validate that every
-  `IsValid()` enum across `types/` and all `*/types` subpackages returns true
-  if and only if the input matches one of the OCPP-spec values.
+- **Chapter 6 rules**: fuzzers check the connectorId rules of chapter 6, for
+  example `connectorId >= 0` for StatusNotification.req. The rules of the
+  types themselves are tested in `ocpp16types`.
 - **Error semantics**: when construction fails, fuzzers require the returned
   error to wrap the shared sentinel validation errors
   (`types.ErrEmptyValue` / `types.ErrInvalidValue`).
 - **Success invariants**: when construction succeeds, fuzzers assert strong
-  postconditions (range checks, nil vs empty slice preservation, UTC-only
+  postconditions (range checks, nil vs empty slice preservation, UTC
   `DateTime` values, and round-tripping of string/int fields).
 
 #### Editor support (VS Code)
@@ -430,83 +382,24 @@ Reports are generated in the `reports/` directory:
 
 ### Type System
 
-#### Core Types (`types/`)
+Every field of a message uses a type of
+[`ocpp16types`](https://pkg.go.dev/github.com/aasanchez/ocpp16types), which
+holds the types of chapter 7 and their rules. This package adds only the
+rules that chapter 6 states for a message field:
 
-| OCPP Type       | Go Type                 | Validation                              |
-|-----------------|-------------------------|-----------------------------------------|
-| CiString20Type  | `types.CiString20Type`  | Length <= 20, ASCII printable (32-126)  |
-| CiString25Type  | `types.CiString25Type`  | Length <= 25, ASCII printable (32-126)  |
-| CiString50Type  | `types.CiString50Type`  | Length <= 50, ASCII printable (32-126)  |
-| CiString255Type | `types.CiString255Type` | Length <= 255, ASCII printable (32-126) |
-| CiString500Type | `types.CiString500Type` | Length <= 500, ASCII printable (32-126) |
-| dateTime        | `types.DateTime`        | RFC3339, UTC only                       |
-| integer         | `types.Integer`         | uint32 (0-2147483647)                   |
+| Message                     | Field       | Rule (chapter 6)                 |
+|-----------------------------|-------------|----------------------------------|
+| ChangeAvailability.req      | connectorId | integer connectorId >= 0 (6.7)   |
+| MeterValues.req             | connectorId | integer connectorId >= 0 (6.31)  |
+| RemoteStartTransaction.req  | connectorId | connectorId SHALL be > 0 (6.33)  |
+| ReserveNow.req              | connectorId | integer connectorId >= 0 (6.37)  |
+| StartTransaction.req        | connectorId | integer connectorId > 0 (6.45)   |
+| StatusNotification.req      | connectorId | integer connectorId >= 0 (6.47)  |
+| TriggerMessage.req          | connectorId | integer connectorId > 0 (6.51)   |
+| UnlockConnector.req         | connectorId | integer connectorId > 0 (6.53)   |
 
-#### Authorization Types (`types/`)
-
-| OCPP Type           | Go Type                     | Description                      |
-|---------------------|-----------------------------|----------------------------------|
-| IDToken             | `types.IDToken`             | RFID tag identifier (CiString20) |
-| IDTagInfo           | `types.IDTagInfo`           | Authorization info with status   |
-| AuthorizationStatus | `types.AuthorizationStatus` | Accepted, Blocked, Expired, etc  |
-
-#### Charging Profile Types (`types/`)
-
-| OCPP Type                  | Go Type                            | Description                 |
-|----------------------------|------------------------------------|-----------------------------|
-| ChargingProfilePurposeType | `types.ChargingProfilePurposeType` | TxDefaultProfile, TxProfile |
-| ChargingRateUnit           | `types.ChargingRateUnit`           | W or A                      |
-| ChargingSchedule           | `types.ChargingSchedule`           | Schedule with periods       |
-| ChargingSchedulePeriod     | `types.ChargingSchedulePeriod`     | Start/limit/phases          |
-
-#### Meter Value Types (`types/`)
-
-| OCPP Type      | Go Type                | Description                          |
-|----------------|------------------------|--------------------------------------|
-| MeterValue     | `types.MeterValue`     | Timestamp + SampledValue array       |
-| SampledValue   | `types.SampledValue`   | Value + optional context/format/etc  |
-| Measurand      | `types.Measurand`      | Energy, Power, Current, Voltage, etc |
-| ReadingContext | `types.ReadingContext` | Sample.Clock, Sample.Periodic, etc   |
-| ValueFormat    | `types.ValueFormat`    | Raw or SignedData                    |
-| Phase          | `types.Phase`          | L1, L2, L3, N, L1-N, L2-N, L3-N      |
-| Location       | `types.Location`       | Body, Cable, EV, Inlet, Outlet       |
-| UnitOfMeasure  | `types.UnitOfMeasure`  | Wh, kWh, varh, kvarh, W, kW, VA, etc |
-
-#### Message-Specific Types
-
-| Package                               | Type                           | Description                        |
-|---------------------------------------|--------------------------------|------------------------------------|
-| `bootnotification/types`              | `RegistrationStatus`           | Accepted, Pending, Rejected        |
-| `cancelreservation/types`             | `CancelReservationStatus`      | Accepted, Rejected                 |
-| `changeavailability/types`            | `AvailabilityType`             | Inoperative, Operative             |
-| `changeavailability/types`            | `AvailabilityStatus`           | Accepted, Rejected, Scheduled      |
-| `changeconfiguration/types`           | `ConfigurationStatus`          | Accepted, Rejected, etc            |
-| `clearcache/types`                    | `ClearCacheStatus`             | Accepted, Rejected                 |
-| `clearchargingprofile/types`          | `ClearChargingProfileStatus`   | Accepted, Unknown                  |
-| `datatransfer/types`                  | `DataTransferStatus`           | Accepted, Rejected, etc            |
-| `diagnosticsstatusnotification/types` | `DiagnosticsStatus`            | Idle, Uploaded, UploadFailed, etc  |
-| `firmwarestatusnotification/types`    | `FirmwareStatus`               | Downloaded, Installing, etc        |
-| `getcompositeschedule/types`          | `GetCompositeScheduleStatus`   | Accepted, Rejected                 |
-| `getconfiguration/types`              | `KeyValue`                     | Configuration key-value pair       |
-| `getlocallistversion/types`           | `ListVersionNumber`            | Local list version number          |
-| `remotestarttransaction/types`        | `RemoteStartTransactionStatus` | Accepted, Rejected                 |
-| `remotestoptransaction/types`         | `RemoteStopTransactionStatus`  | Accepted, Rejected                 |
-| `reservenow/types`                    | `ReservationStatus`            | Accepted, Faulted, Occupied, etc   |
-| `reset/types`                         | `ResetType`                    | Hard, Soft                         |
-| `reset/types`                         | `ResetStatus`                  | Accepted, Rejected                 |
-| `sendlocallist/types`                 | `UpdateType`                   | Differential, Full                 |
-| `sendlocallist/types`                 | `UpdateStatus`                 | Accepted, Failed, etc              |
-| `sendlocallist/types`                 | `AuthorizationData`            | IdTag + IdTagInfo                  |
-| `setchargingprofile/types`            | `ChargingProfile`              | Complete charging profile          |
-| `setchargingprofile/types`            | `ChargingProfileKindType`      | Absolute, Recurring, Relative      |
-| `setchargingprofile/types`            | `ChargingProfileStatus`        | Accepted, Rejected, etc            |
-| `setchargingprofile/types`            | `RecurrencyKindType`           | Daily, Weekly                      |
-| `statusnotification/types`            | `ChargePointErrorCode`         | ConnectorLockFailure, etc          |
-| `statusnotification/types`            | `ChargePointStatus`            | Available, Charging, Faulted, etc  |
-| `stoptransaction/types`               | `StopReason`                   | EmergencyStop, EVDisconnected, etc |
-| `triggermessage/types`                | `MessageTrigger`               | BootNotification, Heartbeat, etc   |
-| `triggermessage/types`                | `TriggerMessageStatus`         | Accepted, Rejected, NotImplemented |
-| `unlockconnector/types`               | `UnlockStatus`                 | Unlocked, UnlockFailed, etc        |
+Other integer fields accept any signed 32-bit value, as the spec gives them
+the type integer with no other rule.
 
 ### Message Implementation Status
 
@@ -566,8 +459,8 @@ Security is critical for EV charging infrastructure. This library:
 - Uses immutable types to prevent tampering
 - Is designed for safe concurrent use
 
-**Reporting vulnerabilities:** See [SECURITY.md](SECURITY.md) for our security
-policy and responsible disclosure process.
+**Reporting vulnerabilities:** use
+[GitHub private vulnerability reporting](https://github.com/aasanchez/ocpp16messages/security).
 
 ## Contributing
 
@@ -580,7 +473,7 @@ We welcome contributions! Please:
 5. Document all exported types and functions
 6. Follow the existing code style
 
-See [CLAUDE.md](CLAUDE.md) for detailed development guidelines.
+See [AGENTS.md](AGENTS.md) for the tools, commands and rules of the project.
 
 ## License
 
@@ -590,12 +483,9 @@ See [LICENSE](./LICENSE)
 
 - [OCPP 1.6 Specification](https://www.openchargealliance.org/protocols/ocpp-16/)
 - [Go Package Documentation](https://pkg.go.dev/github.com/aasanchez/ocpp16messages)
-- [Security Policy](SECURITY.md)
-- [Compatibility Contract](COMPATIBILITY.md)
-- [Development Guide](CLAUDE.md)
+- [ocpp16types](https://pkg.go.dev/github.com/aasanchez/ocpp16types)
+- [Development Guide](AGENTS.md)
 - [Contributing](CONTRIBUTING.md)
-- [Roadmap](ROADMAP.md)
-- [Releasing](RELEASING.md)
 
 ## Performance Analysis: Custom Types vs Primitives
 
@@ -609,8 +499,6 @@ Condensed result:
 
 Benchmark suite structure:
 
-- `analysis_benchmak/bench_micro_types_test.go`: constructor-level comparisons
-  (`DateTime`, `ParentIdTag` chain, read paths).
 - `analysis_benchmak/bench_macro_messages_test.go`: end-to-end message
   constructor path (`StartTransactionReq`).
 - `analysis_benchmak/bench_scaling_sendlocallist_test.go`: slice-heavy scaling

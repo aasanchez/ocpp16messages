@@ -21,10 +21,10 @@ func TestConf_Valid_Accepted(t *testing.T) {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if conf.Status != types.RemoteStartTransactionStatusAccepted {
+	if conf.Status != types.RemoteStartStopStatusAccepted {
 		t.Errorf(
 			testutil.ErrorMismatch,
-			types.RemoteStartTransactionStatusAccepted,
+			types.RemoteStartStopStatusAccepted,
 			conf.Status,
 		)
 	}
@@ -38,10 +38,10 @@ func TestConf_Valid_Rejected(t *testing.T) {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if conf.Status != types.RemoteStartTransactionStatusRejected {
+	if conf.Status != types.RemoteStartStopStatusRejected {
 		t.Errorf(
 			testutil.ErrorMismatch,
-			types.RemoteStartTransactionStatusRejected,
+			types.RemoteStartStopStatusRejected,
 			conf.Status,
 		)
 	}

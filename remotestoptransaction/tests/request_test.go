@@ -25,10 +25,10 @@ func TestReq_Valid(t *testing.T) {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if req.TransactionId.Value() != uint32(testTransactionIdValid) {
+	if req.TransactionId.Value() != int32(testTransactionIdValid) {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
-			uint32(testTransactionIdValid),
+			int32(testTransactionIdValid),
 			req.TransactionId.Value(),
 		)
 	}
@@ -42,10 +42,10 @@ func TestReq_Valid_Zero(t *testing.T) {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if req.TransactionId.Value() != uint32(testTransactionIdZero) {
+	if req.TransactionId.Value() != int32(testTransactionIdZero) {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
-			uint32(testTransactionIdZero),
+			int32(testTransactionIdZero),
 			req.TransactionId.Value(),
 		)
 	}
@@ -59,25 +59,23 @@ func TestReq_Valid_Max(t *testing.T) {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if req.TransactionId.Value() != uint32(testTransactionIdMax) {
+	if req.TransactionId.Value() != int32(testTransactionIdMax) {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
-			uint32(testTransactionIdMax),
+			int32(testTransactionIdMax),
 			req.TransactionId.Value(),
 		)
 	}
 }
 
-func TestReq_TransactionIdNegative(t *testing.T) {
+// The spec gives this field the type integer with no other rule, so a
+// negative value is valid.
+func TestReq_TransactionIdNegativeAccepted(t *testing.T) {
 	t.Parallel()
 
 	_, err := rst.Req(rst.ReqInput{TransactionId: testTransactionIdNeg})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "negative transactionId")
-	}
-
-	if !strings.Contains(err.Error(), errTransactionId) {
-		t.Errorf(testutil.ErrorWantContains, err, errTransactionId)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 

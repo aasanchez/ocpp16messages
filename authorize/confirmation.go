@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/aasanchez/ocpp16messages/internal/check"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -17,14 +18,12 @@ type ConfInput struct {
 
 // ConfMessage represents an OCPP 1.6 Authorize.conf message.
 type ConfMessage struct {
-	IdTagInfo types.IDTagInfo
+	IdTagInfo types.IdTagInfo
 }
 
 // confValidation holds validated fields during Conf construction.
 type confValidation struct {
-	idTagInfo     types.IDTagInfo
-	expiryDate    types.DateTime
-	parentIdToken types.IDToken
+	idTagInfo types.IdTagInfo
 }
 
 // Conf creates an Authorize.conf message from the given input.
@@ -41,7 +40,7 @@ func Conf(input ConfInput) (ConfMessage, error) {
 		return ConfMessage{}, errors.Join(errs...)
 	}
 
-	return buildConfMessage(input, validated), nil
+	return ConfMessage{IdTagInfo: validated.idTagInfo}, nil
 }
 
 // validateConfInput validates all fields in ConfInput and returns validated
@@ -51,66 +50,63 @@ func validateConfInput(input ConfInput) (confValidation, []error) {
 
 	var validated confValidation
 
-	// Validate status (required)
-	validated.idTagInfo, errs = validateStatus(input.Status, errs)
-
-	// Validate expiryDate (optional)
+	var expiryDate *types.DateTime
 	if input.ExpiryDate != nil {
-		validated.expiryDate, errs = validateExpiryDate(*input.ExpiryDate, errs)
+		expiryDate, errs = validateExpiryDate(*input.ExpiryDate, errs)
 	}
 
-	// Validate parentIdTag (optional)
+	var parentIdTag *types.IdToken
 	if input.ParentIdTag != nil {
-		tag := *input.ParentIdTag
-		validated.parentIdToken, errs = validateParentIdTag(tag, errs)
+		parentIdTag, errs = validateParentIdTag(*input.ParentIdTag, errs)
 	}
+
+	validated.idTagInfo, errs = validateIdTagInfo(
+		input.Status, expiryDate, parentIdTag, errs,
+	)
 
 	return validated, errs
 }
 
-// validateStatus validates the status field and returns the IdTagInfo.
-func validateStatus(status string, errs []error) (types.IDTagInfo, []error) {
-	info, err := types.NewIDTagInfo(types.AuthorizationStatus(status))
+// validateIdTagInfo builds the idTagInfo field. expiryDate and parentIdTag
+// are nil when the input leaves them out or when they failed their own check.
+func validateIdTagInfo(
+	status string,
+	expiryDate *types.DateTime,
+	parentIdTag *types.IdToken,
+	errs []error,
+) (types.IdTagInfo, []error) {
+	info, err := types.NewIdTagInfo(types.IdTagInfoFields{
+		Status:      types.AuthorizationStatus(status),
+		ExpiryDate:  expiryDate,
+		ParentIdTag: parentIdTag,
+	})
 	if err != nil {
-		return types.IDTagInfo{}, append(errs, fmt.Errorf("status: %w", err))
+		return types.IdTagInfo{}, append(errs, check.InField("idTagInfo", err))
 	}
 
 	return info, errs
 }
 
-// validateExpiryDate validates the expiry date string and returns the DateTime.
-func validateExpiryDate(date string, errs []error) (types.DateTime, []error) {
+// validateExpiryDate validates the expiry date string. It returns nil if the
+// date is not valid.
+func validateExpiryDate(date string, errs []error) (*types.DateTime, []error) {
 	expiryDate, err := types.NewDateTime(date)
 	if err != nil {
-		return types.DateTime{}, append(errs, fmt.Errorf("expiryDate: %w", err))
+		return nil, append(errs, fmt.Errorf("expiryDate: %w", err))
 	}
 
-	return expiryDate, errs
+	return &expiryDate, errs
 }
 
-// buildConfMessage constructs the final ConfMessage with validated fields.
-func buildConfMessage(input ConfInput, validated confValidation) ConfMessage {
-	idTagInfo := validated.idTagInfo
-
-	if input.ExpiryDate != nil {
-		idTagInfo = idTagInfo.WithExpiryDate(validated.expiryDate)
-	}
-
-	if input.ParentIdTag != nil {
-		idTagInfo = idTagInfo.WithParentIDTag(validated.parentIdToken)
-	}
-
-	return ConfMessage{IdTagInfo: idTagInfo}
-}
-
-// validateParentIdTag validates the parent ID tag and returns the token.
-func validateParentIdTag(tag string, errs []error) (types.IDToken, []error) {
+// validateParentIdTag validates the parent ID tag. It returns nil if the tag
+// is not valid.
+func validateParentIdTag(tag string, errs []error) (*types.IdToken, []error) {
 	ciStr, err := types.NewCiString20Type(tag)
 	if err != nil {
-		return types.IDToken{}, append(errs, fmt.Errorf("parentIdTag: %w", err))
+		return nil, append(errs, fmt.Errorf("parentIdTag: %w", err))
 	}
 
-	token := types.NewIDToken(ciStr)
+	token := types.NewIdToken(ciStr)
 
-	return token, errs
+	return &token, errs
 }

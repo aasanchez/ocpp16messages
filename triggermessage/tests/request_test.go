@@ -1,6 +1,7 @@
 package triggermessage_test
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -141,29 +142,18 @@ func TestReq_Valid_StatusNotification(t *testing.T) {
 	}
 }
 
-func TestReq_Valid_WithConnectorIdZero(t *testing.T) {
+// Section 6.51: "integer connectorId > 0".
+func TestReq_Invalid_WithConnectorIdZero(t *testing.T) {
 	t.Parallel()
 
 	connectorId := connectorIdZero
 
-	req, err := triggermessage.Req(triggermessage.ReqInput{
+	_, err := triggermessage.Req(triggermessage.ReqInput{
 		RequestedMessage: "StatusNotification",
 		ConnectorId:      &connectorId,
 	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if req.ConnectorId == nil {
-		t.Errorf(testutil.ErrorWantNonNil, fieldConnectorId)
-	}
-
-	if req.ConnectorId.Value() != uint32(connectorIdZero) {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			uint32(connectorIdZero),
-			req.ConnectorId.Value(),
-		)
+	if !errors.Is(err, types.ErrInvalidValue) {
+		t.Errorf(testutil.ErrorWrapping, err, types.ErrInvalidValue)
 	}
 }
 
@@ -184,10 +174,10 @@ func TestReq_Valid_WithConnectorIdOne(t *testing.T) {
 		t.Errorf(testutil.ErrorWantNonNil, fieldConnectorId)
 	}
 
-	if req.ConnectorId.Value() != uint32(connectorIdOne) {
+	if req.ConnectorId.Value() != int32(connectorIdOne) {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
-			uint32(connectorIdOne),
+			int32(connectorIdOne),
 			req.ConnectorId.Value(),
 		)
 	}
@@ -210,10 +200,10 @@ func TestReq_Valid_WithConnectorIdMax(t *testing.T) {
 		t.Errorf(testutil.ErrorWantNonNil, fieldConnectorId)
 	}
 
-	if req.ConnectorId.Value() != uint32(connectorIdMax) {
+	if req.ConnectorId.Value() != int32(connectorIdMax) {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
-			uint32(connectorIdMax),
+			int32(connectorIdMax),
 			req.ConnectorId.Value(),
 		)
 	}

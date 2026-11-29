@@ -27,9 +27,9 @@ func FuzzStopTransactionConf(f *testing.F) {
 		hasParentIdTag bool,
 		parentIdTag string,
 	) {
-		if len(status) > maxFuzzStringLen ||
-			len(expiryDate) > maxFuzzStringLen ||
-			len(parentIdTag) > maxFuzzStringLen {
+		if len(status) > maxFuzzLen ||
+			len(expiryDate) > maxFuzzLen ||
+			len(parentIdTag) > maxFuzzLen {
 			t.Skip()
 		}
 
@@ -93,7 +93,7 @@ func FuzzStopTransactionConf(f *testing.F) {
 		}
 
 		if hasParentIdTag {
-			if conf.IdTagInfo.ParentIDTag() == nil {
+			if conf.IdTagInfo.ParentIdTag() == nil {
 				t.Fatal("ParentIdTag = nil, want non-nil")
 			}
 		}

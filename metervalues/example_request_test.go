@@ -1,6 +1,7 @@
 package metervalues_test
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/metervalues"
@@ -17,30 +18,46 @@ const (
 )
 
 // ExampleReq demonstrates creating a valid MeterValues.req message with
-// a single meter value containing one sampled value.
+// a single meter value containing one sampled value. Build each meter value
+// with the constructors of ocpp16types.
 func ExampleReq() {
-	input := metervalues.ReqInput{
-		ConnectorId:   exampleConnectorId,
-		TransactionId: nil,
-		MeterValue: []types.MeterValueInput{
-			{
-				Timestamp: exampleTimestamp,
-				SampledValue: []types.SampledValueInput{
-					{
-						Value:     exampleValue,
-						Context:   nil,
-						Format:    nil,
-						Measurand: nil,
-						Phase:     nil,
-						Location:  nil,
-						Unit:      nil,
-					},
-				},
-			},
-		},
+	timestamp, err := types.NewDateTime(exampleTimestamp)
+	if err != nil {
+		fmt.Println(outputError, err)
+
+		return
 	}
 
-	req, err := metervalues.Req(input)
+	sampledValue, err := types.NewSampledValue(types.SampledValueFields{
+		Value:     exampleValue,
+		Context:   nil,
+		Format:    nil,
+		Measurand: nil,
+		Phase:     nil,
+		Location:  nil,
+		Unit:      nil,
+	})
+	if err != nil {
+		fmt.Println(outputError, err)
+
+		return
+	}
+
+	meterValue, err := types.NewMeterValue(types.MeterValueFields{
+		Timestamp:    timestamp,
+		SampledValue: []types.SampledValue{sampledValue},
+	})
+	if err != nil {
+		fmt.Println(outputError, err)
+
+		return
+	}
+
+	req, err := metervalues.Req(metervalues.ReqInput{
+		ConnectorId:   exampleConnectorId,
+		TransactionId: nil,
+		MeterValue:    []types.MeterValue{meterValue},
+	})
 	if err != nil {
 		fmt.Println(outputError, err)
 
@@ -49,38 +66,55 @@ func ExampleReq() {
 
 	fmt.Println(outputConnectorId, req.ConnectorId.Value())
 	fmt.Println("MeterValue count:", len(req.MeterValue))
+	fmt.Println("Value:", req.MeterValue[0].SampledValue()[0].Value())
 	// Output:
 	// ConnectorId: 1
 	// MeterValue count: 1
+	// Value: 12500
 }
 
 // ExampleReq_withTransactionId demonstrates creating a MeterValues.req
 // message with an associated transaction ID.
 func ExampleReq_withTransactionId() {
-	transactionId := exampleTransactionId
+	timestamp, err := types.NewDateTime(exampleTimestamp)
+	if err != nil {
+		fmt.Println(outputError, err)
 
-	input := metervalues.ReqInput{
-		ConnectorId:   exampleConnectorId,
-		TransactionId: &transactionId,
-		MeterValue: []types.MeterValueInput{
-			{
-				Timestamp: exampleTimestamp,
-				SampledValue: []types.SampledValueInput{
-					{
-						Value:     exampleValue,
-						Context:   nil,
-						Format:    nil,
-						Measurand: nil,
-						Phase:     nil,
-						Location:  nil,
-						Unit:      nil,
-					},
-				},
-			},
-		},
+		return
 	}
 
-	req, err := metervalues.Req(input)
+	sampledValue, err := types.NewSampledValue(types.SampledValueFields{
+		Value:     exampleValue,
+		Context:   nil,
+		Format:    nil,
+		Measurand: nil,
+		Phase:     nil,
+		Location:  nil,
+		Unit:      nil,
+	})
+	if err != nil {
+		fmt.Println(outputError, err)
+
+		return
+	}
+
+	meterValue, err := types.NewMeterValue(types.MeterValueFields{
+		Timestamp:    timestamp,
+		SampledValue: []types.SampledValue{sampledValue},
+	})
+	if err != nil {
+		fmt.Println(outputError, err)
+
+		return
+	}
+
+	transactionId := exampleTransactionId
+
+	req, err := metervalues.Req(metervalues.ReqInput{
+		ConnectorId:   exampleConnectorId,
+		TransactionId: &transactionId,
+		MeterValue:    []types.MeterValue{meterValue},
+	})
 	if err != nil {
 		fmt.Println(outputError, err)
 
@@ -94,63 +128,16 @@ func ExampleReq_withTransactionId() {
 	// TransactionId: 42
 }
 
-// ExampleReq_withOptionalFields demonstrates creating a MeterValues.req
-// message with all optional SampledValue fields populated.
-func ExampleReq_withOptionalFields() {
-	context := "Sample.Periodic"
-	format := "Raw"
-	measurand := "Energy.Active.Import.Register"
-	phase := "L1"
-	location := "Outlet"
-	unit := "Wh"
-
-	input := metervalues.ReqInput{
-		ConnectorId:   exampleConnectorId,
-		TransactionId: nil,
-		MeterValue: []types.MeterValueInput{
-			{
-				Timestamp: exampleTimestamp,
-				SampledValue: []types.SampledValueInput{
-					{
-						Value:     exampleValue,
-						Context:   &context,
-						Format:    &format,
-						Measurand: &measurand,
-						Phase:     &phase,
-						Location:  &location,
-						Unit:      &unit,
-					},
-				},
-			},
-		},
-	}
-
-	req, err := metervalues.Req(input)
-	if err != nil {
-		fmt.Println(outputError, err)
-
-		return
-	}
-
-	fmt.Println(outputConnectorId, req.ConnectorId.Value())
-	fmt.Println("Value:", req.MeterValue[0].SampledValue()[0].Value())
-	// Output:
-	// ConnectorId: 1
-	// Value: 12500
-}
-
-// ExampleReq_emptyMeterValue demonstrates the error when MeterValue is empty.
+// ExampleReq_emptyMeterValue demonstrates the error when MeterValue is
+// empty. The spec gives meterValue the cardinality 1..*.
 func ExampleReq_emptyMeterValue() {
-	input := metervalues.ReqInput{
+	_, err := metervalues.Req(metervalues.ReqInput{
 		ConnectorId:   exampleConnectorId,
 		TransactionId: nil,
-		MeterValue:    []types.MeterValueInput{},
-	}
+		MeterValue:    []types.MeterValue{},
+	})
 
-	_, err := metervalues.Req(input)
-	if err != nil {
-		fmt.Println("Error: MeterValue cannot be empty")
-	}
+	fmt.Println(errors.Is(err, types.ErrEmptyValue))
 	// Output:
-	// Error: MeterValue cannot be empty
+	// true
 }

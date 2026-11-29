@@ -80,19 +80,6 @@ func ExampleReq_withMultipleKeys() {
 	// KeyCount: 3
 }
 
-// ExampleReq_emptyKey demonstrates the error returned when
-// a key in the list is empty.
-func ExampleReq_emptyKey() {
-	_, err := getconfiguration.Req(getconfiguration.ReqInput{
-		Key: []string{"HeartbeatInterval", ""},
-	})
-	if err != nil {
-		fmt.Println(err)
-	}
-	// Output:
-	// key[1]: value cannot be empty
-}
-
 // ExampleReq_invalidKeyChars demonstrates the error returned when
 // a key contains non-printable ASCII characters.
 func ExampleReq_invalidKeyChars() {

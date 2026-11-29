@@ -54,7 +54,7 @@ func BenchmarkClearChargingProfileReq_AllFields(b *testing.B) {
 	id := 1
 	connectorId := 0
 	stackLevel := 0
-	purpose := types.ChargingProfilePurposeTxProfile.String()
+	purpose := types.ChargingProfilePurposeTypeTxProfile.String()
 
 	input := ccp.ReqInput{
 		Id:                     &id,

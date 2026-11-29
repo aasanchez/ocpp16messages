@@ -16,7 +16,7 @@ func FuzzResetReq(f *testing.F) {
 	f.Add("bad-type")
 
 	f.Fuzz(func(t *testing.T, resetType string) {
-		if len(resetType) > maxFuzzStringLen {
+		if len(resetType) > maxFuzzLen {
 			t.Skip()
 		}
 

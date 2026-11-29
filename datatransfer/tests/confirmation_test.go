@@ -13,7 +13,7 @@ const (
 	statusAccepted         = "Accepted"
 	statusRejected         = "Rejected"
 	statusUnknownMessageId = "UnknownMessageId"
-	statusUnknownVendor    = "UnknownVendor"
+	statusUnknownVendor    = "UnknownVendorId"
 	confTestData           = `{"response": "data"}`
 )
 

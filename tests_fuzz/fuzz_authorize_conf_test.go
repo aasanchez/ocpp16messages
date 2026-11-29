@@ -27,9 +27,9 @@ func FuzzAuthorizeConf(f *testing.F) {
 		hasParentIdTag bool,
 		parentIdTag string,
 	) {
-		if len(status) > maxFuzzStringLen ||
-			len(expiryDate) > maxFuzzStringLen ||
-			len(parentIdTag) > maxFuzzStringLen {
+		if len(status) > maxFuzzLen ||
+			len(expiryDate) > maxFuzzLen ||
+			len(parentIdTag) > maxFuzzLen {
 			t.Skip()
 		}
 
@@ -81,20 +81,17 @@ func FuzzAuthorizeConf(f *testing.F) {
 		}
 
 		if hasParentIdTag {
-			if conf.IdTagInfo.ParentIDTag() == nil {
+			if conf.IdTagInfo.ParentIdTag() == nil {
 				t.Fatal("ParentIdTag = nil, want non-nil")
 			}
-			if parentIdTag == "" {
-				t.Fatal("Conf succeeded with empty ParentIdTag")
-			}
-			if conf.IdTagInfo.ParentIDTag().String() != parentIdTag {
+			if conf.IdTagInfo.ParentIdTag().String() != parentIdTag {
 				t.Fatalf(
 					"ParentIdTag = %q, want %q",
-					conf.IdTagInfo.ParentIDTag().String(),
+					conf.IdTagInfo.ParentIdTag().String(),
 					parentIdTag,
 				)
 			}
-		} else if conf.IdTagInfo.ParentIDTag() != nil {
+		} else if conf.IdTagInfo.ParentIdTag() != nil {
 			t.Fatal("ParentIdTag != nil, want nil")
 		}
 	})

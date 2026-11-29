@@ -1,18 +1,19 @@
 // Package ocpp16messages provides Open Charge Point Protocol (OCPP) 1.6 message
 // constructors and validation for Charge Points (EVSE) and Central Systems
 // (CSMS/backends). It offers typed Req()/Conf() builders for all 28 OCPP 1.6
-// operations, plus shared validated types for EV charging networks.
+// operations of chapter 6 (Messages).
 //
 // Keywords: OCPP 1.6, Open Charge Point Protocol, EV charging, EVSE, CSMS,
 // Charge Point, Central System, MeterValues, Authorize, BootNotification.
 //
-// This library implements strict type validation for OCPP 1.6 protocol fields,
-// including CiString types (case-insensitive strings with length validation),
-// DateTime types (RFC3339-compliant timestamps that must already be in UTC),
-// and Integer types (validated values from 0 to 2147483647). All types use
-// the constructor pattern with validation, returning errors for invalid
-// inputs rather than panicking. Types are designed to be thread-safe with
-// immutable fields and value receivers.
+// The fields of each message use the types of chapter 7 (Types) from
+// [github.com/aasanchez/ocpp16types]: CiString types (printable ASCII up to a
+// maximum length; an empty value is valid), DateTime (RFC 3339; any time zone
+// offset is accepted and the value is stored in UTC) and Integer (signed
+// 32-bit values). This module adds only the rules that chapter 6 states for a
+// message field, such as "integer connectorId >= 0". Constructors return
+// errors for invalid input and never panic. The returned errors are
+// [*github.com/aasanchez/ocpp16types.ValidationError] values joined with [errors.Join].
 //
 // Example:
 //
@@ -29,7 +30,9 @@
 //			IdTag: "RFID-ABC123",
 //		})
 //		if err != nil {
-//			panic(err)
+//			fmt.Println(err)
+//
+//			return
 //		}
 //		fmt.Println(req.IdTag.String())
 //	}

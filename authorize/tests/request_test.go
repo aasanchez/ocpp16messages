@@ -1,13 +1,11 @@
 package authorize_test
 
 import (
-	"errors"
 	"strings"
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/authorize"
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	types "github.com/aasanchez/ocpp16types"
 )
 
 const testValidIdTag = "RFID-TAG-12345"
@@ -25,16 +23,14 @@ func TestReq_Valid(t *testing.T) {
 	}
 }
 
-func TestReq_EmptyIdTag(t *testing.T) {
+// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
+// v4.0 items 3.58 to 3.62), so the message accepts it.
+func TestReq_EmptyIdTagAccepted(t *testing.T) {
 	t.Parallel()
 
 	_, err := authorize.Req(authorize.ReqInput{IdTag: ""})
-	if err == nil {
-		t.Error("Req() error = nil, want error for empty idTag")
-	}
-
-	if !errors.Is(err, types.ErrEmptyValue) {
-		t.Errorf(testutil.ErrorWrapping, err, types.ErrEmptyValue)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -49,9 +45,9 @@ func TestReq_IdTagTooLong(t *testing.T) {
 		t.Error("Req() error = nil, want error for IdTag too long")
 	}
 
-	if !strings.Contains(err.Error(), "exceeds maximum length") {
+	if !strings.Contains(err.Error(), "maximum length of") {
 		t.Errorf(
-			"Req() error = %v, want 'exceeds maximum length'",
+			"Req() error = %v, want 'maximum length of'",
 			err,
 		)
 	}
@@ -68,9 +64,9 @@ func TestReq_InvalidCharacters(t *testing.T) {
 		)
 	}
 
-	if !strings.Contains(err.Error(), "non-printable ASCII") {
+	if !strings.Contains(err.Error(), "only printable ASCII allowed") {
 		t.Errorf(
-			"Req() error = %v, want 'non-printable ASCII'",
+			"Req() error = %v, want 'only printable ASCII allowed'",
 			err,
 		)
 	}

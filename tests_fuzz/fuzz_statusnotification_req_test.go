@@ -34,12 +34,12 @@ func FuzzStatusNotificationReq(f *testing.F) {
 		hasVendorErrorCode bool,
 		vendorErrorCode string,
 	) {
-		if len(errorCode) > maxFuzzStringLen ||
-			len(status) > maxFuzzStringLen ||
-			len(info) > maxFuzzStringLen ||
-			len(timestamp) > maxFuzzStringLen ||
-			len(vendorId) > maxFuzzStringLen ||
-			len(vendorErrorCode) > maxFuzzStringLen {
+		if len(errorCode) > maxFuzzLen ||
+			len(status) > maxFuzzLen ||
+			len(info) > maxFuzzLen ||
+			len(timestamp) > maxFuzzLen ||
+			len(vendorId) > maxFuzzLen ||
+			len(vendorErrorCode) > maxFuzzLen {
 			t.Skip()
 		}
 
@@ -87,7 +87,7 @@ func FuzzStatusNotificationReq(f *testing.F) {
 			t.Fatalf("Req succeeded with connectorId=%d", connectorId)
 		}
 
-		if req.ConnectorId.Value() != uint32(connectorId) {
+		if req.ConnectorId.Value() != int32(connectorId) {
 			t.Fatalf(
 				"ConnectorId = %d, want %d",
 				req.ConnectorId.Value(),
@@ -106,9 +106,6 @@ func FuzzStatusNotificationReq(f *testing.F) {
 		if hasInfo {
 			if req.Info == nil {
 				t.Fatal("Info = nil, want non-nil")
-			}
-			if info == "" {
-				t.Fatal("Req succeeded with empty Info")
 			}
 			if req.Info.String() != info {
 				t.Fatalf("Info = %q, want %q", req.Info.String(), info)
@@ -132,9 +129,6 @@ func FuzzStatusNotificationReq(f *testing.F) {
 			if req.VendorId == nil {
 				t.Fatal("VendorId = nil, want non-nil")
 			}
-			if vendorId == "" {
-				t.Fatal("Req succeeded with empty VendorId")
-			}
 			if req.VendorId.String() != vendorId {
 				t.Fatalf("VendorId = %q, want %q", req.VendorId.String(), vendorId)
 			}
@@ -145,9 +139,6 @@ func FuzzStatusNotificationReq(f *testing.F) {
 		if hasVendorErrorCode {
 			if req.VendorErrorCode == nil {
 				t.Fatal("VendorErrorCode = nil, want non-nil")
-			}
-			if vendorErrorCode == "" {
-				t.Fatal("Req succeeded with empty VendorErrorCode")
 			}
 			if req.VendorErrorCode.String() != vendorErrorCode {
 				t.Fatalf(

@@ -54,8 +54,8 @@ type reqValidation struct {
 // It validates all fields and accumulates all errors, returning them together.
 // This allows callers to see all validation issues at once rather than one at
 // a time. Returns an error if:
-//   - ChargePointVendor is empty or exceeds 20 characters
-//   - ChargePointModel is empty or exceeds 20 characters
+//   - ChargePointVendor exceeds 20 characters
+//   - ChargePointModel exceeds 20 characters
 //   - Any optional field exceeds its maximum length or contains invalid chars
 func Req(input ReqInput) (ReqMessage, error) {
 	validated, errs := validateReqInput(input)

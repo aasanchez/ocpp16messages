@@ -19,8 +19,8 @@ const (
 	testConnectorIdNeg    = -1
 	errIdTag              = "idTag"
 	errConnectorId        = "connectorId"
-	errExceedsMaxLength   = "exceeds maximum length"
-	errNonPrintableASCII  = "non-printable ASCII"
+	errExceedsMaxLength   = "maximum length of"
+	errNonPrintableASCII  = "only printable ASCII allowed"
 	fieldNameConnectorId  = "ConnectorId"
 	wantConnectorIdNilMsg = "ConnectorId should be nil"
 )
@@ -66,38 +66,27 @@ func TestReq_Valid_WithConnectorId(t *testing.T) {
 		t.Errorf(testutil.ErrorWantNonNil, fieldNameConnectorId)
 	}
 
-	if req.ConnectorId.Value() != uint32(testConnectorIdOne) {
+	if req.ConnectorId.Value() != int32(testConnectorIdOne) {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
-			uint32(testConnectorIdOne),
+			int32(testConnectorIdOne),
 			req.ConnectorId.Value(),
 		)
 	}
 }
 
-func TestReq_Valid_ConnectorIdZero(t *testing.T) {
+// Section 6.33: "connectorId SHALL be > 0".
+func TestReq_Invalid_ConnectorIdZero(t *testing.T) {
 	t.Parallel()
 
 	connectorId := testConnectorIdZero
 
-	req, err := rst.Req(rst.ReqInput{
+	_, err := rst.Req(rst.ReqInput{
 		IdTag:       testValidIdTag,
 		ConnectorId: &connectorId,
 	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if req.ConnectorId == nil {
-		t.Errorf(testutil.ErrorWantNonNil, fieldNameConnectorId)
-	}
-
-	if req.ConnectorId.Value() != uint32(testConnectorIdZero) {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			uint32(testConnectorIdZero),
-			req.ConnectorId.Value(),
-		)
+	if !errors.Is(err, types.ErrInvalidValue) {
+		t.Errorf(testutil.ErrorWrapping, err, types.ErrInvalidValue)
 	}
 }
 
@@ -118,25 +107,23 @@ func TestReq_Valid_ConnectorIdMax(t *testing.T) {
 		t.Errorf(testutil.ErrorWantNonNil, fieldNameConnectorId)
 	}
 
-	if req.ConnectorId.Value() != uint32(testConnectorIdMax) {
+	if req.ConnectorId.Value() != int32(testConnectorIdMax) {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
-			uint32(testConnectorIdMax),
+			int32(testConnectorIdMax),
 			req.ConnectorId.Value(),
 		)
 	}
 }
 
-func TestReq_EmptyIdTag(t *testing.T) {
+// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
+// v4.0 items 3.58 to 3.62), so the message accepts it.
+func TestReq_EmptyIdTagAccepted(t *testing.T) {
 	t.Parallel()
 
 	_, err := rst.Req(rst.ReqInput{IdTag: "", ConnectorId: nil})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "empty idTag")
-	}
-
-	if !errors.Is(err, types.ErrEmptyValue) {
-		t.Errorf(testutil.ErrorWrapping, err, types.ErrEmptyValue)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -207,17 +194,17 @@ func TestReq_ConnectorIdExceedsMax(t *testing.T) {
 	}
 }
 
-func TestReq_MultipleErrors_EmptyIdTagAndInvalidConnectorId(t *testing.T) {
+func TestReq_MultipleErrors_InvalidIdTagAndConnectorId(t *testing.T) {
 	t.Parallel()
 
 	connectorId := testConnectorIdNeg
 
 	_, err := rst.Req(rst.ReqInput{
-		IdTag:       "",
+		IdTag:       testutil.NonPrintable,
 		ConnectorId: &connectorId,
 	})
 	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "empty idTag and negative connectorId")
+		t.Errorf(testutil.ErrorWantNil, "invalid idTag and connectorId")
 	}
 
 	// Should contain both errors

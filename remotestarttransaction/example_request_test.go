@@ -1,9 +1,11 @@
 package remotestarttransaction_test
 
 import (
+	"errors"
 	"fmt"
 
 	rst "github.com/aasanchez/ocpp16messages/remotestarttransaction"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 const (
@@ -52,17 +54,6 @@ func ExampleReq_withConnectorId() {
 	// ConnectorId: 1
 }
 
-// ExampleReq_emptyIdTag demonstrates the error returned when
-// an empty idTag is provided.
-func ExampleReq_emptyIdTag() {
-	_, err := rst.Req(rst.ReqInput{IdTag: "", ConnectorId: nil})
-	if err != nil {
-		fmt.Println(err)
-	}
-	// Output:
-	// idTag: value cannot be empty
-}
-
 // ExampleReq_idTagTooLong demonstrates the error returned when
 // the idTag exceeds the maximum length of 20 characters.
 func ExampleReq_idTagTooLong() {
@@ -71,11 +62,9 @@ func ExampleReq_idTagTooLong() {
 		IdTag:       "RFID-ABC123456789012345",
 		ConnectorId: nil,
 	})
-	if err != nil {
-		fmt.Println("idTag: exceeds maximum length")
-	}
+	fmt.Println(errors.Is(err, types.ErrInvalidValue))
 	// Output:
-	// idTag: exceeds maximum length
+	// true
 }
 
 // ExampleReq_invalidConnectorId demonstrates the error returned when

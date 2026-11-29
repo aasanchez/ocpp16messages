@@ -10,8 +10,8 @@ import (
 )
 
 const (
-	errListVersion            = "ListVersion"
-	errUpdateType             = "UpdateType"
+	errListVersion            = "listVersion"
+	errUpdateType             = "updateType"
 	errLocalAuthorizationList = "localAuthorizationList"
 	validIdTag                = "RFID12345"
 	validStatus               = "Accepted"
@@ -91,16 +91,17 @@ func TestReq_Valid_WithAuthorizationList(t *testing.T) {
 
 	req, err := sendlocallist.Req(sendlocallist.ReqInput{
 		ListVersion: listVersionOne,
-		LocalAuthorizationList: []types.AuthorizationDataInput{
-			{
-				IDTag: validIdTag,
-				IDTagInfo: &types.IDTagInfoInput{
-					Status:      validStatus,
-					ExpiryDate:  nil,
-					ParentIDTag: nil,
+		LocalAuthorizationList: testutil.AuthorizationDataList(
+			[]testutil.AuthorizationDataInput{
+				{
+					IdTag: validIdTag,
+					IdTagInfo: &testutil.IdTagInfoInput{
+						Status:      validStatus,
+						ExpiryDate:  nil,
+						ParentIdTag: nil,
+					},
 				},
-			},
-		},
+			}),
 		UpdateType: "Full",
 	})
 	if err != nil {
@@ -121,28 +122,29 @@ func TestReq_Valid_WithMultipleAuthorizationEntries(t *testing.T) {
 
 	req, err := sendlocallist.Req(sendlocallist.ReqInput{
 		ListVersion: listVersionOne,
-		LocalAuthorizationList: []types.AuthorizationDataInput{
-			{
-				IDTag: "RFID001",
-				IDTagInfo: &types.IDTagInfoInput{
-					Status:      "Accepted",
-					ExpiryDate:  nil,
-					ParentIDTag: nil,
+		LocalAuthorizationList: testutil.AuthorizationDataList(
+			[]testutil.AuthorizationDataInput{
+				{
+					IdTag: "RFID001",
+					IdTagInfo: &testutil.IdTagInfoInput{
+						Status:      "Accepted",
+						ExpiryDate:  nil,
+						ParentIdTag: nil,
+					},
 				},
-			},
-			{
-				IDTag: "RFID002",
-				IDTagInfo: &types.IDTagInfoInput{
-					Status:      "Blocked",
-					ExpiryDate:  nil,
-					ParentIDTag: nil,
+				{
+					IdTag: "RFID002",
+					IdTagInfo: &testutil.IdTagInfoInput{
+						Status:      "Blocked",
+						ExpiryDate:  nil,
+						ParentIdTag: nil,
+					},
 				},
-			},
-			{
-				IDTag:     "RFID003",
-				IDTagInfo: nil,
-			},
-		},
+				{
+					IdTag:     "RFID003",
+					IdTagInfo: nil,
+				},
+			}),
 		UpdateType: "Differential",
 	})
 	if err != nil {
@@ -162,9 +164,10 @@ func TestReq_Valid_WithEmptyAuthorizationList(t *testing.T) {
 	t.Parallel()
 
 	req, err := sendlocallist.Req(sendlocallist.ReqInput{
-		ListVersion:            listVersionOne,
-		LocalAuthorizationList: []types.AuthorizationDataInput{},
-		UpdateType:             "Full",
+		ListVersion: listVersionOne,
+		LocalAuthorizationList: testutil.AuthorizationDataList(
+			[]testutil.AuthorizationDataInput{}),
+		UpdateType: "Full",
 	})
 	if err != nil {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
@@ -183,7 +186,9 @@ func TestReq_Valid_WithEmptyAuthorizationList(t *testing.T) {
 	}
 }
 
-func TestReq_InvalidListVersion_Negative(t *testing.T) {
+// The spec gives this field the type integer with no other rule, so a
+// negative value is valid.
+func TestReq_Valid_NegativeListVersion(t *testing.T) {
 	t.Parallel()
 
 	_, err := sendlocallist.Req(sendlocallist.ReqInput{
@@ -191,12 +196,8 @@ func TestReq_InvalidListVersion_Negative(t *testing.T) {
 		LocalAuthorizationList: nil,
 		UpdateType:             "Full",
 	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "negative list version")
-	}
-
-	if !strings.Contains(err.Error(), errListVersion) {
-		t.Errorf(testutil.ErrorWantContains, err, errListVersion)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -251,48 +252,21 @@ func TestReq_InvalidUpdateType_Lowercase(t *testing.T) {
 	}
 }
 
-func TestReq_InvalidAuthorizationList_EmptyIdTag(t *testing.T) {
+// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
+// v4.0 items 3.58 to 3.62), so the message accepts it.
+func TestReq_ValidAuthorizationList_EmptyIdTag(t *testing.T) {
 	t.Parallel()
 
 	_, err := sendlocallist.Req(sendlocallist.ReqInput{
 		ListVersion: listVersionOne,
-		LocalAuthorizationList: []types.AuthorizationDataInput{
-			{IDTag: "", IDTagInfo: nil},
-		},
+		LocalAuthorizationList: testutil.AuthorizationDataList(
+			[]testutil.AuthorizationDataInput{
+				{IdTag: "", IdTagInfo: nil},
+			}),
 		UpdateType: "Full",
 	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "empty idTag in list")
-	}
-
-	if !strings.Contains(err.Error(), errLocalAuthorizationList) {
-		t.Errorf(testutil.ErrorWantContains, err, errLocalAuthorizationList)
-	}
-}
-
-func TestReq_InvalidAuthorizationList_InvalidStatus(t *testing.T) {
-	t.Parallel()
-
-	_, err := sendlocallist.Req(sendlocallist.ReqInput{
-		ListVersion: listVersionOne,
-		LocalAuthorizationList: []types.AuthorizationDataInput{
-			{
-				IDTag: validIdTag,
-				IDTagInfo: &types.IDTagInfoInput{
-					Status:      "InvalidStatus",
-					ExpiryDate:  nil,
-					ParentIDTag: nil,
-				},
-			},
-		},
-		UpdateType: "Full",
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "invalid status in list")
-	}
-
-	if !strings.Contains(err.Error(), errLocalAuthorizationList) {
-		t.Errorf(testutil.ErrorWantContains, err, errLocalAuthorizationList)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -300,7 +274,7 @@ func TestReq_MultipleErrors_Accumulated(t *testing.T) {
 	t.Parallel()
 
 	_, err := sendlocallist.Req(sendlocallist.ReqInput{
-		ListVersion:            listVersionNegative,
+		ListVersion:            testutil.Int32Overflow,
 		LocalAuthorizationList: nil,
 		UpdateType:             "Invalid",
 	})

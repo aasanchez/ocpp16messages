@@ -99,21 +99,6 @@ func ExampleReq_complete() {
 	// Data: {"sensorId": "temp-001"}
 }
 
-// ExampleReq_emptyVendorId demonstrates the error returned when
-// an empty vendorId is provided.
-func ExampleReq_emptyVendorId() {
-	_, err := datatransfer.Req(datatransfer.ReqInput{
-		VendorId:  "",
-		MessageId: nil,
-		Data:      nil,
-	})
-	if err != nil {
-		fmt.Println(err)
-	}
-	// Output:
-	// vendorId: value cannot be empty
-}
-
 // ExampleReq_invalidVendorIdChars demonstrates the error returned when
 // the vendorId contains non-printable ASCII characters.
 func ExampleReq_invalidVendorIdChars() {

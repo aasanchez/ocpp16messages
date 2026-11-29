@@ -29,11 +29,11 @@ func FuzzRemoteStopTransactionReq(f *testing.F) {
 			return
 		}
 
-		if transactionId < 0 || transactionId > math.MaxInt32 {
+		if transactionId < math.MinInt32 || transactionId > math.MaxInt32 {
 			t.Fatalf("Req succeeded with transactionId=%d", transactionId)
 		}
 
-		if got := req.TransactionId.Value(); got != uint32(transactionId) {
+		if got := req.TransactionId.Value(); got != int32(transactionId) {
 			t.Fatalf("TransactionId = %d, want %d", got, transactionId)
 		}
 	})

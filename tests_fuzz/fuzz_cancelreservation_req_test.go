@@ -29,11 +29,11 @@ func FuzzCancelReservationReq(f *testing.F) {
 			return
 		}
 
-		if reservationId < 0 || reservationId > math.MaxInt32 {
+		if reservationId < math.MinInt32 || reservationId > math.MaxInt32 {
 			t.Fatalf("Req succeeded with reservationId=%d", reservationId)
 		}
 
-		if got := req.ReservationId.Value(); got != uint32(reservationId) {
+		if got := req.ReservationId.Value(); got != int32(reservationId) {
 			t.Fatalf("ReservationId = %d, want %d", got, reservationId)
 		}
 	})

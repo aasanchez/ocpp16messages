@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	stp "github.com/aasanchez/ocpp16messages/stoptransaction"
 	types "github.com/aasanchez/ocpp16types"
 )
@@ -39,9 +40,9 @@ func FuzzStopTransactionReq(f *testing.F) {
 		reason string,
 		transactionDataMode uint8,
 	) {
-		if len(timestamp) > maxFuzzStringLen ||
-			len(idTag) > maxFuzzStringLen ||
-			len(reason) > maxFuzzStringLen {
+		if len(timestamp) > maxFuzzLen ||
+			len(idTag) > maxFuzzLen ||
+			len(reason) > maxFuzzLen {
 			t.Skip()
 		}
 
@@ -55,22 +56,28 @@ func FuzzStopTransactionReq(f *testing.F) {
 			reasonPtr = &reason
 		}
 
-		var transactionData []types.MeterValueInput
+		var transactionData []testutil.MeterValueInput
 
 		switch transactionDataMode % 3 {
 		case 0:
 			transactionData = nil
 		case 1:
-			transactionData = []types.MeterValueInput{}
+			transactionData = []testutil.MeterValueInput{}
 		default:
-			transactionData = []types.MeterValueInput{
+			transactionData = []testutil.MeterValueInput{
 				{
 					Timestamp: timestamp,
-					SampledValue: []types.SampledValueInput{
+					SampledValue: []testutil.SampledValueInput{
 						{Value: "100"},
 					},
 				},
 			}
+		}
+
+		built, buildErr := testutil.BuildMeterValues(transactionData)
+		if buildErr != nil {
+			// ocpp16types owns the rules of this class.
+			return
 		}
 
 		req, err := stp.Req(stp.ReqInput{
@@ -79,7 +86,7 @@ func FuzzStopTransactionReq(f *testing.F) {
 			MeterStop:       meterStop,
 			Timestamp:       timestamp,
 			Reason:          reasonPtr,
-			TransactionData: transactionData,
+			TransactionData: built,
 		})
 		if err != nil {
 			if !errors.Is(err, types.ErrInvalidValue) && !errors.Is(err, types.ErrEmptyValue) {
@@ -92,19 +99,19 @@ func FuzzStopTransactionReq(f *testing.F) {
 			return
 		}
 
-		if transactionId < 0 || transactionId > math.MaxInt32 {
+		if transactionId < math.MinInt32 || transactionId > math.MaxInt32 {
 			t.Fatalf("Req succeeded with transactionId=%d", transactionId)
 		}
 
-		if got := req.TransactionId.Value(); got != uint32(transactionId) {
+		if got := req.TransactionId.Value(); got != int32(transactionId) {
 			t.Fatalf("TransactionId = %d, want %d", got, transactionId)
 		}
 
-		if meterStop < 0 || meterStop > math.MaxInt32 {
+		if meterStop < math.MinInt32 || meterStop > math.MaxInt32 {
 			t.Fatalf("Req succeeded with meterStop=%d", meterStop)
 		}
 
-		if got := req.MeterStop.Value(); got != uint32(meterStop) {
+		if got := req.MeterStop.Value(); got != int32(meterStop) {
 			t.Fatalf("MeterStop = %d, want %d", got, meterStop)
 		}
 
@@ -118,9 +125,6 @@ func FuzzStopTransactionReq(f *testing.F) {
 		if hasIdTag {
 			if req.IdTag == nil {
 				t.Fatal("IdTag = nil, want non-nil")
-			}
-			if idTag == "" {
-				t.Fatal("Req succeeded with empty IdTag")
 			}
 			if req.IdTag.String() != idTag {
 				t.Fatalf("IdTag = %q, want %q", req.IdTag.String(), idTag)

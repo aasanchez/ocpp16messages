@@ -1,0 +1,204 @@
+package check_test
+
+import (
+	"errors"
+	"testing"
+
+	"github.com/aasanchez/ocpp16messages/internal/check"
+	types "github.com/aasanchez/ocpp16types"
+)
+
+const (
+	ruleAtLeastZero = "integer connectorId >= 0"
+	ruleAboveZero   = "integer connectorId > 0"
+	sectionTest     = "6.7"
+	fieldIdTagInfo  = "idTagInfo"
+	wantOneError    = 1
+	firstError      = 0
+	fieldConnector  = "connectorId"
+	valueNegative   = -1
+	valueZero       = 0
+	valuePositive   = 1
+	indexTwo        = 2
+)
+
+func mustInteger(t *testing.T, value int) types.Integer {
+	t.Helper()
+
+	integer, err := types.NewInteger(value)
+	if err != nil {
+		t.Fatalf("NewInteger(%d) error = %v", value, err)
+	}
+
+	return integer
+}
+
+func TestInField_Nil(t *testing.T) {
+	t.Parallel()
+
+	err := check.InField(fieldIdTagInfo, nil)
+	if err != nil {
+		t.Fatalf("InField(nil) = %v, want nil", err)
+	}
+}
+
+func TestInField_Paths(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name  string
+		field string
+		want  string
+	}{
+		{name: "empty", field: "", want: "idTagInfo"},
+		{name: "index", field: "[1].value", want: "idTagInfo[1].value"},
+		{name: "name", field: "status", want: "idTagInfo.status"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			t.Parallel()
+
+			assertInFieldPath(t, test.field, test.want)
+		})
+	}
+}
+
+func assertInFieldPath(t *testing.T, field, want string) {
+	t.Helper()
+
+	err := check.InField(
+		fieldIdTagInfo,
+		check.Invalid(field, "string", "x", "rule", sectionTest),
+	)
+
+	validationErrs := types.ValidationErrors(err)
+	if len(validationErrs) != wantOneError {
+		t.Fatalf("ValidationErrors() = %v, want one", validationErrs)
+	}
+
+	got := validationErrs[firstError].Field
+	if got != want {
+		t.Errorf("Field = %q, want %q", got, want)
+	}
+}
+
+func TestIndex(t *testing.T) {
+	t.Parallel()
+
+	if got := check.Index("meterValue", indexTwo); got != "meterValue[2]" {
+		t.Errorf("Index() = %q, want %q", got, "meterValue[2]")
+	}
+}
+
+func TestInvalid(t *testing.T) {
+	t.Parallel()
+
+	err := check.Invalid(
+		fieldConnector, "integer", "-1", ruleAtLeastZero, sectionTest,
+	)
+
+	if !errors.Is(err, types.ErrInvalidValue) {
+		t.Fatalf("Invalid() = %v, want wrapping ErrInvalidValue", err)
+	}
+
+	var validationErr *types.ValidationError
+	if !errors.As(err, &validationErr) {
+		t.Fatalf("Invalid() = %T, want *types.ValidationError", err)
+	}
+
+	if validationErr.Section != sectionTest {
+		t.Errorf("Section = %q, want %q", validationErr.Section, sectionTest)
+	}
+
+	if validationErr.Rule != ruleAtLeastZero {
+		t.Errorf("Rule = %q, want %q", validationErr.Rule, ruleAtLeastZero)
+	}
+}
+
+func TestAtLeastZero(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		value   int
+		wantErr bool
+	}{
+		{value: valueNegative, wantErr: true},
+		{value: valueZero, wantErr: false},
+		{value: valuePositive, wantErr: false},
+	}
+
+	for _, test := range tests {
+		err := check.AtLeastZero(
+			fieldConnector,
+			mustInteger(t, test.value),
+			ruleAtLeastZero,
+			sectionTest,
+		)
+		if (err != nil) != test.wantErr {
+			t.Errorf(
+				"AtLeastZero(%d) = %v, want error %v",
+				test.value, err, test.wantErr,
+			)
+		}
+	}
+}
+
+func TestAboveZero(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		value   int
+		wantErr bool
+	}{
+		{value: valueNegative, wantErr: true},
+		{value: valueZero, wantErr: true},
+		{value: valuePositive, wantErr: false},
+	}
+
+	for _, test := range tests {
+		err := check.AboveZero(
+			fieldConnector,
+			mustInteger(t, test.value),
+			ruleAboveZero,
+			sectionTest,
+		)
+		if (err != nil) != test.wantErr {
+			t.Errorf(
+				"AboveZero(%d) = %v, want error %v",
+				test.value, err, test.wantErr,
+			)
+		}
+	}
+}
+
+func TestZeroClassValuesAreRejected(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name string
+		err  error
+	}{
+		{
+			name: "MeterValue",
+			err:  check.MeterValue(types.MeterValue{}),
+		},
+		{
+			name: "ChargingProfile",
+			err:  check.ChargingProfile(types.ChargingProfile{}),
+		},
+		{
+			name: "ChargingSchedule",
+			err:  check.ChargingSchedule(types.ChargingSchedule{}),
+		},
+	}
+
+	for _, test := range tests {
+		if !errors.Is(test.err, types.ErrEmptyValue) {
+			t.Errorf(
+				"%s(zero value) = %v, want wrapping ErrEmptyValue",
+				test.name, test.err,
+			)
+		}
+	}
+}

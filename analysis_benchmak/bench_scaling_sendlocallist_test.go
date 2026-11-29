@@ -5,6 +5,7 @@ package benchmark
 import (
 	"testing"
 
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	sll "github.com/aasanchez/ocpp16messages/sendlocallist"
 	types "github.com/aasanchez/ocpp16types"
 )
@@ -92,7 +93,7 @@ func benchmarkSendLocalListCustom(b *testing.B, size int) {
 
 	input := sll.ReqInput{
 		ListVersion:            1,
-		LocalAuthorizationList: makeAuthorizationInputs(size),
+		LocalAuthorizationList: testutil.AuthorizationDataList(makeAuthorizationInputs(size)),
 		UpdateType:             types.UpdateTypeFull.String(),
 	}
 

@@ -29,7 +29,7 @@ func FuzzStartTransactionReq(f *testing.F) {
 		hasReservationId bool,
 		reservationId int,
 	) {
-		if len(idTag) > maxFuzzStringLen || len(timestamp) > maxFuzzStringLen {
+		if len(idTag) > maxFuzzLen || len(timestamp) > maxFuzzLen {
 			t.Skip()
 		}
 
@@ -56,27 +56,23 @@ func FuzzStartTransactionReq(f *testing.F) {
 			return
 		}
 
-		if connectorId < 0 || connectorId > math.MaxInt32 {
+		if connectorId <= 0 || connectorId > math.MaxInt32 {
 			t.Fatalf("Req succeeded with connectorId=%d", connectorId)
 		}
 
-		if got := req.ConnectorId.Value(); got != uint32(connectorId) {
+		if got := req.ConnectorId.Value(); got != int32(connectorId) {
 			t.Fatalf("ConnectorId = %d, want %d", got, connectorId)
-		}
-
-		if idTag == "" {
-			t.Fatal("Req succeeded with empty IdTag")
 		}
 
 		if req.IdTag.String() != idTag {
 			t.Fatalf("IdTag = %q, want %q", req.IdTag.String(), idTag)
 		}
 
-		if meterStart < 0 || meterStart > math.MaxInt32 {
+		if meterStart < math.MinInt32 || meterStart > math.MaxInt32 {
 			t.Fatalf("Req succeeded with meterStart=%d", meterStart)
 		}
 
-		if got := req.MeterStart.Value(); got != uint32(meterStart) {
+		if got := req.MeterStart.Value(); got != int32(meterStart) {
 			t.Fatalf("MeterStart = %d, want %d", got, meterStart)
 		}
 
@@ -89,11 +85,11 @@ func FuzzStartTransactionReq(f *testing.F) {
 				t.Fatal("ReservationId = nil, want non-nil")
 			}
 
-			if reservationId < 0 || reservationId > math.MaxInt32 {
+			if reservationId < math.MinInt32 || reservationId > math.MaxInt32 {
 				t.Fatalf("Req succeeded with reservationId=%d", reservationId)
 			}
 
-			if got := req.ReservationId.Value(); got != uint32(reservationId) {
+			if got := req.ReservationId.Value(); got != int32(reservationId) {
 				t.Fatalf("ReservationId = %d, want %d", got, reservationId)
 			}
 		} else if req.ReservationId != nil {

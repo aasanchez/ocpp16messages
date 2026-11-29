@@ -1,13 +1,11 @@
 package getconfiguration_test
 
 import (
-	"errors"
 	"strings"
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/getconfiguration"
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	types "github.com/aasanchez/ocpp16types"
 )
 
 const (
@@ -15,7 +13,7 @@ const (
 	testValidKeyTwo       = "ConnectionTimeOut"
 	testValidKeyThree     = "MeterValueSampleInterval"
 	errFieldKey           = "key"
-	errExceedsMaxLength   = "exceeds maximum length"
+	errExceedsMaxLength   = "maximum length of"
 	keyMaxLength          = 50
 	keyMaxLengthPlusOne   = 51
 	expectedKeyCountOne   = 1
@@ -125,22 +123,16 @@ func TestReq_Valid_MaxLengthKey(t *testing.T) {
 	}
 }
 
-func TestReq_EmptyKeyInList(t *testing.T) {
+// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
+// v4.0 items 3.58 to 3.62), so the message accepts it.
+func TestReq_EmptyKeyInListAccepted(t *testing.T) {
 	t.Parallel()
 
 	_, err := getconfiguration.Req(getconfiguration.ReqInput{
 		Key: []string{testValidKey, ""},
 	})
-	if err == nil {
-		t.Error("Req() error = nil, want error for empty key in list")
-	}
-
-	if !errors.Is(err, types.ErrEmptyValue) {
-		t.Errorf(testutil.ErrorWrapping, err, types.ErrEmptyValue)
-	}
-
-	if !strings.Contains(err.Error(), errIndexKeyOne) {
-		t.Errorf(testutil.ErrorWantContains, err, errIndexKeyOne)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -184,7 +176,7 @@ func TestReq_MultipleInvalidKeys(t *testing.T) {
 	t.Parallel()
 
 	_, err := getconfiguration.Req(getconfiguration.ReqInput{
-		Key: []string{"", "Invalid\x00Key"},
+		Key: []string{testutil.NonPrintable, "Invalid\x00Key"},
 	})
 	if err == nil {
 		t.Error("Req() error = nil, want error for multiple invalid keys")
@@ -201,17 +193,15 @@ func TestReq_MultipleInvalidKeys(t *testing.T) {
 	}
 }
 
-func TestReq_FirstKeyEmptyRestValid(t *testing.T) {
+// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
+// v4.0 items 3.58 to 3.62), so the message accepts it.
+func TestReq_FirstKeyEmptyRestValidAccepted(t *testing.T) {
 	t.Parallel()
 
 	_, err := getconfiguration.Req(getconfiguration.ReqInput{
 		Key: []string{"", testValidKey},
 	})
-	if err == nil {
-		t.Error("Req() error = nil, want error for empty first key")
-	}
-
-	if !strings.Contains(err.Error(), errIndexKeyZero) {
-		t.Errorf(testutil.ErrorWantContains, err, errIndexKeyZero)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }

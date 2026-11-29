@@ -25,19 +25,6 @@ func ExampleReq() {
 	// ReservationId: 123
 }
 
-// ExampleReq_negativeId demonstrates the error returned when
-// a negative reservation ID is provided.
-func ExampleReq_negativeId() {
-	_, err := cancelreservation.Req(cancelreservation.ReqInput{
-		ReservationId: -1,
-	})
-	if err != nil {
-		fmt.Println("Error: invalid reservation ID")
-	}
-	// Output:
-	// Error: invalid reservation ID
-}
-
 // ExampleReq_zeroId demonstrates that zero is a valid reservation ID.
 func ExampleReq_zeroId() {
 	req, err := cancelreservation.Req(cancelreservation.ReqInput{

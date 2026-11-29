@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -57,12 +58,12 @@ type primitiveGetConfigurationReq struct {
 	Key []string
 }
 
-func makeAuthorizationInputs(size int) []types.AuthorizationDataInput {
-	entries := make([]types.AuthorizationDataInput, 0, size)
+func makeAuthorizationInputs(size int) []testutil.AuthorizationDataInput {
+	entries := make([]testutil.AuthorizationDataInput, 0, size)
 
 	for index := 0; index < size; index++ {
-		entries = append(entries, types.AuthorizationDataInput{
-			IDTag: "TAG-" + strconv.Itoa(index),
+		entries = append(entries, testutil.AuthorizationDataInput{
+			IdTag: "TAG-" + strconv.Itoa(index),
 		})
 	}
 
@@ -104,7 +105,7 @@ func validatePrimitiveCiString20(value string) error {
 		return errPrimitiveEmpty
 	}
 
-	if len(value) > types.CiString20Max {
+	if len(value) > testutil.CiString20Max {
 		return errPrimitiveTooLong
 	}
 
@@ -123,7 +124,7 @@ func validatePrimitiveCiString50(value string) error {
 		return errPrimitiveEmpty
 	}
 
-	if len(value) > types.CiString50Max {
+	if len(value) > testutil.CiString50Max {
 		return errPrimitiveTooLong
 	}
 

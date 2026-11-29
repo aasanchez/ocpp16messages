@@ -19,7 +19,7 @@ func FuzzChangeAvailabilityReq(f *testing.F) {
 	f.Add(0, "bad-type")
 
 	f.Fuzz(func(t *testing.T, connectorId int, availabilityType string) {
-		if len(availabilityType) > maxFuzzStringLen {
+		if len(availabilityType) > maxFuzzLen {
 			t.Skip()
 		}
 

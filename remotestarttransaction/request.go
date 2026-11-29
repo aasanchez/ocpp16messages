@@ -4,7 +4,17 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/aasanchez/ocpp16messages/internal/check"
 	types "github.com/aasanchez/ocpp16types"
+)
+
+// Rules of chapter 6 that this file checks.
+const (
+	// sectionReq is the section of RemoteStartTransaction.req in OCPP 1.6.
+	sectionReq = "6.33"
+	// ruleConnectorId is the spec text of the connectorId rule in section
+	// 6.33.
+	ruleConnectorId = "connectorId SHALL be > 0"
 )
 
 const (
@@ -32,10 +42,11 @@ type ReqMessage struct {
 // Req creates a RemoteStartTransaction.req message from the given input.
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
-//   - IdTag is empty
 //   - IdTag exceeds 20 characters
-//   - IdTag contains non-printable ASCII characters
-//   - ConnectorId (if provided) is negative or exceeds 2147483647
+//   - IdTag contains characters that are not printable ASCII
+//   - ConnectorId (if provided) is outside the signed 32-bit range
+//   - ConnectorId (if provided) is 0 or negative (section 6.33:
+//     "connectorId SHALL be > 0")
 func Req(input ReqInput) (ReqMessage, error) {
 	var errs []error
 
@@ -68,6 +79,11 @@ func validateConnectorId(
 	val, err := types.NewInteger(connectorId)
 	if err != nil {
 		return nil, append(errs, fmt.Errorf("connectorId: %w", err))
+	}
+
+	err = check.AboveZero("connectorId", val, ruleConnectorId, sectionReq)
+	if err != nil {
+		return nil, append(errs, err)
 	}
 
 	return &val, errs

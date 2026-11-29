@@ -31,9 +31,9 @@ func FuzzGetDiagnosticsReq(f *testing.F) {
 		hasStopTime bool,
 		stopTime string,
 	) {
-		if len(location) > maxFuzzStringLen ||
-			len(startTime) > maxFuzzStringLen ||
-			len(stopTime) > maxFuzzStringLen {
+		if len(location) > maxFuzzLen ||
+			len(startTime) > maxFuzzLen ||
+			len(stopTime) > maxFuzzLen {
 			t.Skip()
 		}
 
@@ -75,10 +75,6 @@ func FuzzGetDiagnosticsReq(f *testing.F) {
 			return
 		}
 
-		if location == "" {
-			t.Fatal("Req succeeded with empty Location")
-		}
-
 		if req.Location.String() != location {
 			t.Fatalf("Location = %q, want %q", req.Location.String(), location)
 		}
@@ -87,10 +83,10 @@ func FuzzGetDiagnosticsReq(f *testing.F) {
 			if req.Retries == nil {
 				t.Fatal("Retries = nil, want non-nil")
 			}
-			if retries < 0 || retries > math.MaxInt32 {
+			if retries < math.MinInt32 || retries > math.MaxInt32 {
 				t.Fatalf("Req succeeded with retries=%d", retries)
 			}
-			if got := req.Retries.Value(); got != uint32(retries) {
+			if got := req.Retries.Value(); got != int32(retries) {
 				t.Fatalf("Retries = %d, want %d", got, retries)
 			}
 		} else if req.Retries != nil {
@@ -101,10 +97,10 @@ func FuzzGetDiagnosticsReq(f *testing.F) {
 			if req.RetryInterval == nil {
 				t.Fatal("RetryInterval = nil, want non-nil")
 			}
-			if retryInterval < 0 || retryInterval > math.MaxInt32 {
+			if retryInterval < math.MinInt32 || retryInterval > math.MaxInt32 {
 				t.Fatalf("Req succeeded with retryInterval=%d", retryInterval)
 			}
-			if got := req.RetryInterval.Value(); got != uint32(retryInterval) {
+			if got := req.RetryInterval.Value(); got != int32(retryInterval) {
 				t.Fatalf("RetryInterval = %d, want %d", got, retryInterval)
 			}
 		} else if req.RetryInterval != nil {

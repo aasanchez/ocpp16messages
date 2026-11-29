@@ -4,7 +4,17 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/aasanchez/ocpp16messages/internal/check"
 	types "github.com/aasanchez/ocpp16types"
+)
+
+// Rules of chapter 6 that this file checks.
+const (
+	// sectionReq is the section of StartTransaction.req in OCPP 1.6.
+	sectionReq = "6.45"
+	// ruleConnectorId is the spec text of the connectorId rule in section
+	// 6.45.
+	ruleConnectorId = "integer connectorId > 0"
 )
 
 const (
@@ -33,7 +43,7 @@ type ReqInput struct {
 // ReqMessage represents an OCPP 1.6 StartTransaction.req message.
 type ReqMessage struct {
 	ConnectorId   types.Integer
-	IdTag         types.IDToken
+	IdTag         types.IdToken
 	MeterStart    types.Integer
 	Timestamp     types.DateTime
 	ReservationId *types.Integer
@@ -42,11 +52,13 @@ type ReqMessage struct {
 // Req creates a StartTransaction.req message from the given input.
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
-//   - ConnectorId is negative or exceeds 2147483647
-//   - IdTag is empty, exceeds 20 characters, or contains non-printable ASCII
-//   - MeterStart is negative or exceeds 2147483647
+//   - ConnectorId is outside the signed 32-bit range
+//   - ConnectorId is 0 or negative (section 6.45: "integer connectorId > 0")
+//   - IdTag exceeds 20 characters or contains characters that are not
+//     printable ASCII
+//   - MeterStart is outside the signed 32-bit range
 //   - Timestamp is not a valid RFC3339 formatted date
-//   - ReservationId (if provided) is negative or exceeds 2147483647
+//   - ReservationId (if provided) is outside the signed 32-bit range
 func Req(input ReqInput) (ReqMessage, error) {
 	var errs []error
 
@@ -84,17 +96,22 @@ func validateConnectorId(
 		return types.Integer{}, append(errs, fmt.Errorf("connectorId: %w", err))
 	}
 
+	err = check.AboveZero("connectorId", val, ruleConnectorId, sectionReq)
+	if err != nil {
+		return types.Integer{}, append(errs, err)
+	}
+
 	return val, errs
 }
 
 // validateIdTag validates the idTag field.
-func validateIdTag(idTag string, errs []error) (types.IDToken, []error) {
+func validateIdTag(idTag string, errs []error) (types.IdToken, []error) {
 	ciStr, err := types.NewCiString20Type(idTag)
 	if err != nil {
-		return types.IDToken{}, append(errs, fmt.Errorf("idTag: %w", err))
+		return types.IdToken{}, append(errs, fmt.Errorf("idTag: %w", err))
 	}
 
-	return types.NewIDToken(ciStr), errs
+	return types.NewIdToken(ciStr), errs
 }
 
 // validateMeterStart validates the meterStart field.

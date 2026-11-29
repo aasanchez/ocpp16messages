@@ -6,28 +6,32 @@ import (
 	types "github.com/aasanchez/ocpp16types"
 )
 
-func Test_validateReqAuthorizationList_EmptySlice(t *testing.T) {
+func Test_copyAuthorizationList_EmptySlice(t *testing.T) {
 	t.Parallel()
 
 	const expectedLenZero = 0
 
-	authList := []types.AuthorizationDataInput{}
+	copied := copyAuthorizationList([]types.AuthorizationData{})
 
-	validated, errs := validateReqAuthorizationList(authList, nil)
-
-	if errs != nil {
-		t.Fatalf("errs = %v, want nil", errs)
+	if copied == nil {
+		t.Fatal("copied list = nil, want empty slice")
 	}
 
-	if validated == nil {
-		t.Fatal("validated list = nil, want empty slice")
+	if len(copied) != expectedLenZero {
+		t.Fatalf("len(copied) = %d, want %d", len(copied), expectedLenZero)
 	}
+}
 
-	if len(validated) != expectedLenZero {
-		t.Fatalf(
-			"len(validated) = %d, want %d",
-			len(validated),
-			expectedLenZero,
-		)
+func Test_copyAuthorizationList_DoesNotShareArray(t *testing.T) {
+	t.Parallel()
+
+	const first = 0
+
+	original := []types.AuthorizationData{{}}
+
+	copied := copyAuthorizationList(original)
+
+	if &copied[first] == &original[first] {
+		t.Fatal("copied list shares its backing array with the input")
 	}
 }

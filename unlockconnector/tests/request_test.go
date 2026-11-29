@@ -26,10 +26,10 @@ func TestReq_Valid(t *testing.T) {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if req.ConnectorId.Value() != uint32(testConnectorIdValid) {
+	if req.ConnectorId.Value() != int32(testConnectorIdValid) {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
-			uint32(testConnectorIdValid),
+			int32(testConnectorIdValid),
 			req.ConnectorId.Value(),
 		)
 	}
@@ -43,10 +43,10 @@ func TestReq_Valid_ConnectorTwo(t *testing.T) {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if req.ConnectorId.Value() != uint32(testConnectorIdTwo) {
+	if req.ConnectorId.Value() != int32(testConnectorIdTwo) {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
-			uint32(testConnectorIdTwo),
+			int32(testConnectorIdTwo),
 			req.ConnectorId.Value(),
 		)
 	}
@@ -60,10 +60,10 @@ func TestReq_Valid_Max(t *testing.T) {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if req.ConnectorId.Value() != uint32(testConnectorIdMax) {
+	if req.ConnectorId.Value() != int32(testConnectorIdMax) {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
-			uint32(testConnectorIdMax),
+			int32(testConnectorIdMax),
 			req.ConnectorId.Value(),
 		)
 	}

@@ -5,7 +5,6 @@ import (
 
 	"github.com/aasanchez/ocpp16messages/getlocallistversion"
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	types "github.com/aasanchez/ocpp16types"
 )
 
 const (
@@ -44,16 +43,12 @@ func TestConf_Valid_UnsupportedVersion(t *testing.T) {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if conf.ListVersion.Value() != types.ListVersionUnsupported {
+	if conf.ListVersion.Value() != int32(testVersionUnsupport) {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
-			types.ListVersionUnsupported,
+			int32(testVersionUnsupport),
 			conf.ListVersion.Value(),
 		)
-	}
-
-	if !conf.ListVersion.IsUnsupported() {
-		t.Error("IsUnsupported() = false, want true")
 	}
 }
 
@@ -67,16 +62,12 @@ func TestConf_Valid_EmptyListVersion(t *testing.T) {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if conf.ListVersion.Value() != types.ListVersionEmpty {
+	if conf.ListVersion.Value() != int32(testVersionEmpty) {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
-			types.ListVersionEmpty,
+			int32(testVersionEmpty),
 			conf.ListVersion.Value(),
 		)
-	}
-
-	if !conf.ListVersion.IsEmpty() {
-		t.Error("IsEmpty() = false, want true")
 	}
 }
 

@@ -37,10 +37,11 @@ type ReqMessage struct {
 // Req creates an UpdateFirmware.req message from the given input.
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
-//   - Location is empty or exceeds 255 characters
+//   - Location exceeds 255 characters or contains characters that are not
+//     printable ASCII
 //   - RetrieveDate is not a valid RFC3339 timestamp
-//   - Retries (if provided) is negative or exceeds 2147483647
-//   - RetryInterval (if provided) is negative or exceeds 2147483647
+//   - Retries (if provided) is outside the signed 32-bit range
+//   - RetryInterval (if provided) is outside the signed 32-bit range
 func Req(input ReqInput) (ReqMessage, error) {
 	var errs []error
 

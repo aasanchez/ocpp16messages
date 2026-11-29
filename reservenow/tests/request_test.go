@@ -1,13 +1,11 @@
 package reservenow_test
 
 import (
-	"errors"
 	"strings"
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	"github.com/aasanchez/ocpp16messages/reservenow"
-	types "github.com/aasanchez/ocpp16types"
 )
 
 const (
@@ -29,8 +27,8 @@ const (
 	errIdTag                  = "idTag"
 	errExpiryDate             = "expiryDate"
 	errParentIdTag            = "parentIdTag"
-	errExceedsMaxLength       = "exceeds maximum length"
-	errNonPrintableASCII      = "non-printable ASCII"
+	errExceedsMaxLength       = "maximum length of"
+	errNonPrintableASCII      = "only printable ASCII allowed"
 	fieldNameParentIdTag      = "ParentIdTag"
 	wantParentIdTagNilMsg     = "ParentIdTag should be nil"
 	testIdTagTooLong          = "RFID-ABC123456789012345"
@@ -54,18 +52,18 @@ func TestReq_Valid_RequiredFieldsOnly(t *testing.T) {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if req.ReservationId.Value() != uint32(testReservationIdOne) {
+	if req.ReservationId.Value() != int32(testReservationIdOne) {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
-			uint32(testReservationIdOne),
+			int32(testReservationIdOne),
 			req.ReservationId.Value(),
 		)
 	}
 
-	if req.ConnectorId.Value() != uint32(testConnectorIdOne) {
+	if req.ConnectorId.Value() != int32(testConnectorIdOne) {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
-			uint32(testConnectorIdOne),
+			int32(testConnectorIdOne),
 			req.ConnectorId.Value(),
 		)
 	}
@@ -122,10 +120,10 @@ func TestReq_Valid_ReservationIdZero(t *testing.T) {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if req.ReservationId.Value() != uint32(testReservationIdZero) {
+	if req.ReservationId.Value() != int32(testReservationIdZero) {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
-			uint32(testReservationIdZero),
+			int32(testReservationIdZero),
 			req.ReservationId.Value(),
 		)
 	}
@@ -145,10 +143,10 @@ func TestReq_Valid_ReservationIdMax(t *testing.T) {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if req.ReservationId.Value() != uint32(testReservationIdMax) {
+	if req.ReservationId.Value() != int32(testReservationIdMax) {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
-			uint32(testReservationIdMax),
+			int32(testReservationIdMax),
 			req.ReservationId.Value(),
 		)
 	}
@@ -168,10 +166,10 @@ func TestReq_Valid_ConnectorIdZero(t *testing.T) {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if req.ConnectorId.Value() != uint32(testConnectorIdZero) {
+	if req.ConnectorId.Value() != int32(testConnectorIdZero) {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
-			uint32(testConnectorIdZero),
+			int32(testConnectorIdZero),
 			req.ConnectorId.Value(),
 		)
 	}
@@ -191,16 +189,18 @@ func TestReq_Valid_ConnectorIdMax(t *testing.T) {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if req.ConnectorId.Value() != uint32(testConnectorIdMax) {
+	if req.ConnectorId.Value() != int32(testConnectorIdMax) {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
-			uint32(testConnectorIdMax),
+			int32(testConnectorIdMax),
 			req.ConnectorId.Value(),
 		)
 	}
 }
 
-func TestReq_ReservationIdNegative(t *testing.T) {
+// The spec gives this field the type integer with no other rule, so a
+// negative value is valid.
+func TestReq_ReservationIdNegativeAccepted(t *testing.T) {
 	t.Parallel()
 
 	_, err := reservenow.Req(reservenow.ReqInput{
@@ -210,12 +210,8 @@ func TestReq_ReservationIdNegative(t *testing.T) {
 		ExpiryDate:    testValidExpiryDate,
 		ParentIdTag:   nil,
 	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "negative reservationId")
-	}
-
-	if !strings.Contains(err.Error(), errReservationId) {
-		t.Errorf(testutil.ErrorWantContains, err, errReservationId)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -276,7 +272,9 @@ func TestReq_ConnectorIdExceedsMax(t *testing.T) {
 	}
 }
 
-func TestReq_EmptyIdTag(t *testing.T) {
+// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
+// v4.0 items 3.58 to 3.62), so the message accepts it.
+func TestReq_EmptyIdTagAccepted(t *testing.T) {
 	t.Parallel()
 
 	_, err := reservenow.Req(reservenow.ReqInput{
@@ -286,12 +284,8 @@ func TestReq_EmptyIdTag(t *testing.T) {
 		ExpiryDate:    testValidExpiryDate,
 		ParentIdTag:   nil,
 	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "empty idTag")
-	}
-
-	if !errors.Is(err, types.ErrEmptyValue) {
-		t.Errorf(testutil.ErrorWrapping, err, types.ErrEmptyValue)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -398,9 +392,9 @@ func TestReq_MultipleErrors_AllFieldsInvalid(t *testing.T) {
 	t.Parallel()
 
 	_, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: testReservationIdNeg,
+		ReservationId: testutil.Int32Overflow,
 		ConnectorId:   testConnectorIdNeg,
-		IdTag:         "",
+		IdTag:         testutil.NonPrintable,
 		ExpiryDate:    testInvalidExpiryDate,
 		ParentIdTag:   nil,
 	})
@@ -431,7 +425,7 @@ func TestReq_MultipleErrors_WithInvalidParentIdTag(t *testing.T) {
 	parentIdTag := testParentIdTagTooLong
 
 	_, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: testReservationIdNeg,
+		ReservationId: testutil.Int32Overflow,
 		ConnectorId:   testConnectorIdOne,
 		IdTag:         testValidIdTag,
 		ExpiryDate:    testValidExpiryDate,

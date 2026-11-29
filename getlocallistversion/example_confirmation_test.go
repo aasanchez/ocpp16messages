@@ -36,9 +36,9 @@ func ExampleConf_unsupported() {
 		return
 	}
 
-	fmt.Println("IsUnsupported:", conf.ListVersion.IsUnsupported())
+	fmt.Println("listVersion:", conf.ListVersion.Value())
 	// Output:
-	// IsUnsupported: true
+	// listVersion: -1
 }
 
 // ExampleConf_emptyList demonstrates creating a GetLocalListVersion.conf
@@ -53,7 +53,7 @@ func ExampleConf_emptyList() {
 		return
 	}
 
-	fmt.Println("IsEmpty:", conf.ListVersion.IsEmpty())
+	fmt.Println("listVersion:", conf.ListVersion.Value())
 	// Output:
-	// IsEmpty: true
+	// listVersion: 0
 }

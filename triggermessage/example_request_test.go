@@ -55,7 +55,7 @@ func ExampleReq_withConnectorId() {
 
 // ExampleReq_metervalues demonstrates triggering a MeterValues message.
 func ExampleReq_metervalues() {
-	connectorId := connectorIdZero
+	connectorId := connectorIdOne
 
 	req, err := triggermessage.Req(triggermessage.ReqInput{
 		RequestedMessage: "MeterValues",
@@ -71,7 +71,7 @@ func ExampleReq_metervalues() {
 	fmt.Println(labelConnectorId, req.ConnectorId.Value())
 	// Output:
 	// RequestedMessage: MeterValues
-	// ConnectorId: 0
+	// ConnectorId: 1
 }
 
 // ExampleReq_invalidMessage demonstrates the error returned when

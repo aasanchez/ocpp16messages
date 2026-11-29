@@ -33,7 +33,7 @@ func FuzzUnlockConnectorReq(f *testing.F) {
 			t.Fatalf("Req succeeded with connectorId=%d", connectorId)
 		}
 
-		if got := req.ConnectorId.Value(); got != uint32(connectorId) {
+		if got := req.ConnectorId.Value(); got != int32(connectorId) {
 			t.Fatalf("ConnectorId = %d, want %d", got, connectorId)
 		}
 	})

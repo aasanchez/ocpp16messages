@@ -64,23 +64,6 @@ func ExampleReq_withParentIdTag() {
 	// ParentIdTag: PARENT-12345
 }
 
-// ExampleReq_emptyIdTag demonstrates the error returned when an empty idTag
-// is provided.
-func ExampleReq_emptyIdTag() {
-	_, err := reservenow.Req(reservenow.ReqInput{
-		ReservationId: exampleReservationId,
-		ConnectorId:   exampleConnectorId,
-		IdTag:         "",
-		ExpiryDate:    exampleExpiryDate,
-		ParentIdTag:   nil,
-	})
-	if err != nil {
-		fmt.Println("idTag: value cannot be empty")
-	}
-	// Output:
-	// idTag: value cannot be empty
-}
-
 // ExampleReq_invalidExpiryDate demonstrates the error returned when an invalid
 // expiry date is provided.
 func ExampleReq_invalidExpiryDate() {

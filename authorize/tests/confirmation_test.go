@@ -138,11 +138,11 @@ func TestConf_EmptyStatus(t *testing.T) {
 		ParentIdTag: nil,
 	})
 	if err == nil {
-		t.Error("Conf() error = nil, want error for empty status")
+		t.Fatal("Conf() error = nil, want error for empty status")
 	}
 
-	if !errors.Is(err, types.ErrInvalidValue) {
-		t.Errorf("Conf() error = %v, want ErrInvalidValue", err)
+	if !errors.Is(err, types.ErrEmptyValue) {
+		t.Errorf("Conf() error = %v, want ErrEmptyValue", err)
 	}
 }
 
@@ -198,15 +198,15 @@ func TestConf_WithParentIdTag(t *testing.T) {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if conf.IdTagInfo.ParentIDTag() == nil {
+	if conf.IdTagInfo.ParentIdTag() == nil {
 		t.Error("Conf() ParentIdTag = nil, want non-nil")
 	}
 
-	if conf.IdTagInfo.ParentIDTag().String() != parentTag {
+	if conf.IdTagInfo.ParentIdTag().String() != parentTag {
 		t.Errorf(
 			testutil.ErrorMismatch,
 			parentTag,
-			conf.IdTagInfo.ParentIDTag().String(),
+			conf.IdTagInfo.ParentIdTag().String(),
 		)
 	}
 }
@@ -230,7 +230,9 @@ func TestConf_WithParentIdTagTooLong(t *testing.T) {
 	}
 }
 
-func TestConf_WithEmptyParentIdTag(t *testing.T) {
+// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
+// v4.0 items 3.58 to 3.62), so the message accepts it.
+func TestConf_WithEmptyParentIdTagAccepted(t *testing.T) {
 	t.Parallel()
 
 	emptyTag := ""
@@ -240,12 +242,8 @@ func TestConf_WithEmptyParentIdTag(t *testing.T) {
 		ExpiryDate:  nil,
 		ParentIdTag: &emptyTag,
 	})
-	if err == nil {
-		t.Error("Conf() error = nil, want error for empty parentIdTag")
-	}
-
-	if !strings.Contains(err.Error(), ErrParentIdTag) {
-		t.Errorf(testutil.ErrorWantContains, err, ErrParentIdTag)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -276,15 +274,15 @@ func TestConf_Complete(t *testing.T) {
 		t.Error("Conf() ExpiryDate = nil, want non-nil")
 	}
 
-	if conf.IdTagInfo.ParentIDTag() == nil {
+	if conf.IdTagInfo.ParentIdTag() == nil {
 		t.Error("Conf() ParentIdTag = nil, want non-nil")
 	}
 
-	if conf.IdTagInfo.ParentIDTag().String() != parentTag {
+	if conf.IdTagInfo.ParentIdTag().String() != parentTag {
 		t.Errorf(
 			testutil.ErrorMismatch,
 			parentTag,
-			conf.IdTagInfo.ParentIDTag().String(),
+			conf.IdTagInfo.ParentIdTag().String(),
 		)
 	}
 }

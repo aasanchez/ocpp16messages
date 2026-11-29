@@ -8,6 +8,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/aasanchez/ocpp16messages/changeconfiguration"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -19,7 +20,7 @@ func FuzzChangeConfigurationReq(f *testing.F) {
 	f.Add("\x00", "10")
 
 	f.Fuzz(func(t *testing.T, key string, value string) {
-		if len(key) > maxFuzzStringLen || len(value) > maxFuzzStringLen {
+		if len(key) > maxFuzzLen || len(value) > maxFuzzLen {
 			t.Skip()
 		}
 
@@ -43,16 +44,10 @@ func FuzzChangeConfigurationReq(f *testing.F) {
 			return
 		}
 
-		if key == "" {
-			t.Fatal("Req succeeded with empty Key")
-		}
-		if value == "" {
-			t.Fatal("Req succeeded with empty Value")
-		}
-		if len(key) > types.CiString50Max {
+		if len(key) > testutil.CiString50Max {
 			t.Fatalf("Req succeeded with Key len=%d", len(key))
 		}
-		if len(value) > types.CiString500Max {
+		if len(value) > testutil.CiString500Max {
 			t.Fatalf("Req succeeded with Value len=%d", len(value))
 		}
 

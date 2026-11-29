@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/aasanchez/ocpp16messages/internal/check"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -26,14 +27,15 @@ type ReqInput struct {
 	// Optional: The reason for stopping the transaction.
 	// May be omitted if the transaction ended normally (Local).
 	Reason *string
-	// Optional: Transaction-related meter values.
-	TransactionData []types.MeterValueInput
+	// Optional: Transaction-related meter values. Build each entry with
+	// types.NewMeterValue.
+	TransactionData []types.MeterValue
 }
 
 // ReqMessage represents an OCPP 1.6 StopTransaction.req message.
 type ReqMessage struct {
 	TransactionId   types.Integer
-	IdTag           *types.IDToken
+	IdTag           *types.IdToken
 	MeterStop       types.Integer
 	Timestamp       types.DateTime
 	Reason          *types.Reason
@@ -43,7 +45,7 @@ type ReqMessage struct {
 // reqValidation holds validated fields during Req construction.
 type reqValidation struct {
 	transactionId   types.Integer
-	idTag           *types.IDToken
+	idTag           *types.IdToken
 	meterStop       types.Integer
 	timestamp       types.DateTime
 	reason          *types.Reason
@@ -53,9 +55,10 @@ type reqValidation struct {
 // Req creates a StopTransaction.req message from the given input.
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
-//   - TransactionId is negative or exceeds 2147483647
-//   - IdTag (if provided) exceeds 20 characters or contains non-printable ASCII
-//   - MeterStop is negative or exceeds 2147483647
+//   - TransactionId is outside the signed 32-bit range
+//   - IdTag (if provided) exceeds 20 characters or contains characters
+//     that are not printable ASCII
+//   - MeterStop is outside the signed 32-bit range
 //   - Timestamp is not a valid RFC3339 formatted date
 //   - Reason (if provided) is not a valid Reason value
 //   - TransactionData (if provided) contains invalid meter values
@@ -130,13 +133,13 @@ func validateTransactionId(
 }
 
 // validateIdTag validates the idTag field.
-func validateIdTag(idTag string, errs []error) (*types.IDToken, []error) {
+func validateIdTag(idTag string, errs []error) (*types.IdToken, []error) {
 	ciStr, err := types.NewCiString20Type(idTag)
 	if err != nil {
 		return nil, append(errs, fmt.Errorf("idTag: %w", err))
 	}
 
-	token := types.NewIDToken(ciStr)
+	token := types.NewIdToken(ciStr)
 
 	return &token, errs
 }
@@ -178,7 +181,7 @@ func validateReason(reason string, errs []error) (*types.Reason, []error) {
 
 // validateTransactionData validates the transactionData field.
 func validateTransactionData(
-	transactionData []types.MeterValueInput,
+	transactionData []types.MeterValue,
 	errs []error,
 ) ([]types.MeterValue, []error) {
 	const transactionDataEmpty = 0
@@ -189,10 +192,12 @@ func validateTransactionData(
 
 	var validValues []types.MeterValue
 
-	for i, mvInput := range transactionData {
-		meterValue, err := types.NewMeterValue(mvInput)
+	for i, meterValue := range transactionData {
+		err := check.MeterValue(meterValue)
 		if err != nil {
-			errs = append(errs, fmt.Errorf("transactionData[%d]: %w", i, err))
+			errs = append(
+				errs, check.InField(check.Index("transactionData", i), err),
+			)
 		} else {
 			validValues = append(validValues, meterValue)
 		}

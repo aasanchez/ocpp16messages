@@ -8,6 +8,7 @@ import (
 	"time"
 
 	gc "github.com/aasanchez/ocpp16messages/getcompositeschedule"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -28,7 +29,7 @@ func FuzzGetCompositeScheduleConf(f *testing.F) {
 		true,
 		"2025-01-15T10:30:00Z",
 		true,
-		types.ChargingRateUnitWatts.String(),
+		types.ChargingRateUnitTypeW.String(),
 	)
 	f.Add(
 		"invalid-status",
@@ -59,9 +60,9 @@ func FuzzGetCompositeScheduleConf(f *testing.F) {
 		hasChargingSchedule bool,
 		chargingRateUnit string,
 	) {
-		if len(status) > maxFuzzStringLen ||
-			len(scheduleStart) > maxFuzzStringLen ||
-			len(chargingRateUnit) > maxFuzzStringLen {
+		if len(status) > maxFuzzLen ||
+			len(scheduleStart) > maxFuzzLen ||
+			len(chargingRateUnit) > maxFuzzLen {
 			t.Skip()
 		}
 
@@ -75,18 +76,25 @@ func FuzzGetCompositeScheduleConf(f *testing.F) {
 			scheduleStartPtr = &scheduleStart
 		}
 
-		var chargingSchedulePtr *types.ChargingScheduleInput
+		var chargingSchedulePtr *types.ChargingSchedule
 		if hasChargingSchedule {
-			chargingSchedule := types.ChargingScheduleInput{
-				ChargingRateUnit: chargingRateUnit,
-				ChargingSchedulePeriod: []types.ChargingSchedulePeriodInput{
-					{
-						StartPeriod:  0,
-						Limit:        0,
-						NumberPhases: nil,
+			chargingSchedule, err := testutil.BuildChargingSchedule(
+				testutil.ChargingScheduleInput{
+					ChargingRateUnit: chargingRateUnit,
+					ChargingSchedulePeriod: []testutil.ChargingSchedulePeriodInput{
+						{
+							StartPeriod:  0,
+							Limit:        0,
+							NumberPhases: nil,
+						},
 					},
 				},
+			)
+			if err != nil {
+				// ocpp16types owns the ChargingSchedule rules.
+				return
 			}
+
 			chargingSchedulePtr = &chargingSchedule
 		}
 

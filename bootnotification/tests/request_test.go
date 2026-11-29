@@ -113,7 +113,9 @@ func verifyAllFieldsNotNil(t *testing.T, req bn.ReqMessage) {
 	}
 }
 
-func TestReq_EmptyVendor(t *testing.T) {
+// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
+// v4.0 items 3.58 to 3.62), so the message accepts it.
+func TestReq_EmptyVendorAccepted(t *testing.T) {
 	t.Parallel()
 
 	_, err := bn.Req(bn.ReqInput{
@@ -127,16 +129,14 @@ func TestReq_EmptyVendor(t *testing.T) {
 		MeterType:               nil,
 		MeterSerialNumber:       nil,
 	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "empty vendor")
-	}
-
-	if !strings.Contains(err.Error(), errVendor) {
-		t.Errorf(testutil.ErrorWantContains, err, errVendor)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
-func TestReq_EmptyModel(t *testing.T) {
+// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
+// v4.0 items 3.58 to 3.62), so the message accepts it.
+func TestReq_EmptyModelAccepted(t *testing.T) {
 	t.Parallel()
 
 	_, err := bn.Req(bn.ReqInput{
@@ -150,12 +150,8 @@ func TestReq_EmptyModel(t *testing.T) {
 		MeterType:               nil,
 		MeterSerialNumber:       nil,
 	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "empty model")
-	}
-
-	if !strings.Contains(err.Error(), errModel) {
-		t.Errorf(testutil.ErrorWantContains, err, errModel)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -287,8 +283,8 @@ func TestReq_MultipleErrors(t *testing.T) {
 	iccid := longString21
 
 	_, err := bn.Req(bn.ReqInput{
-		ChargePointVendor:       "",
-		ChargePointModel:        "",
+		ChargePointVendor:       testutil.NonPrintable,
+		ChargePointModel:        testutil.NonPrintable,
 		ChargePointSerialNumber: &serial,
 		ChargeBoxSerialNumber:   nil,
 		FirmwareVersion:         nil,

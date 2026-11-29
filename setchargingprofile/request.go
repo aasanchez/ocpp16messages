@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/aasanchez/ocpp16messages/internal/check"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -18,8 +19,9 @@ type ReqInput struct {
 	// Required: The connector to which the charging profile applies.
 	// connectorId 0 is associated with the entire Charge Point.
 	ConnectorId int
-	// Required: The charging profile to be set at the Charge Point.
-	CsChargingProfiles types.ChargingProfileInput
+	// Required: The charging profile to be set at the Charge Point. Build
+	// it with types.NewChargingProfile.
+	CsChargingProfiles types.ChargingProfile
 }
 
 // ReqMessage represents an OCPP 1.6 SetChargingProfile.req message.
@@ -31,7 +33,7 @@ type ReqMessage struct {
 // Req creates a SetChargingProfile.req message from the given input.
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
-//   - ConnectorId is negative or exceeds 2147483647
+//   - ConnectorId is outside the signed 32-bit range
 //   - CsChargingProfiles is invalid
 func Req(input ReqInput) (ReqMessage, error) {
 	var errs []error
@@ -41,11 +43,9 @@ func Req(input ReqInput) (ReqMessage, error) {
 		errs = append(errs, fmt.Errorf("connectorId: %w", err))
 	}
 
-	csChargingProfiles, err := types.NewChargingProfile(
-		input.CsChargingProfiles,
-	)
+	err = check.ChargingProfile(input.CsChargingProfiles)
 	if err != nil {
-		errs = append(errs, fmt.Errorf("csChargingProfiles: %w", err))
+		errs = append(errs, check.InField("csChargingProfiles", err))
 	}
 
 	if len(errs) > errCountZero {
@@ -54,6 +54,6 @@ func Req(input ReqInput) (ReqMessage, error) {
 
 	return ReqMessage{
 		ConnectorId:        connectorId,
-		CsChargingProfiles: csChargingProfiles,
+		CsChargingProfiles: input.CsChargingProfiles,
 	}, nil
 }

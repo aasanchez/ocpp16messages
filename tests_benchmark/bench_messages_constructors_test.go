@@ -10,6 +10,7 @@ import (
 	dt "github.com/aasanchez/ocpp16messages/datatransfer"
 	gcs "github.com/aasanchez/ocpp16messages/getcompositeschedule"
 	gconf "github.com/aasanchez/ocpp16messages/getconfiguration"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	sll "github.com/aasanchez/ocpp16messages/sendlocallist"
 	scp "github.com/aasanchez/ocpp16messages/setchargingprofile"
 	tm "github.com/aasanchez/ocpp16messages/triggermessage"
@@ -117,7 +118,7 @@ func BenchmarkDataTransferConf(b *testing.B) {
 func BenchmarkGetCompositeScheduleReq(b *testing.B) {
 	b.ReportAllocs()
 
-	unit := types.ChargingRateUnitWatts.String()
+	unit := types.ChargingRateUnitTypeW.String()
 	input := gcs.ReqInput{
 		ConnectorId:      0,
 		Duration:         60,
@@ -139,11 +140,11 @@ func BenchmarkGetCompositeScheduleConf_WithSchedule(b *testing.B) {
 
 	duration := 60
 	minChargingRate := 0.0
-	periods := []types.ChargingSchedulePeriodInput{{StartPeriod: 0, Limit: 16}}
+	periods := []testutil.ChargingSchedulePeriodInput{{StartPeriod: 0, Limit: 16}}
 
-	chargingScheduleInput := types.ChargingScheduleInput{
+	chargingScheduleInput := testutil.ChargingScheduleInput{
 		Duration:               &duration,
-		ChargingRateUnit:       types.ChargingRateUnitWatts.String(),
+		ChargingRateUnit:       types.ChargingRateUnitTypeW.String(),
 		ChargingSchedulePeriod: periods,
 		MinChargingRate:        &minChargingRate,
 		StartSchedule:          &scheduleStart,
@@ -153,7 +154,7 @@ func BenchmarkGetCompositeScheduleConf_WithSchedule(b *testing.B) {
 		Status:           "Accepted",
 		ConnectorId:      &connectorId,
 		ScheduleStart:    &scheduleStart,
-		ChargingSchedule: &chargingScheduleInput,
+		ChargingSchedule: new(testutil.ChargingSchedule(chargingScheduleInput)),
 	}
 
 	for i := 0; i < b.N; i++ {
@@ -168,9 +169,9 @@ func BenchmarkGetConfigurationConf_ManyKeys(b *testing.B) {
 
 	value := "60"
 
-	var configurationKeys []types.KeyValueInput
+	var configurationKeys []testutil.KeyValueInput
 	for i := 0; i < 25; i++ {
-		configurationKeys = append(configurationKeys, types.KeyValueInput{
+		configurationKeys = append(configurationKeys, testutil.KeyValueInput{
 			Key:      "HeartbeatInterval",
 			Readonly: false,
 			Value:    &value,
@@ -183,7 +184,7 @@ func BenchmarkGetConfigurationConf_ManyKeys(b *testing.B) {
 	}
 
 	input := gconf.ConfInput{
-		ConfigurationKey: configurationKeys,
+		ConfigurationKey: testutil.KeyValues(configurationKeys),
 		UnknownKey:       unknownKeys,
 	}
 
@@ -197,14 +198,14 @@ func BenchmarkGetConfigurationConf_ManyKeys(b *testing.B) {
 func BenchmarkSendLocalListReq_ManyEntries(b *testing.B) {
 	b.ReportAllocs()
 
-	var entries []types.AuthorizationDataInput
+	var entries []testutil.AuthorizationDataInput
 	for i := 0; i < 25; i++ {
-		entries = append(entries, types.AuthorizationDataInput{IDTag: "TAG-1"})
+		entries = append(entries, testutil.AuthorizationDataInput{IdTag: "TAG-1"})
 	}
 
 	input := sll.ReqInput{
 		ListVersion:            1,
-		LocalAuthorizationList: entries,
+		LocalAuthorizationList: testutil.AuthorizationDataList(entries),
 		UpdateType:             types.UpdateTypeFull.String(),
 	}
 
@@ -221,22 +222,22 @@ func BenchmarkSetChargingProfileReq(b *testing.B) {
 	duration := 60
 	scheduleStart := sampleTimestamp
 	minChargingRate := 0.0
-	periods := []types.ChargingSchedulePeriodInput{{StartPeriod: 0, Limit: 16}}
+	periods := []testutil.ChargingSchedulePeriodInput{{StartPeriod: 0, Limit: 16}}
 
-	scheduleInput := types.ChargingScheduleInput{
+	scheduleInput := testutil.ChargingScheduleInput{
 		Duration:               &duration,
-		ChargingRateUnit:       types.ChargingRateUnitWatts.String(),
+		ChargingRateUnit:       types.ChargingRateUnitTypeW.String(),
 		ChargingSchedulePeriod: periods,
 		MinChargingRate:        &minChargingRate,
 		StartSchedule:          &scheduleStart,
 	}
 
-	profileInput := types.ChargingProfileInput{
-		ChargingProfileID:      1,
-		TransactionID:          nil,
+	profileInput := testutil.ChargingProfileInput{
+		ChargingProfileId:      1,
+		TransactionId:          nil,
 		StackLevel:             0,
-		ChargingProfilePurpose: types.ChargingProfilePurposeTxProfile.String(),
-		ChargingProfileKind:    types.ChargingProfileKindAbsolute.String(),
+		ChargingProfilePurpose: types.ChargingProfilePurposeTypeTxProfile.String(),
+		ChargingProfileKind:    types.ChargingProfileKindTypeAbsolute.String(),
 		RecurrencyKind:         nil,
 		ValidFrom:              nil,
 		ValidTo:                nil,
@@ -245,7 +246,7 @@ func BenchmarkSetChargingProfileReq(b *testing.B) {
 
 	input := scp.ReqInput{
 		ConnectorId:        0,
-		CsChargingProfiles: profileInput,
+		CsChargingProfiles: testutil.ChargingProfile(profileInput),
 	}
 
 	for i := 0; i < b.N; i++ {

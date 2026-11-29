@@ -12,9 +12,10 @@ import (
 type ReqInput struct {
 	// Required: Version number of the local authorization list.
 	ListVersion int
-	// Optional: Authorization data entries to update.
+	// Optional: Authorization data entries to update. Build each entry
+	// with types.NewAuthorizationData.
 	// When empty with Full updateType, the local list is cleared.
-	LocalAuthorizationList []types.AuthorizationDataInput
+	LocalAuthorizationList []types.AuthorizationData
 	// Required: Type of update ("Full" or "Differential").
 	UpdateType string
 }
@@ -36,9 +37,8 @@ type reqValidation struct {
 // Req creates a SendLocalList.req message from the given input.
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
-//   - ListVersion is negative
+//   - ListVersion is outside the signed 32-bit range
 //   - UpdateType is not a valid value
-//   - Any AuthorizationData entry is invalid
 func Req(input ReqInput) (ReqMessage, error) {
 	validated, errs := validateReqInput(input)
 
@@ -72,9 +72,8 @@ func validateReqInput(input ReqInput) (reqValidation, []error) {
 		errs,
 	)
 
-	validated.localAuthorizationList, errs = validateReqAuthorizationList(
+	validated.localAuthorizationList = copyAuthorizationList(
 		input.LocalAuthorizationList,
-		errs,
 	)
 
 	return validated, errs
@@ -88,7 +87,7 @@ func validateReqListVersion(
 	if err != nil {
 		return types.Integer{}, append(
 			errs,
-			fmt.Errorf("ListVersion: %w", err),
+			fmt.Errorf("listVersion: %w", err),
 		)
 	}
 
@@ -104,41 +103,23 @@ func validateReqUpdateType(
 	if !updateTypeVal.IsValid() {
 		return "", append(
 			errs,
-			fmt.Errorf("UpdateType: %w", types.ErrInvalidValue),
+			fmt.Errorf("updateType: %w", types.ErrInvalidValue),
 		)
 	}
 
 	return updateTypeVal, errs
 }
 
-const authListLenZero = 0
-
-func validateReqAuthorizationList(
-	authList []types.AuthorizationDataInput,
-	errs []error,
-) ([]types.AuthorizationData, []error) {
+// copyAuthorizationList returns a copy of authList, so the message does not
+// share its backing array with the caller. A value of types.AuthorizationData
+// always holds valid fields: NewAuthorizationData checks them, and the zero
+// value (an empty idTag and no idTagInfo) is also valid.
+func copyAuthorizationList(
+	authList []types.AuthorizationData,
+) []types.AuthorizationData {
 	if authList == nil {
-		return nil, errs
+		return nil
 	}
 
-	if len(authList) == authListLenZero {
-		return []types.AuthorizationData{}, errs
-	}
-
-	var validEntries []types.AuthorizationData
-
-	for i, entry := range authList {
-		authData, err := types.NewAuthorizationData(entry)
-		if err != nil {
-			errs = append(errs, fmt.Errorf(
-				"localAuthorizationList[%d]: %w",
-				i,
-				err,
-			))
-		} else {
-			validEntries = append(validEntries, authData)
-		}
-	}
-
-	return validEntries, errs
+	return append([]types.AuthorizationData{}, authList...)
 }

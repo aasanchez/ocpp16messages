@@ -91,28 +91,45 @@ func ExampleReq_withReason() {
 
 // ExampleReq_withTransactionData shows including meter values in the request.
 func ExampleReq_withTransactionData() {
+	timestamp, err := types.NewDateTime(exampleTimestamp)
+	if err != nil {
+		fmt.Println(exampleReqErrorLabel, err)
+
+		return
+	}
+
+	sampledValue, err := types.NewSampledValue(types.SampledValueFields{
+		Value:     "50000",
+		Context:   nil,
+		Format:    nil,
+		Measurand: nil,
+		Phase:     nil,
+		Location:  nil,
+		Unit:      nil,
+	})
+	if err != nil {
+		fmt.Println(exampleReqErrorLabel, err)
+
+		return
+	}
+
+	meterValue, err := types.NewMeterValue(types.MeterValueFields{
+		Timestamp:    timestamp,
+		SampledValue: []types.SampledValue{sampledValue},
+	})
+	if err != nil {
+		fmt.Println(exampleReqErrorLabel, err)
+
+		return
+	}
+
 	req, err := stoptransaction.Req(stoptransaction.ReqInput{
-		TransactionId: exampleTxId,
-		IdTag:         nil,
-		MeterStop:     exampleMeterStop,
-		Timestamp:     exampleTimestamp,
-		Reason:        nil,
-		TransactionData: []types.MeterValueInput{
-			{
-				Timestamp: exampleTimestamp,
-				SampledValue: []types.SampledValueInput{
-					{
-						Value:     "50000",
-						Context:   nil,
-						Format:    nil,
-						Measurand: nil,
-						Phase:     nil,
-						Location:  nil,
-						Unit:      nil,
-					},
-				},
-			},
-		},
+		TransactionId:   exampleTxId,
+		IdTag:           nil,
+		MeterStop:       exampleMeterStop,
+		Timestamp:       exampleTimestamp,
+		Reason:          nil,
+		TransactionData: []types.MeterValue{meterValue},
 	})
 	if err != nil {
 		fmt.Println(exampleReqErrorLabel, err)

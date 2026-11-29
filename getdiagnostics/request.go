@@ -39,9 +39,10 @@ type ReqMessage struct {
 // Req creates a GetDiagnostics.req message from the given input.
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
-//   - Location is empty or exceeds 255 characters
-//   - Retries (if provided) is negative or exceeds 2147483647
-//   - RetryInterval (if provided) is negative or exceeds 2147483647
+//   - Location exceeds 255 characters or contains characters that are not
+//     printable ASCII
+//   - Retries (if provided) is outside the signed 32-bit range
+//   - RetryInterval (if provided) is outside the signed 32-bit range
 //   - StartTime (if provided) is not a valid RFC3339 timestamp
 //   - StopTime (if provided) is not a valid RFC3339 timestamp
 func Req(input ReqInput) (ReqMessage, error) {

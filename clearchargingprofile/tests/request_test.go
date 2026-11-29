@@ -167,7 +167,7 @@ func TestReq_Valid_WithPurpose_ChargePointMaxProfile(t *testing.T) {
 		t.Fatal(purposeNotNil)
 	}
 
-	expected := types.ChargingProfilePurposeChargePointMaxProfile
+	expected := types.ChargingProfilePurposeTypeChargePointMaxProfile
 	if *req.ChargingProfilePurpose != expected {
 		t.Errorf(testutil.ErrorMismatch, expected, *req.ChargingProfilePurpose)
 	}
@@ -190,7 +190,7 @@ func TestReq_Valid_WithPurpose_TxDefaultProfile(t *testing.T) {
 		t.Fatal(purposeNotNil)
 	}
 
-	expected := types.ChargingProfilePurposeTxDefaultProfile
+	expected := types.ChargingProfilePurposeTypeTxDefaultProfile
 	if *req.ChargingProfilePurpose != expected {
 		t.Errorf(testutil.ErrorMismatch, expected, *req.ChargingProfilePurpose)
 	}
@@ -213,7 +213,7 @@ func TestReq_Valid_WithPurpose_TxProfile(t *testing.T) {
 		t.Fatal(purposeNotNil)
 	}
 
-	expected := types.ChargingProfilePurposeTxProfile
+	expected := types.ChargingProfilePurposeTypeTxProfile
 	if *req.ChargingProfilePurpose != expected {
 		t.Errorf(testutil.ErrorMismatch, expected, *req.ChargingProfilePurpose)
 	}
@@ -294,7 +294,8 @@ func TestReq_Valid_AllFields_Purpose(t *testing.T) {
 		t.Fatal(purposeNotNil)
 	}
 
-	if *req.ChargingProfilePurpose != types.ChargingProfilePurposeTxProfile {
+	wantPurpose := types.ChargingProfilePurposeTypeTxProfile
+	if *req.ChargingProfilePurpose != wantPurpose {
 		t.Error("ChargingProfilePurpose mismatch")
 	}
 }
@@ -317,7 +318,9 @@ func TestReq_Valid_AllFields_StackLevel(t *testing.T) {
 	}
 }
 
-func TestReq_Invalid_NegativeId(t *testing.T) {
+// The spec gives this field the type integer with no other rule, so a
+// negative value is valid.
+func TestReq_Valid_NegativeId(t *testing.T) {
 	t.Parallel()
 
 	_, err := ccp.Req(ccp.ReqInput{
@@ -326,12 +329,8 @@ func TestReq_Invalid_NegativeId(t *testing.T) {
 		ChargingProfilePurpose: nil,
 		StackLevel:             nil,
 	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "negative Id")
-	}
-
-	if !strings.Contains(err.Error(), errId) {
-		t.Errorf(testutil.ErrorWantContains, err, errId)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -353,7 +352,9 @@ func TestReq_Invalid_IdExceedsMax(t *testing.T) {
 	}
 }
 
-func TestReq_Invalid_NegativeConnectorId(t *testing.T) {
+// The spec gives this field the type integer with no other rule, so a
+// negative value is valid.
+func TestReq_Valid_NegativeConnectorId(t *testing.T) {
 	t.Parallel()
 
 	_, err := ccp.Req(ccp.ReqInput{
@@ -362,12 +363,8 @@ func TestReq_Invalid_NegativeConnectorId(t *testing.T) {
 		ChargingProfilePurpose: nil,
 		StackLevel:             nil,
 	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "negative ConnectorId")
-	}
-
-	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -443,7 +440,9 @@ func TestReq_Invalid_PurposeLowercase(t *testing.T) {
 	}
 }
 
-func TestReq_Invalid_NegativeStackLevel(t *testing.T) {
+// The spec gives this field the type integer with no other rule, so a
+// negative value is valid.
+func TestReq_Valid_NegativeStackLevel(t *testing.T) {
 	t.Parallel()
 
 	_, err := ccp.Req(ccp.ReqInput{
@@ -452,12 +451,8 @@ func TestReq_Invalid_NegativeStackLevel(t *testing.T) {
 		ChargingProfilePurpose: nil,
 		StackLevel:             new(valueNegative),
 	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "negative StackLevel")
-	}
-
-	if !strings.Contains(err.Error(), errStackLevel) {
-		t.Errorf(testutil.ErrorWantContains, err, errStackLevel)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -483,10 +478,10 @@ func TestReq_Invalid_MultipleErrors(t *testing.T) {
 	t.Parallel()
 
 	_, err := ccp.Req(ccp.ReqInput{
-		Id:                     new(valueNegative),
-		ConnectorId:            new(valueNegative),
+		Id:                     new(testutil.Int32Overflow),
+		ConnectorId:            new(testutil.Int32Overflow),
 		ChargingProfilePurpose: new("Invalid"),
-		StackLevel:             new(valueNegative),
+		StackLevel:             new(testutil.Int32Overflow),
 	})
 	if err == nil {
 		t.Errorf(testutil.ErrorWantNil, "multiple invalid fields")

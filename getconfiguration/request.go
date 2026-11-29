@@ -28,8 +28,8 @@ type ReqMessage struct {
 // Req creates a GetConfiguration.req message from the given input.
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
-//   - Any key in the list is empty, exceeds 50 characters, or contains invalid
-//     chars
+//   - Any key in the list exceeds 50 characters or contains characters that
+//     are not printable ASCII
 func Req(input ReqInput) (ReqMessage, error) {
 	if len(input.Key) == errCountZero {
 		return ReqMessage{Key: nil}, nil

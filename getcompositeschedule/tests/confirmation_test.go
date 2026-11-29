@@ -163,19 +163,21 @@ func TestConf_Valid_WithChargingSchedule(t *testing.T) {
 		Status:        "Accepted",
 		ConnectorId:   nil,
 		ScheduleStart: nil,
-		ChargingSchedule: &types.ChargingScheduleInput{
-			Duration:         nil,
-			ChargingRateUnit: "W",
-			ChargingSchedulePeriod: []types.ChargingSchedulePeriodInput{
-				{
-					StartPeriod:  valueZero,
-					Limit:        limitConfValue,
-					NumberPhases: nil,
+		ChargingSchedule: new(
+			testutil.ChargingSchedule(testutil.ChargingScheduleInput{
+				Duration:         nil,
+				ChargingRateUnit: "W",
+				ChargingSchedulePeriod: []testutil.ChargingSchedulePeriodInput{
+					{
+						StartPeriod:  valueZero,
+						Limit:        limitConfValue,
+						NumberPhases: nil,
+					},
 				},
-			},
-			MinChargingRate: nil,
-			StartSchedule:   nil,
-		},
+				MinChargingRate: nil,
+				StartSchedule:   nil,
+			}),
+		),
 	})
 	if err != nil {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
@@ -185,10 +187,10 @@ func TestConf_Valid_WithChargingSchedule(t *testing.T) {
 		t.Fatal(chargingScheduleNotNil)
 	}
 
-	if conf.ChargingSchedule.ChargingRateUnit() != types.ChargingRateUnitWatts {
+	if conf.ChargingSchedule.ChargingRateUnit() != types.ChargingRateUnitTypeW {
 		t.Errorf(
 			testutil.ErrorMismatch,
-			types.ChargingRateUnitWatts,
+			types.ChargingRateUnitTypeW,
 			conf.ChargingSchedule.ChargingRateUnit(),
 		)
 	}
@@ -204,19 +206,21 @@ func TestConf_Valid_WithAllFields(t *testing.T) {
 		Status:        "Accepted",
 		ConnectorId:   new(valueOne),
 		ScheduleStart: &scheduleStart,
-		ChargingSchedule: &types.ChargingScheduleInput{
-			Duration:         &duration,
-			ChargingRateUnit: "A",
-			ChargingSchedulePeriod: []types.ChargingSchedulePeriodInput{
-				{
-					StartPeriod:  valueZero,
-					Limit:        limitConfValue,
-					NumberPhases: nil,
+		ChargingSchedule: new(
+			testutil.ChargingSchedule(testutil.ChargingScheduleInput{
+				Duration:         &duration,
+				ChargingRateUnit: "A",
+				ChargingSchedulePeriod: []testutil.ChargingSchedulePeriodInput{
+					{
+						StartPeriod:  valueZero,
+						Limit:        limitConfValue,
+						NumberPhases: nil,
+					},
 				},
-			},
-			MinChargingRate: nil,
-			StartSchedule:   nil,
-		},
+				MinChargingRate: nil,
+				StartSchedule:   nil,
+			}),
+		),
 	})
 	if err != nil {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
@@ -297,7 +301,9 @@ func TestConf_Invalid_LowercaseStatus(t *testing.T) {
 	}
 }
 
-func TestConf_Invalid_NegativeConnectorId(t *testing.T) {
+// The spec gives this field the type integer with no other rule, so a
+// negative value is valid.
+func TestConf_Valid_NegativeConnectorId(t *testing.T) {
 	t.Parallel()
 
 	_, err := gcs.Conf(gcs.ConfInput{
@@ -306,12 +312,8 @@ func TestConf_Invalid_NegativeConnectorId(t *testing.T) {
 		ScheduleStart:    nil,
 		ChargingSchedule: nil,
 	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "negative ConnectorId")
-	}
-
-	if !strings.Contains(err.Error(), errConnectorIdConf) {
-		t.Errorf(testutil.ErrorWantContains, err, errConnectorIdConf)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -353,23 +355,19 @@ func TestConf_Invalid_InvalidScheduleStart(t *testing.T) {
 	}
 }
 
+// The zero value of types.ChargingSchedule has no chargingRateUnit and no
+// chargingSchedulePeriod, so the message rejects it.
 func TestConf_Invalid_InvalidChargingSchedule(t *testing.T) {
 	t.Parallel()
 
 	_, err := gcs.Conf(gcs.ConfInput{
-		Status:        "Accepted",
-		ConnectorId:   nil,
-		ScheduleStart: nil,
-		ChargingSchedule: &types.ChargingScheduleInput{
-			Duration:               nil,
-			ChargingRateUnit:       "X",
-			ChargingSchedulePeriod: []types.ChargingSchedulePeriodInput{},
-			MinChargingRate:        nil,
-			StartSchedule:          nil,
-		},
+		Status:           "Accepted",
+		ConnectorId:      nil,
+		ScheduleStart:    nil,
+		ChargingSchedule: &types.ChargingSchedule{},
 	})
 	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "invalid chargingSchedule")
+		t.Fatal("Conf() error = nil, want error for zero chargingSchedule")
 	}
 
 	if !strings.Contains(err.Error(), errChargingSchedule) {
@@ -383,16 +381,10 @@ func TestConf_Invalid_MultipleErrors(t *testing.T) {
 	scheduleStart := invalidTimestamp
 
 	_, err := gcs.Conf(gcs.ConfInput{
-		Status:        "Invalid",
-		ConnectorId:   new(valueNegative),
-		ScheduleStart: &scheduleStart,
-		ChargingSchedule: &types.ChargingScheduleInput{
-			Duration:               nil,
-			ChargingRateUnit:       "X",
-			ChargingSchedulePeriod: []types.ChargingSchedulePeriodInput{},
-			MinChargingRate:        nil,
-			StartSchedule:          nil,
-		},
+		Status:           "Invalid",
+		ConnectorId:      new(testutil.Int32Overflow),
+		ScheduleStart:    &scheduleStart,
+		ChargingSchedule: &types.ChargingSchedule{},
 	})
 	if err == nil {
 		t.Errorf(testutil.ErrorWantNil, "multiple invalid fields")

@@ -26,10 +26,10 @@ func FuzzBootNotificationReq(f *testing.F) {
 		hasFirmwareVersion bool,
 		firmwareVersion string,
 	) {
-		if len(vendor) > maxFuzzStringLen ||
-			len(model) > maxFuzzStringLen ||
-			len(chargePointSerialNumber) > maxFuzzStringLen ||
-			len(firmwareVersion) > maxFuzzStringLen {
+		if len(vendor) > maxFuzzLen ||
+			len(model) > maxFuzzLen ||
+			len(chargePointSerialNumber) > maxFuzzLen ||
+			len(firmwareVersion) > maxFuzzLen {
 			t.Skip()
 		}
 
@@ -65,14 +65,6 @@ func FuzzBootNotificationReq(f *testing.F) {
 			return
 		}
 
-		if vendor == "" {
-			t.Fatal("Req succeeded with empty ChargePointVendor")
-		}
-
-		if model == "" {
-			t.Fatal("Req succeeded with empty ChargePointModel")
-		}
-
 		if req.ChargePointVendor.String() != vendor {
 			t.Fatalf(
 				"ChargePointVendor = %q, want %q",
@@ -93,9 +85,6 @@ func FuzzBootNotificationReq(f *testing.F) {
 			if req.ChargePointSerialNumber == nil {
 				t.Fatal("ChargePointSerialNumber = nil, want non-nil")
 			}
-			if chargePointSerialNumber == "" {
-				t.Fatal("Req succeeded with empty ChargePointSerialNumber")
-			}
 			if req.ChargePointSerialNumber.String() != chargePointSerialNumber {
 				t.Fatalf(
 					"ChargePointSerialNumber = %q, want %q",
@@ -110,9 +99,6 @@ func FuzzBootNotificationReq(f *testing.F) {
 		if hasFirmwareVersion {
 			if req.FirmwareVersion == nil {
 				t.Fatal("FirmwareVersion = nil, want non-nil")
-			}
-			if firmwareVersion == "" {
-				t.Fatal("Req succeeded with empty FirmwareVersion")
 			}
 			if req.FirmwareVersion.String() != firmwareVersion {
 				t.Fatalf(

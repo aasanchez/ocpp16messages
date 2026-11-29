@@ -29,9 +29,9 @@ func FuzzReserveNowReq(f *testing.F) {
 		hasParentIdTag bool,
 		parentIdTag string,
 	) {
-		if len(idTag) > maxFuzzStringLen ||
-			len(expiryDate) > maxFuzzStringLen ||
-			len(parentIdTag) > maxFuzzStringLen {
+		if len(idTag) > maxFuzzLen ||
+			len(expiryDate) > maxFuzzLen ||
+			len(parentIdTag) > maxFuzzLen {
 			t.Skip()
 		}
 
@@ -58,7 +58,7 @@ func FuzzReserveNowReq(f *testing.F) {
 			return
 		}
 
-		if reservationId < 0 || reservationId > math.MaxInt32 {
+		if reservationId < math.MinInt32 || reservationId > math.MaxInt32 {
 			t.Fatalf("Req succeeded with reservationId=%d", reservationId)
 		}
 
@@ -66,11 +66,7 @@ func FuzzReserveNowReq(f *testing.F) {
 			t.Fatalf("Req succeeded with connectorId=%d", connectorId)
 		}
 
-		if idTag == "" {
-			t.Fatal("Req succeeded with empty IdTag")
-		}
-
-		if req.ReservationId.Value() != uint32(reservationId) {
+		if req.ReservationId.Value() != int32(reservationId) {
 			t.Fatalf(
 				"ReservationId = %d, want %d",
 				req.ReservationId.Value(),
@@ -78,7 +74,7 @@ func FuzzReserveNowReq(f *testing.F) {
 			)
 		}
 
-		if req.ConnectorId.Value() != uint32(connectorId) {
+		if req.ConnectorId.Value() != int32(connectorId) {
 			t.Fatalf("ConnectorId = %d, want %d", req.ConnectorId.Value(), connectorId)
 		}
 
@@ -96,9 +92,6 @@ func FuzzReserveNowReq(f *testing.F) {
 		if hasParentIdTag {
 			if req.ParentIdTag == nil {
 				t.Fatal("ParentIdTag = nil, want non-nil")
-			}
-			if parentIdTag == "" {
-				t.Fatal("Req succeeded with empty ParentIdTag")
 			}
 			if req.ParentIdTag.String() != parentIdTag {
 				t.Fatalf(

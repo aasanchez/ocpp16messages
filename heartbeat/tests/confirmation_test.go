@@ -61,14 +61,21 @@ func TestConf_InvalidCurrentTime(t *testing.T) {
 	}
 }
 
+// DateTime accepts any time zone offset and stores the value in UTC
+// (sections 3.14 and 3.15).
 func TestConf_CurrentTimeNormalizesToUTC(t *testing.T) {
 	t.Parallel()
 
-	_, err := heartbeat.Conf(heartbeat.ConfInput{
+	conf, err := heartbeat.Conf(heartbeat.ConfInput{
 		CurrentTime: "2025-01-15T12:30:00+02:00",
 	})
-	if err == nil {
-		t.Error("Conf() error = nil, want error for non-UTC currentTime")
+	if err != nil {
+		t.Fatalf(testutil.ErrorUnexpectedError, err)
+	}
+
+	const want = "2025-01-15T10:30:00Z"
+	if got := conf.CurrentTime.String(); got != want {
+		t.Errorf("CurrentTime = %q, want %q", got, want)
 	}
 }
 

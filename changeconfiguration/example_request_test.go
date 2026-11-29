@@ -31,34 +31,6 @@ func ExampleReq() {
 	// Value: 900
 }
 
-// ExampleReq_emptyValue demonstrates the error returned when
-// an empty value is provided.
-func ExampleReq_emptyValue() {
-	_, err := changeconfiguration.Req(changeconfiguration.ReqInput{
-		Key:   "AuthorizationKey",
-		Value: "",
-	})
-	if err != nil {
-		fmt.Println("Error: invalid value")
-	}
-	// Output:
-	// Error: invalid value
-}
-
-// ExampleReq_emptyKey demonstrates the error returned when
-// an empty key is provided.
-func ExampleReq_emptyKey() {
-	_, err := changeconfiguration.Req(changeconfiguration.ReqInput{
-		Key:   "",
-		Value: "900",
-	})
-	if err != nil {
-		fmt.Println("Error: invalid key")
-	}
-	// Output:
-	// Error: invalid key
-}
-
 // ExampleReq_keyTooLong demonstrates the error returned when
 // the key exceeds 50 characters.
 func ExampleReq_keyTooLong() {

@@ -24,14 +24,3 @@ func ExampleReq() {
 	// Output:
 	// TransactionId: 12345
 }
-
-// ExampleReq_negativeTransactionId demonstrates the error returned when
-// a negative transactionId is provided.
-func ExampleReq_negativeTransactionId() {
-	_, err := rst.Req(rst.ReqInput{TransactionId: exampleTransactionIdNeg})
-	if err != nil {
-		fmt.Println("transactionId: invalid value")
-	}
-	// Output:
-	// transactionId: invalid value
-}

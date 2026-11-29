@@ -3,12 +3,17 @@ package unlockconnector
 import (
 	"fmt"
 
+	"github.com/aasanchez/ocpp16messages/internal/check"
 	types "github.com/aasanchez/ocpp16types"
 )
 
+// Rules of chapter 6 that this file checks.
 const (
-	// connectorIdMinValue is the minimum valid connectorId (must be > 0).
-	connectorIdMinValue = 0
+	// sectionReq is the section of UnlockConnector.req in OCPP 1.6.
+	sectionReq = "6.53"
+	// ruleConnectorId is the spec text of the connectorId rule in section
+	// 6.53.
+	ruleConnectorId = "integer connectorId > 0"
 )
 
 // ReqInput represents the raw input data for creating an UnlockConnector.req
@@ -25,20 +30,22 @@ type ReqMessage struct {
 
 // Req creates an UnlockConnector.req message from the given input.
 // It validates all fields and returns an error if:
-//   - ConnectorId is zero, negative, or exceeds 2147483647
+//   - ConnectorId is outside the signed 32-bit range
+//   - ConnectorId is 0 or negative (section 6.53: "integer connectorId > 0")
 //
 // Note: ConnectorId must be > 0 because connector 0 refers to the Charge Point
 // itself, not a physical connector.
 func Req(input ReqInput) (ReqMessage, error) {
-	if input.ConnectorId <= connectorIdMinValue {
-		return ReqMessage{}, fmt.Errorf(
-			"connectorId: %w", types.ErrInvalidValue,
-		)
-	}
-
 	connectorId, err := types.NewInteger(input.ConnectorId)
 	if err != nil {
 		return ReqMessage{}, fmt.Errorf("connectorId: %w", err)
+	}
+
+	err = check.AboveZero(
+		"connectorId", connectorId, ruleConnectorId, sectionReq,
+	)
+	if err != nil {
+		return ReqMessage{}, err
 	}
 
 	return ReqMessage{
