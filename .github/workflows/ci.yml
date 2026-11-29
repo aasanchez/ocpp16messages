@@ -262,36 +262,86 @@ jobs:
       - name: Install apidiff
         run: go install golang.org/x/exp/cmd/apidiff@latest
 
-      - name: Compare against latest tag
+      - name: Compare against the base commit
         shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          MODULE: github.com/aasanchez/ocpp16messages
         run: |
           set -euo pipefail
 
-          latest_tag="$(git tag --list 'v[0-9]*' --sort=-version:refname | head -n 1)"
-          if [[ -z "${latest_tag}" ]]; then
-            echo "::notice::No version tags found; skipping apidiff."
+          # A pull request is compared with the commit it branches from. A
+          # push is compared with the commit it replaces. The first push of
+          # a branch is compared with the point where it leaves main. The
+          # latest tag is the last fallback.
+          zero_sha="0000000000000000000000000000000000000000"
+          base=""
+          title=""
+          if [[ "${EVENT_NAME}" == "pull_request" ]]; then
+            base="$(git merge-base "${PR_BASE_SHA}" HEAD)"
+            title="${PR_TITLE}"
+          elif [[ -n "${PUSH_BEFORE}" && "${PUSH_BEFORE}" != "${zero_sha}" ]] \
+            && git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+            base="${PUSH_BEFORE}"
+          elif git rev-parse --verify --quiet origin/main >/dev/null; then
+            base="$(git merge-base origin/main HEAD)"
+          else
+            base="$(git tag --list 'v[0-9]*' --sort=-version:refname | head -n 1)"
+          fi
+
+          if [[ -z "${base}" ]]; then
+            echo "::notice::No base commit or version tag found; skipping apidiff."
             exit 0
           fi
 
-          echo "::notice::Comparing API against ${latest_tag}"
+          echo "::notice::Comparing the public API with ${base}"
 
           worktree="$(mktemp -d)"
           trap 'git worktree remove --force "${worktree}" >/dev/null 2>&1 || true' EXIT
-          git worktree add "${worktree}" "${latest_tag}" >/dev/null
+          git worktree add --detach "${worktree}" "${base}" >/dev/null
 
-          # Download modules for both old and new versions
-          (cd "${worktree}" && GOWORK=off go mod download)
+          # apidiff loads packages from the current module, so write the
+          # old API to an export file from inside the old worktree.
+          (cd "${worktree}" && GOWORK=off go mod download \
+            && GOWORK=off apidiff -m -w "${RUNNER_TEMP}/old.exp" "${MODULE}")
           GOWORK=off go mod download
 
-          GOWORK=off apidiff -incompatible -m "${worktree}" "${GITHUB_WORKSPACE}" \
-            | tee reports/apidiff.txt
+          GOWORK=off apidiff -m -incompatible "${RUNNER_TEMP}/old.exp" "${MODULE}" \
+            > "${RUNNER_TEMP}/apidiff.raw"
+          grep -v '^Ignoring internal package' "${RUNNER_TEMP}/apidiff.raw" \
+            > reports/apidiff.txt || true
+          cat reports/apidiff.txt
 
-          if [[ -s reports/apidiff.txt ]]; then
-            echo "::error::Incompatible public API changes detected vs ${latest_tag}"
-            exit 1
+          if [[ ! -s reports/apidiff.txt ]]; then
+            echo "::notice::No incompatible public API changes detected."
+            exit 0
           fi
 
-          echo "::notice::No incompatible public API changes detected."
+          # A change that declares itself breaking passes with a notice. It
+          # does so in the Conventional Commits form: "type!:" in the pull
+          # request title or in a commit subject, or a "BREAKING CHANGE:"
+          # footer in a commit message.
+          breaking_subject='^[a-z]+(\([^)]*\))?!: '
+          declared=false
+          while IFS= read -r subject; do
+            if [[ "${subject}" =~ ${breaking_subject} ]]; then
+              declared=true
+            fi
+          done < <(printf '%s\n' "${title}"; git log --format='%s' "${base}..HEAD")
+          if git log --format='%B' "${base}..HEAD" | grep -q '^BREAKING CHANGE: '; then
+            declared=true
+          fi
+
+          if [[ "${declared}" == true ]]; then
+            echo "::notice::Incompatible public API changes vs ${base}, declared as breaking."
+            exit 0
+          fi
+
+          echo "::error::Incompatible public API changes vs ${base}. Mark the change as breaking (type!:) or keep the API compatible."
+          exit 1
 
   required:
     name: Required checks
