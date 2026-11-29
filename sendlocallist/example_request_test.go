@@ -15,19 +15,38 @@ const (
 // ExampleReq demonstrates creating a valid SendLocalList.req message
 // with a full list replacement.
 func ExampleReq() {
+	idTag, err := types.NewCiString20Type("RFID12345")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	idTagInfo, err := types.NewIdTagInfo(types.IdTagInfoFields{
+		Status:      types.AuthorizationStatusAccepted,
+		ExpiryDate:  nil,
+		ParentIdTag: nil,
+	})
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	entry, err := types.NewAuthorizationData(types.AuthorizationDataFields{
+		IdTag:     types.NewIdToken(idTag),
+		IdTagInfo: &idTagInfo,
+	})
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
 	req, err := sendlocallist.Req(sendlocallist.ReqInput{
-		ListVersion: 1,
-		LocalAuthorizationList: []types.AuthorizationDataInput{
-			{
-				IDTag: "RFID12345",
-				IDTagInfo: &types.IDTagInfoInput{
-					Status:      "Accepted",
-					ExpiryDate:  nil,
-					ParentIDTag: nil,
-				},
-			},
-		},
-		UpdateType: "Full",
+		ListVersion:            1,
+		LocalAuthorizationList: []types.AuthorizationData{entry},
+		UpdateType:             "Full",
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -47,15 +66,27 @@ func ExampleReq() {
 // ExampleReq_differential demonstrates creating a SendLocalList.req message
 // with a differential update.
 func ExampleReq_differential() {
+	idTag, err := types.NewCiString20Type("RFID99999")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	entry, err := types.NewAuthorizationData(types.AuthorizationDataFields{
+		IdTag:     types.NewIdToken(idTag),
+		IdTagInfo: nil,
+	})
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
 	req, err := sendlocallist.Req(sendlocallist.ReqInput{
-		ListVersion: 2,
-		LocalAuthorizationList: []types.AuthorizationDataInput{
-			{
-				IDTag:     "RFID99999",
-				IDTagInfo: nil,
-			},
-		},
-		UpdateType: "Differential",
+		ListVersion:            2,
+		LocalAuthorizationList: []types.AuthorizationData{entry},
+		UpdateType:             "Differential",
 	})
 	if err != nil {
 		fmt.Println(err)

@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	mv "github.com/aasanchez/ocpp16messages/metervalues"
-	types "github.com/aasanchez/ocpp16types"
 )
 
 const (
@@ -18,8 +18,8 @@ const (
 func TestRace_MeterValuesSingleReq(t *testing.T) {
 	t.Parallel()
 
-	sampledValues := []types.SampledValueInput{{Value: "100"}}
-	metervalues := []types.MeterValueInput{
+	sampledValues := []testutil.SampledValueInput{{Value: "100"}}
+	metervalues := []testutil.MeterValueInput{
 		{
 			Timestamp:    "2025-01-02T15:00:00Z",
 			SampledValue: sampledValues,
@@ -29,7 +29,7 @@ func TestRace_MeterValuesSingleReq(t *testing.T) {
 	runConcurrent(t, mvWorkers, mvIterations, func(_, _ int) error {
 		_, err := mv.Req(mv.ReqInput{
 			ConnectorId:   1,
-			MeterValue:    metervalues,
+			MeterValue:    testutil.MeterValues(metervalues),
 			TransactionId: nil,
 		})
 		if err != nil {

@@ -19,7 +19,7 @@ func FuzzGetDiagnosticsConf(f *testing.F) {
 	f.Add(true, "a")
 
 	f.Fuzz(func(t *testing.T, hasFileName bool, fileName string) {
-		if len(fileName) > maxFuzzStringLen {
+		if len(fileName) > maxFuzzLen {
 			t.Skip()
 		}
 
@@ -49,9 +49,6 @@ func FuzzGetDiagnosticsConf(f *testing.F) {
 		if hasFileName {
 			if conf.FileName == nil {
 				t.Fatal("FileName = nil, want non-nil")
-			}
-			if fileName == "" {
-				t.Fatal("Conf succeeded with empty FileName")
 			}
 			if conf.FileName.String() != fileName {
 				t.Fatalf("FileName = %q, want %q", conf.FileName.String(), fileName)

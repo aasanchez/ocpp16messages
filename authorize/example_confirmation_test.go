@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/authorize"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 const labelStatus = "Status:"
@@ -86,7 +87,7 @@ func ExampleConf_withParentIdTag() {
 	}
 
 	fmt.Println(labelStatus, conf.IdTagInfo.Status().String())
-	fmt.Println("ParentIdTag:", conf.IdTagInfo.ParentIDTag().String())
+	fmt.Println("ParentIdTag:", conf.IdTagInfo.ParentIdTag().String())
 	// Output:
 	// Status: Accepted
 	// ParentIdTag: PARENT-123
@@ -111,7 +112,7 @@ func ExampleConf_complete() {
 
 	fmt.Println(labelStatus, conf.IdTagInfo.Status().String())
 	fmt.Println("HasExpiryDate:", conf.IdTagInfo.ExpiryDate() != nil)
-	fmt.Println("ParentIdTag:", conf.IdTagInfo.ParentIDTag().String())
+	fmt.Println("ParentIdTag:", conf.IdTagInfo.ParentIdTag().String())
 	// Output:
 	// Status: Accepted
 	// HasExpiryDate: true
@@ -126,11 +127,11 @@ func ExampleConf_invalidStatus() {
 		ExpiryDate:  nil,
 		ParentIdTag: nil,
 	})
-	if err != nil {
-		fmt.Println(err)
+	for _, validationErr := range types.ValidationErrors(err) {
+		fmt.Println(validationErr.Field)
 	}
 	// Output:
-	// status: NewIDTagInfo: AuthorizationStatus: invalid value
+	// idTagInfo.status
 }
 
 // ExampleConf_multipleErrors demonstrates that all validation errors

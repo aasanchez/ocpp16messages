@@ -519,3 +519,24 @@ func TestReq_InvalidVendorErrorCode(t *testing.T) {
 		t.Errorf(testutil.ErrorWantContains, err, "vendorErrorCode")
 	}
 }
+
+func TestReq_ConnectorIdOutOfRange(t *testing.T) {
+	t.Parallel()
+
+	_, err := statusnotification.Req(statusnotification.ReqInput{
+		ConnectorId:     testutil.Int32Overflow,
+		ErrorCode:       testErrorCodeNoError,
+		Status:          testStatusAvailable,
+		Info:            nil,
+		Timestamp:       nil,
+		VendorId:        nil,
+		VendorErrorCode: nil,
+	})
+	if !errors.Is(err, types.ErrInvalidValue) {
+		t.Errorf(errWantInvalidValue, err)
+	}
+
+	if !strings.Contains(err.Error(), errFieldConnectorId) {
+		t.Errorf(testutil.ErrorWantContains, err, errFieldConnectorId)
+	}
+}

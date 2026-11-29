@@ -23,7 +23,7 @@ func FuzzTriggerMessageReq(f *testing.F) {
 		hasConnectorId bool,
 		connectorId int,
 	) {
-		if len(requestedMessage) > maxFuzzStringLen {
+		if len(requestedMessage) > maxFuzzLen {
 			t.Skip()
 		}
 
@@ -52,10 +52,10 @@ func FuzzTriggerMessageReq(f *testing.F) {
 			if req.ConnectorId == nil {
 				t.Fatal("ConnectorId = nil, want non-nil")
 			}
-			if connectorId < 0 || connectorId > math.MaxInt32 {
+			if connectorId <= 0 || connectorId > math.MaxInt32 {
 				t.Fatalf("Req succeeded with connectorId=%d", connectorId)
 			}
-			if got := req.ConnectorId.Value(); got != uint32(connectorId) {
+			if got := req.ConnectorId.Value(); got != int32(connectorId) {
 				t.Fatalf("ConnectorId = %d, want %d", got, connectorId)
 			}
 		} else if req.ConnectorId != nil {

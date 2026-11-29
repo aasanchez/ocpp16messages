@@ -19,14 +19,14 @@ type ConfInput struct {
 
 // ConfMessage represents an OCPP 1.6 GetLocalListVersion.conf message.
 type ConfMessage struct {
-	ListVersion types.ListVersionNumber
+	ListVersion types.Integer
 }
 
 // Conf creates a GetLocalListVersion.conf message from the given input.
 // It validates all fields and returns an error if:
-//   - ListVersion cannot be converted to a valid int32
+//   - ListVersion is outside the signed 32-bit range
 func Conf(input ConfInput) (ConfMessage, error) {
-	listVersion, err := types.NewListVersionNumber(input.ListVersion)
+	listVersion, err := types.NewInteger(input.ListVersion)
 	if err != nil {
 		return ConfMessage{}, fmt.Errorf("listVersion: %w", err)
 	}

@@ -1,13 +1,11 @@
 package datatransfer_test
 
 import (
-	"errors"
 	"strings"
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/datatransfer"
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	types "github.com/aasanchez/ocpp16types"
 )
 
 const (
@@ -16,7 +14,7 @@ const (
 	testValidData       = `{"key": "value"}`
 	errFieldVendorId    = "vendorId"
 	errFieldMessageId   = "messageId"
-	errExceedsMaxLength = "exceeds maximum length"
+	errExceedsMaxLength = "maximum length of"
 	vendorIdMaxPlusOne  = 256
 	messageIdMaxPlusOne = 51
 )
@@ -152,7 +150,9 @@ func TestReq_Valid_Complete(t *testing.T) {
 	}
 }
 
-func TestReq_EmptyVendorId(t *testing.T) {
+// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
+// v4.0 items 3.58 to 3.62), so the message accepts it.
+func TestReq_EmptyVendorIdAccepted(t *testing.T) {
 	t.Parallel()
 
 	_, err := datatransfer.Req(datatransfer.ReqInput{
@@ -160,12 +160,8 @@ func TestReq_EmptyVendorId(t *testing.T) {
 		MessageId: nil,
 		Data:      nil,
 	})
-	if err == nil {
-		t.Error("Req() error = nil, want error for empty vendorId")
-	}
-
-	if !errors.Is(err, types.ErrEmptyValue) {
-		t.Errorf(testutil.ErrorWrapping, err, types.ErrEmptyValue)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -210,7 +206,9 @@ func TestReq_VendorIdInvalidChars(t *testing.T) {
 	}
 }
 
-func TestReq_EmptyMessageId(t *testing.T) {
+// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
+// v4.0 items 3.58 to 3.62), so the message accepts it.
+func TestReq_EmptyMessageIdAccepted(t *testing.T) {
 	t.Parallel()
 
 	emptyMessageId := ""
@@ -220,12 +218,8 @@ func TestReq_EmptyMessageId(t *testing.T) {
 		MessageId: &emptyMessageId,
 		Data:      nil,
 	})
-	if err == nil {
-		t.Error("Req() error = nil, want error for empty messageId")
-	}
-
-	if !strings.Contains(err.Error(), errFieldMessageId) {
-		t.Errorf(testutil.ErrorWantContains, err, errFieldMessageId)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -275,10 +269,10 @@ func TestReq_MessageIdInvalidChars(t *testing.T) {
 func TestReq_MultipleErrors(t *testing.T) {
 	t.Parallel()
 
-	invalidMessageId := ""
+	invalidMessageId := testutil.NonPrintable
 
 	_, err := datatransfer.Req(datatransfer.ReqInput{
-		VendorId:  "",
+		VendorId:  testutil.NonPrintable,
 		MessageId: &invalidMessageId,
 		Data:      nil,
 	})

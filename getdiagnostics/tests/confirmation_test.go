@@ -100,7 +100,9 @@ func TestConf_Valid_WithShortFileName(t *testing.T) {
 	}
 }
 
-func TestConf_Invalid_EmptyFileName(t *testing.T) {
+// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
+// v4.0 items 3.58 to 3.62), so the message accepts it.
+func TestConf_Valid_EmptyFileName(t *testing.T) {
 	t.Parallel()
 
 	fileName := ""
@@ -108,12 +110,8 @@ func TestConf_Invalid_EmptyFileName(t *testing.T) {
 	_, err := gd.Conf(gd.ConfInput{
 		FileName: &fileName,
 	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "empty FileName")
-	}
-
-	if !strings.Contains(err.Error(), errFileName) {
-		t.Errorf(testutil.ErrorWantContains, err, errFileName)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 

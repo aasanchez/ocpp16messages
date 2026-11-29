@@ -20,14 +20,13 @@ type ReqInput struct {
 
 // ReqMessage represents an OCPP 1.6 Authorize.req message.
 type ReqMessage struct {
-	IdTag types.IDToken
+	IdTag types.IdToken
 }
 
 // Req creates an Authorize.req message from the given input.
 // It validates all fields automatically and returns an error if:
-//   - IdTag is empty
 //   - IdTag exceeds 20 characters
-//   - IdTag contains non-printable ASCII characters
+//   - IdTag contains characters that are not printable ASCII
 func Req(input ReqInput) (ReqMessage, error) {
 	var errs []error
 
@@ -40,7 +39,7 @@ func Req(input ReqInput) (ReqMessage, error) {
 		return ReqMessage{}, errors.Join(errs...)
 	}
 
-	idToken := types.NewIDToken(str)
+	idToken := types.NewIdToken(str)
 
 	return ReqMessage{IdTag: idToken}, nil
 }

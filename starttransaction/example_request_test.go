@@ -62,23 +62,6 @@ func ExampleReq_withReservation() {
 	// ReservationId: 42
 }
 
-// ExampleReq_emptyIdTag demonstrates the error returned when
-// an empty ID tag is provided.
-func ExampleReq_emptyIdTag() {
-	_, err := starttransaction.Req(starttransaction.ReqInput{
-		ConnectorId:   1,
-		IdTag:         "",
-		MeterStart:    1000,
-		Timestamp:     "2025-01-15T10:30:00Z",
-		ReservationId: nil,
-	})
-	if err != nil {
-		fmt.Println(err)
-	}
-	// Output:
-	// idTag: value cannot be empty
-}
-
 // ExampleReq_invalidTimestamp demonstrates the error returned when
 // an invalid timestamp is provided.
 func ExampleReq_invalidTimestamp() {

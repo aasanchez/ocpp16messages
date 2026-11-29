@@ -72,27 +72,6 @@ func ExampleReq_allFields() {
 	// HasFirmware: true
 }
 
-// ExampleReq_emptyVendor demonstrates the error returned when
-// the charge point vendor is empty.
-func ExampleReq_emptyVendor() {
-	_, err := bootnotification.Req(bootnotification.ReqInput{
-		ChargePointVendor:       "",
-		ChargePointModel:        "ModelXYZ",
-		ChargePointSerialNumber: nil,
-		ChargeBoxSerialNumber:   nil,
-		FirmwareVersion:         nil,
-		Iccid:                   nil,
-		Imsi:                    nil,
-		MeterType:               nil,
-		MeterSerialNumber:       nil,
-	})
-	if err != nil {
-		fmt.Println("Error: vendor is required")
-	}
-	// Output:
-	// Error: vendor is required
-}
-
 // ExampleReq_multipleErrors demonstrates that all validation errors
 // are returned at once, not just the first one encountered.
 func ExampleReq_multipleErrors() {

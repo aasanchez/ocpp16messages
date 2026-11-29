@@ -12,6 +12,7 @@ import (
 	csc "github.com/aasanchez/ocpp16messages/getcompositeschedule"
 	gconf "github.com/aasanchez/ocpp16messages/getconfiguration"
 	gd "github.com/aasanchez/ocpp16messages/getdiagnostics"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	mv "github.com/aasanchez/ocpp16messages/metervalues"
 	rst "github.com/aasanchez/ocpp16messages/remotestarttransaction"
 	rn "github.com/aasanchez/ocpp16messages/reservenow"
@@ -110,8 +111,8 @@ func TestRace_StopTransactionReq(t *testing.T) {
 	idTag := "TAG-1"
 	reason := "Local"
 
-	sampledValues := []types.SampledValueInput{{Value: "100"}}
-	transactionData := []types.MeterValueInput{
+	sampledValues := []testutil.SampledValueInput{{Value: "100"}}
+	transactionData := []testutil.MeterValueInput{
 		{
 			Timestamp:    "2025-01-02T15:00:00Z",
 			SampledValue: sampledValues,
@@ -124,7 +125,7 @@ func TestRace_StopTransactionReq(t *testing.T) {
 		MeterStop:       200,
 		Timestamp:       "2025-01-02T15:01:00Z",
 		Reason:          &reason,
-		TransactionData: transactionData,
+		TransactionData: testutil.MeterValues(transactionData),
 	}
 
 	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
@@ -354,13 +355,13 @@ func TestRace_GetConfigurationConf(t *testing.T) {
 	t.Parallel()
 
 	value := "60"
-	configKeys := []types.KeyValueInput{
+	configKeys := []testutil.KeyValueInput{
 		{Key: "HeartbeatInterval", Readonly: false, Value: &value},
 	}
 	unknownKeys := []string{"UnknownKey"}
 
 	input := gconf.ConfInput{
-		ConfigurationKey: configKeys,
+		ConfigurationKey: testutil.KeyValues(configKeys),
 		UnknownKey:       unknownKeys,
 	}
 
@@ -376,7 +377,7 @@ func TestRace_GetConfigurationConf(t *testing.T) {
 func TestRace_GetCompositeScheduleReq(t *testing.T) {
 	t.Parallel()
 
-	unit := types.ChargingRateUnitWatts.String()
+	unit := types.ChargingRateUnitTypeW.String()
 	input := csc.ReqInput{
 		ConnectorId:      0,
 		Duration:         60,
@@ -400,10 +401,10 @@ func TestRace_GetCompositeScheduleConf(t *testing.T) {
 
 	duration := 60
 	minChargingRate := 0.0
-	periods := []types.ChargingSchedulePeriodInput{{StartPeriod: 0, Limit: 16}}
-	chargingScheduleInput := types.ChargingScheduleInput{
+	periods := []testutil.ChargingSchedulePeriodInput{{StartPeriod: 0, Limit: 16}}
+	chargingScheduleInput := testutil.ChargingScheduleInput{
 		Duration:               &duration,
-		ChargingRateUnit:       types.ChargingRateUnitWatts.String(),
+		ChargingRateUnit:       types.ChargingRateUnitTypeW.String(),
 		ChargingSchedulePeriod: periods,
 		MinChargingRate:        &minChargingRate,
 		StartSchedule:          &scheduleStart,
@@ -413,7 +414,7 @@ func TestRace_GetCompositeScheduleConf(t *testing.T) {
 		Status:           "Accepted",
 		ConnectorId:      &connectorId,
 		ScheduleStart:    &scheduleStart,
-		ChargingSchedule: &chargingScheduleInput,
+		ChargingSchedule: new(testutil.ChargingSchedule(chargingScheduleInput)),
 	}
 
 	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
@@ -431,7 +432,7 @@ func TestRace_ClearChargingProfileReq(t *testing.T) {
 	id := 1
 	connectorId := 0
 	stackLevel := 0
-	purpose := types.ChargingProfilePurposeTxProfile.String()
+	purpose := types.ChargingProfilePurposeTypeTxProfile.String()
 
 	input := ccp.ReqInput{
 		Id:                     &id,
@@ -452,13 +453,13 @@ func TestRace_ClearChargingProfileReq(t *testing.T) {
 func TestRace_SendLocalListReq(t *testing.T) {
 	t.Parallel()
 
-	authList := []types.AuthorizationDataInput{
-		{IDTag: "TAG-1"},
+	authList := []testutil.AuthorizationDataInput{
+		{IdTag: "TAG-1"},
 	}
 
 	input := sl.ReqInput{
 		ListVersion:            1,
-		LocalAuthorizationList: authList,
+		LocalAuthorizationList: testutil.AuthorizationDataList(authList),
 		UpdateType:             types.UpdateTypeFull.String(),
 	}
 
@@ -491,22 +492,22 @@ func TestRace_SetChargingProfileReq(t *testing.T) {
 	duration := 60
 	scheduleStart := "2025-01-02T15:00:00Z"
 	minChargingRate := 0.0
-	periods := []types.ChargingSchedulePeriodInput{{StartPeriod: 0, Limit: 16}}
+	periods := []testutil.ChargingSchedulePeriodInput{{StartPeriod: 0, Limit: 16}}
 
-	scheduleInput := types.ChargingScheduleInput{
+	scheduleInput := testutil.ChargingScheduleInput{
 		Duration:               &duration,
-		ChargingRateUnit:       types.ChargingRateUnitWatts.String(),
+		ChargingRateUnit:       types.ChargingRateUnitTypeW.String(),
 		ChargingSchedulePeriod: periods,
 		MinChargingRate:        &minChargingRate,
 		StartSchedule:          &scheduleStart,
 	}
 
-	profileInput := types.ChargingProfileInput{
-		ChargingProfileID:      1,
-		TransactionID:          nil,
+	profileInput := testutil.ChargingProfileInput{
+		ChargingProfileId:      1,
+		TransactionId:          nil,
 		StackLevel:             0,
-		ChargingProfilePurpose: types.ChargingProfilePurposeTxProfile.String(),
-		ChargingProfileKind:    types.ChargingProfileKindAbsolute.String(),
+		ChargingProfilePurpose: types.ChargingProfilePurposeTypeTxProfile.String(),
+		ChargingProfileKind:    types.ChargingProfileKindTypeAbsolute.String(),
 		RecurrencyKind:         nil,
 		ValidFrom:              nil,
 		ValidTo:                nil,
@@ -515,7 +516,7 @@ func TestRace_SetChargingProfileReq(t *testing.T) {
 
 	input := scp.ReqInput{
 		ConnectorId:        0,
-		CsChargingProfiles: profileInput,
+		CsChargingProfiles: testutil.ChargingProfile(profileInput),
 	}
 
 	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {

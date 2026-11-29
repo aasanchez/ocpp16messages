@@ -42,10 +42,10 @@ type reqValidation struct {
 // Req creates a ClearChargingProfile.req message from the given input.
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
-//   - Id (if provided) is negative or exceeds 2147483647
-//   - ConnectorId (if provided) is negative or exceeds 2147483647
+//   - Id (if provided) is outside the signed 32-bit range
+//   - ConnectorId (if provided) is outside the signed 32-bit range
 //   - ChargingProfilePurpose (if provided) is not a valid value
-//   - StackLevel (if provided) is negative or exceeds 2147483647
+//   - StackLevel (if provided) is outside the signed 32-bit range
 func Req(input ReqInput) (ReqMessage, error) {
 	validated, errs := validateReqInput(input)
 

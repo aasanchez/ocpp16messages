@@ -24,6 +24,12 @@ linters:
       rules:
         - name: package-directory-mismatch
           disabled: true
+        # Examples print their result with fmt; its error is not useful.
+        - name: unhandled-error
+          arguments:
+            - fmt.Print
+            - fmt.Printf
+            - fmt.Println
         - name: var-naming
           arguments:
             - [ID] # allowlist - empty means use defaults
@@ -32,6 +38,13 @@ linters:
         # - name: import-alias-naming
         #   arguments:
         #     - allow-regex: "^[a-z]+(?:[A-Z][a-z0-9]*)*$"
+    wrapcheck:
+      # The errors of ocpp16types are *ValidationError values that carry their
+      # own field path, and internal/check sets that path. Wrapping them
+      # again would print the path twice.
+      ignore-package-globs:
+        - github.com/aasanchez/ocpp16types
+        - github.com/aasanchez/ocpp16messages/internal/check
     depguard:
       rules:
         main:

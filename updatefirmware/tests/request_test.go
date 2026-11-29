@@ -156,7 +156,9 @@ func TestReq_Valid_WithAllFields(t *testing.T) {
 	}
 }
 
-func TestReq_Invalid_EmptyLocation(t *testing.T) {
+// The spec gives location the type anyURI. The message stores it as a
+// CiString255Type, and an empty CiString is valid, so the message accepts it.
+func TestReq_Valid_EmptyLocation(t *testing.T) {
 	t.Parallel()
 
 	_, err := uf.Req(uf.ReqInput{
@@ -165,12 +167,8 @@ func TestReq_Invalid_EmptyLocation(t *testing.T) {
 		Retries:       nil,
 		RetryInterval: nil,
 	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "empty Location")
-	}
-
-	if !strings.Contains(err.Error(), errLocation) {
-		t.Errorf(testutil.ErrorWantContains, err, errLocation)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -210,7 +208,9 @@ func TestReq_Invalid_InvalidRetrieveDate(t *testing.T) {
 	}
 }
 
-func TestReq_Invalid_NegativeRetries(t *testing.T) {
+// The spec gives this field the type integer with no other rule, so a
+// negative value is valid.
+func TestReq_Valid_NegativeRetries(t *testing.T) {
 	t.Parallel()
 
 	_, err := uf.Req(uf.ReqInput{
@@ -219,12 +219,8 @@ func TestReq_Invalid_NegativeRetries(t *testing.T) {
 		Retries:       new(valueNegative),
 		RetryInterval: nil,
 	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "negative Retries")
-	}
-
-	if !strings.Contains(err.Error(), errRetries) {
-		t.Errorf(testutil.ErrorWantContains, err, errRetries)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -246,7 +242,9 @@ func TestReq_Invalid_RetriesExceedsMax(t *testing.T) {
 	}
 }
 
-func TestReq_Invalid_NegativeRetryInterval(t *testing.T) {
+// The spec gives this field the type integer with no other rule, so a
+// negative value is valid.
+func TestReq_Valid_NegativeRetryInterval(t *testing.T) {
 	t.Parallel()
 
 	_, err := uf.Req(uf.ReqInput{
@@ -255,12 +253,8 @@ func TestReq_Invalid_NegativeRetryInterval(t *testing.T) {
 		Retries:       nil,
 		RetryInterval: new(valueNegative),
 	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "negative RetryInterval")
-	}
-
-	if !strings.Contains(err.Error(), errRetryInterval) {
-		t.Errorf(testutil.ErrorWantContains, err, errRetryInterval)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -286,10 +280,10 @@ func TestReq_Invalid_MultipleErrors(t *testing.T) {
 	t.Parallel()
 
 	_, err := uf.Req(uf.ReqInput{
-		Location:      "",
+		Location:      testutil.NonPrintable,
 		RetrieveDate:  invalidDateTimeValue,
-		Retries:       new(valueNegative),
-		RetryInterval: new(valueNegative),
+		Retries:       new(testutil.Int32Overflow),
+		RetryInterval: new(testutil.Int32Overflow),
 	})
 	if err == nil {
 		t.Errorf(testutil.ErrorWantNil, "multiple invalid fields")

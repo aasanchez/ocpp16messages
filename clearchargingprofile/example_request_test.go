@@ -172,21 +172,3 @@ func ExampleReq_invalidPurpose() {
 	// Output:
 	// Error: invalid charging profile purpose
 }
-
-// ExampleReq_negativeId demonstrates the error returned when
-// a negative ID is provided.
-func ExampleReq_negativeId() {
-	profileId := exampleNegativeId
-
-	_, err := clearchargingprofile.Req(clearchargingprofile.ReqInput{
-		Id:                     &profileId,
-		ConnectorId:            nil,
-		ChargingProfilePurpose: nil,
-		StackLevel:             nil,
-	})
-	if err != nil {
-		fmt.Println("Error: invalid ID")
-	}
-	// Output:
-	// Error: invalid ID
-}

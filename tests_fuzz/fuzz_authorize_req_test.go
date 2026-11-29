@@ -8,6 +8,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/aasanchez/ocpp16messages/authorize"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -18,7 +19,7 @@ func FuzzAuthorizeReq(f *testing.F) {
 	f.Add("\x00")
 
 	f.Fuzz(func(t *testing.T, idTag string) {
-		if len(idTag) > maxFuzzStringLen {
+		if len(idTag) > maxFuzzLen {
 			t.Skip()
 		}
 
@@ -41,10 +42,7 @@ func FuzzAuthorizeReq(f *testing.F) {
 			return
 		}
 
-		if idTag == "" {
-			t.Fatal("Req succeeded with empty IdTag")
-		}
-		if len(idTag) > types.CiString20Max {
+		if len(idTag) > testutil.CiString20Max {
 			t.Fatalf("Req succeeded with IdTag len=%d", len(idTag))
 		}
 

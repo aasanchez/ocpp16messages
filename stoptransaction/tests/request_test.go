@@ -26,10 +26,10 @@ const (
 	errFieldReason          = "reason"
 	errReqReasonNil         = "Req() Reason = nil, want non-nil"
 	errReqIdTagNil          = "Req() IdTag = nil, want non-nil"
-	errMsgExceedsMaxLen     = "exceeds maximum length"
-	errMsgWantExceedsMaxLen = "Req() error = %v, want 'exceeds maximum length'"
-	errMsgNonPrintable      = "non-printable ASCII"
-	errMsgWantNonPrintable  = "Req() error = %v, want 'non-printable ASCII'"
+	errMsgExceedsMaxLen     = "maximum length of"
+	errMsgWantExceedsMaxLen = "Req() error = %v, want 'maximum length of'"
+	errMsgNonPrintable      = "only printable ASCII allowed"
+	errMsgWantNonPrintable  = "Req() error = %v, want printable ASCII error"
 	errMsgInvalidTxData     = "transactionData[0]"
 )
 
@@ -48,7 +48,7 @@ func TestReq_Valid(t *testing.T) {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
-	expectedTransactionId := uint32(testTransactionId12345)
+	expectedTransactionId := int32(testTransactionId12345)
 	if req.TransactionId.Value() != expectedTransactionId {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
@@ -57,7 +57,7 @@ func TestReq_Valid(t *testing.T) {
 		)
 	}
 
-	expectedMeterStop := uint32(testMeterStop5000)
+	expectedMeterStop := int32(testMeterStop5000)
 	if req.MeterStop.Value() != expectedMeterStop {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
@@ -180,10 +180,10 @@ func TestReq_ValidWithTransactionData(t *testing.T) {
 		MeterStop:     testMeterStop5000,
 		Timestamp:     testValidTimestamp,
 		Reason:        nil,
-		TransactionData: []types.MeterValueInput{
+		TransactionData: testutil.MeterValues([]testutil.MeterValueInput{
 			{
 				Timestamp: testValidTimestamp,
-				SampledValue: []types.SampledValueInput{
+				SampledValue: []testutil.SampledValueInput{
 					{
 						Value:     "5000",
 						Context:   nil,
@@ -195,7 +195,7 @@ func TestReq_ValidWithTransactionData(t *testing.T) {
 					},
 				},
 			},
-		},
+		}),
 	})
 	if err != nil {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
@@ -219,7 +219,7 @@ func TestReq_ValidWithEmptyTransactionData(t *testing.T) {
 		MeterStop:       testMeterStop5000,
 		Timestamp:       testValidTimestamp,
 		Reason:          nil,
-		TransactionData: []types.MeterValueInput{},
+		TransactionData: testutil.MeterValues([]testutil.MeterValueInput{}),
 	})
 	if err != nil {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
@@ -262,7 +262,9 @@ func TestReq_TransactionIdZero(t *testing.T) {
 	}
 }
 
-func TestReq_TransactionIdNegative(t *testing.T) {
+// The spec gives this field the type integer with no other rule, so a
+// negative value is valid.
+func TestReq_TransactionIdNegativeAccepted(t *testing.T) {
 	t.Parallel()
 
 	_, err := stoptransaction.Req(stoptransaction.ReqInput{
@@ -273,12 +275,8 @@ func TestReq_TransactionIdNegative(t *testing.T) {
 		Reason:          nil,
 		TransactionData: nil,
 	})
-	if err == nil {
-		t.Error("Req() error = nil, want error for negative transactionId")
-	}
-
-	if !strings.Contains(err.Error(), errFieldTransactionId) {
-		t.Errorf(testutil.ErrorWantContains, err, errFieldTransactionId)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -306,7 +304,9 @@ func TestReq_MeterStopZero(t *testing.T) {
 	}
 }
 
-func TestReq_MeterStopNegative(t *testing.T) {
+// The spec gives this field the type integer with no other rule, so a
+// negative value is valid.
+func TestReq_MeterStopNegativeAccepted(t *testing.T) {
 	t.Parallel()
 
 	_, err := stoptransaction.Req(stoptransaction.ReqInput{
@@ -317,12 +317,8 @@ func TestReq_MeterStopNegative(t *testing.T) {
 		Reason:          nil,
 		TransactionData: nil,
 	})
-	if err == nil {
-		t.Error("Req() error = nil, want error for negative meterStop")
-	}
-
-	if !strings.Contains(err.Error(), errFieldMeterStop) {
-		t.Errorf(testutil.ErrorWantContains, err, errFieldMeterStop)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -366,7 +362,9 @@ func TestReq_EmptyTimestamp(t *testing.T) {
 	}
 }
 
-func TestReq_EmptyIdTag(t *testing.T) {
+// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
+// v4.0 items 3.58 to 3.62), so the message accepts it.
+func TestReq_EmptyIdTagAccepted(t *testing.T) {
 	t.Parallel()
 
 	emptyTag := ""
@@ -379,12 +377,8 @@ func TestReq_EmptyIdTag(t *testing.T) {
 		Reason:          nil,
 		TransactionData: nil,
 	})
-	if err == nil {
-		t.Error("Req() error = nil, want error for empty idTag")
-	}
-
-	if !errors.Is(err, types.ErrEmptyValue) {
-		t.Errorf(testutil.ErrorWrapping, err, types.ErrEmptyValue)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -458,24 +452,21 @@ func TestReq_InvalidReason(t *testing.T) {
 	}
 }
 
+// The zero value of types.MeterValue has no timestamp and no sampledValue,
+// so the message rejects it.
 func TestReq_InvalidTransactionData(t *testing.T) {
 	t.Parallel()
 
 	_, err := stoptransaction.Req(stoptransaction.ReqInput{
-		TransactionId: testTransactionId12345,
-		IdTag:         nil,
-		MeterStop:     testMeterStop5000,
-		Timestamp:     testValidTimestamp,
-		Reason:        nil,
-		TransactionData: []types.MeterValueInput{
-			{
-				Timestamp:    "invalid-timestamp",
-				SampledValue: []types.SampledValueInput{},
-			},
-		},
+		TransactionId:   testTransactionId12345,
+		IdTag:           nil,
+		MeterStop:       testMeterStop5000,
+		Timestamp:       testValidTimestamp,
+		Reason:          nil,
+		TransactionData: []types.MeterValue{{}},
 	})
 	if err == nil {
-		t.Error("Req() error = nil, want error for invalid transactionData")
+		t.Fatal("Req() error = nil, want error for invalid transactionData")
 	}
 
 	if !strings.Contains(err.Error(), errMsgInvalidTxData) {
@@ -486,13 +477,13 @@ func TestReq_InvalidTransactionData(t *testing.T) {
 func TestReq_MultipleErrors(t *testing.T) {
 	t.Parallel()
 
-	emptyTag := ""
+	invalidTag := testutil.NonPrintable
 	invalidReason := "BadReason"
 
 	_, err := stoptransaction.Req(stoptransaction.ReqInput{
-		TransactionId:   testValueNegativeOne,
-		IdTag:           &emptyTag,
-		MeterStop:       testValueNegativeOne,
+		TransactionId:   testutil.Int32Overflow,
+		IdTag:           &invalidTag,
+		MeterStop:       testutil.Int32Overflow,
 		Timestamp:       "invalid",
 		Reason:          &invalidReason,
 		TransactionData: nil,
@@ -542,7 +533,7 @@ func TestReq_Complete(t *testing.T) {
 		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
-	expectedTxId := uint32(testTransactionId12345)
+	expectedTxId := int32(testTransactionId12345)
 	if req.TransactionId.Value() != expectedTxId {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
@@ -555,7 +546,7 @@ func TestReq_Complete(t *testing.T) {
 		t.Error(errReqIdTagNil)
 	}
 
-	expectedMeterStop := uint32(testMeterStop5000)
+	expectedMeterStop := int32(testMeterStop5000)
 	if req.MeterStop.Value() != expectedMeterStop {
 		t.Errorf(
 			testutil.ErrorMismatchValue,

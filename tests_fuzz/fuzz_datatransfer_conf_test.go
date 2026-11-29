@@ -16,7 +16,7 @@ func FuzzDataTransferConf(f *testing.F) {
 	f.Add(types.DataTransferStatusRejected.String(), true, "payload")
 
 	f.Fuzz(func(t *testing.T, status string, hasData bool, data string) {
-		if len(status) > maxFuzzStringLen || len(data) > maxFuzzStringLen {
+		if len(status) > maxFuzzLen || len(data) > maxFuzzLen {
 			t.Skip()
 		}
 

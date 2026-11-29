@@ -90,10 +90,10 @@ func TestReq_Valid_WithChargingRateUnitWatts(t *testing.T) {
 		t.Fatal(chargingRateUnitNotNil)
 	}
 
-	if *req.ChargingRateUnit != types.ChargingRateUnitWatts {
+	if *req.ChargingRateUnit != types.ChargingRateUnitTypeW {
 		t.Errorf(
 			testutil.ErrorMismatch,
-			types.ChargingRateUnitWatts,
+			types.ChargingRateUnitTypeW,
 			*req.ChargingRateUnit,
 		)
 	}
@@ -115,16 +115,18 @@ func TestReq_Valid_WithChargingRateUnitAmperes(t *testing.T) {
 		t.Fatal(chargingRateUnitNotNil)
 	}
 
-	if *req.ChargingRateUnit != types.ChargingRateUnitAmperes {
+	if *req.ChargingRateUnit != types.ChargingRateUnitTypeA {
 		t.Errorf(
 			testutil.ErrorMismatch,
-			types.ChargingRateUnitAmperes,
+			types.ChargingRateUnitTypeA,
 			*req.ChargingRateUnit,
 		)
 	}
 }
 
-func TestReq_Invalid_NegativeConnectorId(t *testing.T) {
+// The spec gives this field the type integer with no other rule, so a
+// negative value is valid.
+func TestReq_Valid_NegativeConnectorId(t *testing.T) {
 	t.Parallel()
 
 	_, err := gcs.Req(gcs.ReqInput{
@@ -132,12 +134,8 @@ func TestReq_Invalid_NegativeConnectorId(t *testing.T) {
 		Duration:         valueThreeHund,
 		ChargingRateUnit: nil,
 	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "negative ConnectorId")
-	}
-
-	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -158,7 +156,9 @@ func TestReq_Invalid_ConnectorIdExceedsMax(t *testing.T) {
 	}
 }
 
-func TestReq_Invalid_NegativeDuration(t *testing.T) {
+// The spec gives this field the type integer with no other rule, so a
+// negative value is valid.
+func TestReq_Valid_NegativeDuration(t *testing.T) {
 	t.Parallel()
 
 	_, err := gcs.Req(gcs.ReqInput{
@@ -166,12 +166,8 @@ func TestReq_Invalid_NegativeDuration(t *testing.T) {
 		Duration:         valueNegative,
 		ChargingRateUnit: nil,
 	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "negative Duration")
-	}
-
-	if !strings.Contains(err.Error(), errDuration) {
-		t.Errorf(testutil.ErrorWantContains, err, errDuration)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -247,8 +243,8 @@ func TestReq_Invalid_MultipleErrors(t *testing.T) {
 	t.Parallel()
 
 	_, err := gcs.Req(gcs.ReqInput{
-		ConnectorId:      valueNegative,
-		Duration:         valueNegative,
+		ConnectorId:      testutil.Int32Overflow,
+		Duration:         testutil.Int32Overflow,
 		ChargingRateUnit: new("X"),
 	})
 	if err == nil {

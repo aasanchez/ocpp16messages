@@ -17,9 +17,9 @@ const (
 	validTransactionId   = 123
 	expectedMeterCount1  = 1
 	expectedMeterCount2  = 2
-	fieldConnectorId     = "ConnectorId"
-	fieldTransactionId   = "TransactionId"
-	fieldMeterValue      = "MeterValue"
+	fieldConnectorId     = "connectorId"
+	fieldTransactionId   = "transactionId"
+	fieldMeterValue      = "meterValue"
 	negativeConnectorId  = -1
 	invalidTransactionId = -1
 )
@@ -30,10 +30,10 @@ func TestReq_ValidMinimalInput(t *testing.T) {
 	input := metervalues.ReqInput{
 		ConnectorId:   validConnectorId,
 		TransactionId: nil,
-		MeterValue: []types.MeterValueInput{
+		MeterValue: testutil.MeterValues([]testutil.MeterValueInput{
 			{
 				Timestamp: validTimestampReq,
-				SampledValue: []types.SampledValueInput{
+				SampledValue: []testutil.SampledValueInput{
 					{
 						Value:     validValueReq,
 						Context:   nil,
@@ -45,7 +45,7 @@ func TestReq_ValidMinimalInput(t *testing.T) {
 					},
 				},
 			},
-		},
+		}),
 	}
 
 	req, err := metervalues.Req(input)
@@ -76,10 +76,10 @@ func TestReq_ValidWithTransactionId(t *testing.T) {
 	input := metervalues.ReqInput{
 		ConnectorId:   validConnectorId,
 		TransactionId: new(validTransactionId),
-		MeterValue: []types.MeterValueInput{
+		MeterValue: testutil.MeterValues([]testutil.MeterValueInput{
 			{
 				Timestamp: validTimestampReq,
-				SampledValue: []types.SampledValueInput{
+				SampledValue: []testutil.SampledValueInput{
 					{
 						Value:     validValueReq,
 						Context:   nil,
@@ -91,7 +91,7 @@ func TestReq_ValidWithTransactionId(t *testing.T) {
 					},
 				},
 			},
-		},
+		}),
 	}
 
 	req, err := metervalues.Req(input)
@@ -118,10 +118,10 @@ func TestReq_ValidConnectorIdZero(t *testing.T) {
 	input := metervalues.ReqInput{
 		ConnectorId:   connectorIdZero,
 		TransactionId: nil,
-		MeterValue: []types.MeterValueInput{
+		MeterValue: testutil.MeterValues([]testutil.MeterValueInput{
 			{
 				Timestamp: validTimestampReq,
-				SampledValue: []types.SampledValueInput{
+				SampledValue: []testutil.SampledValueInput{
 					{
 						Value:     validValueReq,
 						Context:   nil,
@@ -133,7 +133,7 @@ func TestReq_ValidConnectorIdZero(t *testing.T) {
 					},
 				},
 			},
-		},
+		}),
 	}
 
 	req, err := metervalues.Req(input)
@@ -156,10 +156,10 @@ func TestReq_ValidMultipleMeterValues(t *testing.T) {
 	input := metervalues.ReqInput{
 		ConnectorId:   validConnectorId,
 		TransactionId: nil,
-		MeterValue: []types.MeterValueInput{
+		MeterValue: testutil.MeterValues([]testutil.MeterValueInput{
 			{
 				Timestamp: "2025-01-02T15:00:00Z",
-				SampledValue: []types.SampledValueInput{
+				SampledValue: []testutil.SampledValueInput{
 					{
 						Value:     "100",
 						Context:   nil,
@@ -173,7 +173,7 @@ func TestReq_ValidMultipleMeterValues(t *testing.T) {
 			},
 			{
 				Timestamp: "2025-01-02T15:05:00Z",
-				SampledValue: []types.SampledValueInput{
+				SampledValue: []testutil.SampledValueInput{
 					{
 						Value:     "150",
 						Context:   nil,
@@ -185,7 +185,7 @@ func TestReq_ValidMultipleMeterValues(t *testing.T) {
 					},
 				},
 			},
-		},
+		}),
 	}
 
 	req, err := metervalues.Req(input)
@@ -208,10 +208,10 @@ func TestReq_NegativeConnectorId(t *testing.T) {
 	input := metervalues.ReqInput{
 		ConnectorId:   negativeConnectorId,
 		TransactionId: nil,
-		MeterValue: []types.MeterValueInput{
+		MeterValue: testutil.MeterValues([]testutil.MeterValueInput{
 			{
 				Timestamp: validTimestampReq,
-				SampledValue: []types.SampledValueInput{
+				SampledValue: []testutil.SampledValueInput{
 					{
 						Value:     validValueReq,
 						Context:   nil,
@@ -223,7 +223,7 @@ func TestReq_NegativeConnectorId(t *testing.T) {
 					},
 				},
 			},
-		},
+		}),
 	}
 
 	_, err := metervalues.Req(input)
@@ -236,16 +236,18 @@ func TestReq_NegativeConnectorId(t *testing.T) {
 	}
 }
 
-func TestReq_NegativeTransactionId(t *testing.T) {
+// The spec gives this field the type integer with no other rule, so a
+// negative value is valid.
+func TestReq_NegativeTransactionIdAccepted(t *testing.T) {
 	t.Parallel()
 
 	input := metervalues.ReqInput{
 		ConnectorId:   validConnectorId,
 		TransactionId: new(invalidTransactionId),
-		MeterValue: []types.MeterValueInput{
+		MeterValue: testutil.MeterValues([]testutil.MeterValueInput{
 			{
 				Timestamp: validTimestampReq,
-				SampledValue: []types.SampledValueInput{
+				SampledValue: []testutil.SampledValueInput{
 					{
 						Value:     validValueReq,
 						Context:   nil,
@@ -257,16 +259,12 @@ func TestReq_NegativeTransactionId(t *testing.T) {
 					},
 				},
 			},
-		},
+		}),
 	}
 
 	_, err := metervalues.Req(input)
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "negative transaction id")
-	}
-
-	if !strings.Contains(err.Error(), fieldTransactionId) {
-		t.Errorf(testutil.ErrorWantContains, err, fieldTransactionId)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -276,7 +274,7 @@ func TestReq_EmptyMeterValue(t *testing.T) {
 	input := metervalues.ReqInput{
 		ConnectorId:   validConnectorId,
 		TransactionId: nil,
-		MeterValue:    []types.MeterValueInput{},
+		MeterValue:    testutil.MeterValues([]testutil.MeterValueInput{}),
 	}
 
 	_, err := metervalues.Req(input)
@@ -308,33 +306,18 @@ func TestReq_NilMeterValue(t *testing.T) {
 	}
 }
 
+// The zero value of types.MeterValue has no timestamp and no sampledValue,
+// so the message rejects it.
 func TestReq_InvalidMeterValue(t *testing.T) {
 	t.Parallel()
 
-	input := metervalues.ReqInput{
+	_, err := metervalues.Req(metervalues.ReqInput{
 		ConnectorId:   validConnectorId,
 		TransactionId: nil,
-		MeterValue: []types.MeterValueInput{
-			{
-				Timestamp: "invalid-timestamp",
-				SampledValue: []types.SampledValueInput{
-					{
-						Value:     validValueReq,
-						Context:   nil,
-						Format:    nil,
-						Measurand: nil,
-						Phase:     nil,
-						Location:  nil,
-						Unit:      nil,
-					},
-				},
-			},
-		},
-	}
-
-	_, err := metervalues.Req(input)
+		MeterValue:    []types.MeterValue{{}},
+	})
 	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "invalid meter value")
+		t.Fatal("Req() error = nil, want error for zero meter value")
 	}
 
 	if !strings.Contains(err.Error(), "meterValue[0]") {
@@ -347,7 +330,7 @@ func TestReq_MultipleErrors(t *testing.T) {
 
 	input := metervalues.ReqInput{
 		ConnectorId:   negativeConnectorId,
-		TransactionId: new(invalidTransactionId),
+		TransactionId: new(testutil.Int32Overflow),
 		MeterValue:    nil,
 	}
 
@@ -366,5 +349,22 @@ func TestReq_MultipleErrors(t *testing.T) {
 
 	if !strings.Contains(err.Error(), fieldMeterValue) {
 		t.Errorf(testutil.ErrorWantContains, err, fieldMeterValue)
+	}
+}
+
+func TestReq_ConnectorIdOutOfRange(t *testing.T) {
+	t.Parallel()
+
+	_, err := metervalues.Req(metervalues.ReqInput{
+		ConnectorId:   testutil.Int32Overflow,
+		TransactionId: nil,
+		MeterValue:    nil,
+	})
+	if err == nil {
+		t.Fatal("Req() error = nil, want error for connectorId out of range")
+	}
+
+	if !strings.Contains(err.Error(), fieldConnectorId) {
+		t.Errorf(testutil.ErrorWantContains, err, fieldConnectorId)
 	}
 }

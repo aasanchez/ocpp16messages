@@ -84,21 +84,6 @@ func ExampleReq_entireChargePoint() {
 	// Duration: 300
 }
 
-// ExampleReq_invalidConnectorId demonstrates the error returned when
-// a negative ConnectorId is provided.
-func ExampleReq_invalidConnectorId() {
-	_, err := getcompositeschedule.Req(getcompositeschedule.ReqInput{
-		ConnectorId:      exampleNegativeValue,
-		Duration:         exampleDurationThreeHund,
-		ChargingRateUnit: nil,
-	})
-	if err != nil {
-		fmt.Println("Error: invalid connector ID")
-	}
-	// Output:
-	// Error: invalid connector ID
-}
-
 // ExampleReq_invalidChargingRateUnit demonstrates the error returned when
 // an invalid ChargingRateUnit is provided.
 func ExampleReq_invalidChargingRateUnit() {

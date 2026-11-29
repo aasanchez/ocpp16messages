@@ -79,7 +79,7 @@ func TestReq_ValidWithReservation(t *testing.T) {
 		t.Error("Req() ReservationId = nil, want non-nil")
 	}
 
-	expectedReservationId := uint32(testReservationId42)
+	expectedReservationId := int32(testReservationId42)
 	if req.ReservationId.Value() != expectedReservationId {
 		t.Errorf(
 			testutil.ErrorMismatchValue,
@@ -89,26 +89,19 @@ func TestReq_ValidWithReservation(t *testing.T) {
 	}
 }
 
+// Section 6.45: "integer connectorId > 0".
 func TestReq_ConnectorIdZero(t *testing.T) {
 	t.Parallel()
 
-	req, err := starttransaction.Req(starttransaction.ReqInput{
+	_, err := starttransaction.Req(starttransaction.ReqInput{
 		ConnectorId:   testValueZero,
 		IdTag:         testValidIdTag,
 		MeterStart:    testMeterStart1000,
 		Timestamp:     testValidTimestamp,
 		ReservationId: nil,
 	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if req.ConnectorId.Value() != testValueZero {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			testValueZero,
-			req.ConnectorId.Value(),
-		)
+	if !errors.Is(err, types.ErrInvalidValue) {
+		t.Errorf(testutil.ErrorWrapping, err, types.ErrInvalidValue)
 	}
 }
 
@@ -131,7 +124,9 @@ func TestReq_ConnectorIdNegative(t *testing.T) {
 	}
 }
 
-func TestReq_EmptyIdTag(t *testing.T) {
+// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
+// v4.0 items 3.58 to 3.62), so the message accepts it.
+func TestReq_EmptyIdTagAccepted(t *testing.T) {
 	t.Parallel()
 
 	_, err := starttransaction.Req(starttransaction.ReqInput{
@@ -141,12 +136,8 @@ func TestReq_EmptyIdTag(t *testing.T) {
 		Timestamp:     testValidTimestamp,
 		ReservationId: nil,
 	})
-	if err == nil {
-		t.Error("Req() error = nil, want error for empty idTag")
-	}
-
-	if !errors.Is(err, types.ErrEmptyValue) {
-		t.Errorf(testutil.ErrorWrapping, err, types.ErrEmptyValue)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -164,9 +155,9 @@ func TestReq_IdTagTooLong(t *testing.T) {
 		t.Error("Req() error = nil, want error for IdTag too long")
 	}
 
-	if !strings.Contains(err.Error(), "exceeds maximum length") {
+	if !strings.Contains(err.Error(), "maximum length of") {
 		t.Errorf(
-			"Req() error = %v, want 'exceeds maximum length'",
+			"Req() error = %v, want 'maximum length of'",
 			err,
 		)
 	}
@@ -186,9 +177,9 @@ func TestReq_IdTagInvalidCharacters(t *testing.T) {
 		t.Error("Req() error = nil, want error for non-printable chars")
 	}
 
-	if !strings.Contains(err.Error(), "non-printable ASCII") {
+	if !strings.Contains(err.Error(), "only printable ASCII allowed") {
 		t.Errorf(
-			"Req() error = %v, want 'non-printable ASCII'",
+			"Req() error = %v, want 'only printable ASCII allowed'",
 			err,
 		)
 	}
@@ -217,7 +208,9 @@ func TestReq_MeterStartZero(t *testing.T) {
 	}
 }
 
-func TestReq_MeterStartNegative(t *testing.T) {
+// The spec gives this field the type integer with no other rule, so a
+// negative value is valid.
+func TestReq_MeterStartNegativeAccepted(t *testing.T) {
 	t.Parallel()
 
 	_, err := starttransaction.Req(starttransaction.ReqInput{
@@ -227,12 +220,8 @@ func TestReq_MeterStartNegative(t *testing.T) {
 		Timestamp:     testValidTimestamp,
 		ReservationId: nil,
 	})
-	if err == nil {
-		t.Error("Req() error = nil, want error for negative meterStart")
-	}
-
-	if !strings.Contains(err.Error(), errFieldMeterStart) {
-		t.Errorf(testutil.ErrorWantContains, err, errFieldMeterStart)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -274,7 +263,9 @@ func TestReq_EmptyTimestamp(t *testing.T) {
 	}
 }
 
-func TestReq_ReservationIdNegative(t *testing.T) {
+// The spec gives this field the type integer with no other rule, so a
+// negative value is valid.
+func TestReq_ReservationIdNegativeAccepted(t *testing.T) {
 	t.Parallel()
 
 	reservationId := testValueNegativeOne
@@ -286,12 +277,8 @@ func TestReq_ReservationIdNegative(t *testing.T) {
 		Timestamp:     testValidTimestamp,
 		ReservationId: &reservationId,
 	})
-	if err == nil {
-		t.Error("Req() error = nil, want error for negative reservationId")
-	}
-
-	if !strings.Contains(err.Error(), errFieldReservationId) {
-		t.Errorf(testutil.ErrorWantContains, err, errFieldReservationId)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -300,8 +287,8 @@ func TestReq_MultipleErrors(t *testing.T) {
 
 	_, err := starttransaction.Req(starttransaction.ReqInput{
 		ConnectorId:   testValueNegativeOne,
-		IdTag:         "",
-		MeterStart:    testValueNegativeOne,
+		IdTag:         testutil.NonPrintable,
+		MeterStart:    testutil.Int32Overflow,
 		Timestamp:     "invalid",
 		ReservationId: nil,
 	})
@@ -331,12 +318,12 @@ func TestReq_MultipleErrors(t *testing.T) {
 func TestReq_MultipleErrorsWithReservation(t *testing.T) {
 	t.Parallel()
 
-	reservationId := testValueNegativeOne
+	reservationId := testutil.Int32Overflow
 
 	_, err := starttransaction.Req(starttransaction.ReqInput{
 		ConnectorId:   testValueNegativeOne,
-		IdTag:         "",
-		MeterStart:    testValueNegativeOne,
+		IdTag:         testutil.NonPrintable,
+		MeterStart:    testutil.Int32Overflow,
 		Timestamp:     "invalid",
 		ReservationId: &reservationId,
 	})
@@ -352,5 +339,24 @@ func TestReq_MultipleErrorsWithReservation(t *testing.T) {
 
 	if !strings.Contains(errStr, errFieldReservationId) {
 		t.Errorf(testutil.ErrorWantContains, err, errFieldReservationId)
+	}
+}
+
+func TestReq_ConnectorIdOutOfRange(t *testing.T) {
+	t.Parallel()
+
+	_, err := starttransaction.Req(starttransaction.ReqInput{
+		ConnectorId:   testutil.Int32Overflow,
+		IdTag:         testValidIdTag,
+		MeterStart:    testMeterStart1000,
+		Timestamp:     testValidTimestamp,
+		ReservationId: nil,
+	})
+	if !errors.Is(err, types.ErrInvalidValue) {
+		t.Errorf(testutil.ErrorWrapping, err, types.ErrInvalidValue)
+	}
+
+	if !strings.Contains(err.Error(), errFieldConnectorId) {
+		t.Errorf(testutil.ErrorWantContains, err, errFieldConnectorId)
 	}
 }

@@ -45,10 +45,10 @@ func ExampleConf_rejected() {
 }
 
 // ExampleConf_unknownVendor demonstrates creating a DataTransfer.conf message
-// with an UnknownVendor status, used when the vendorId is not recognized.
+// with an UnknownVendorId status, used when the vendorId is not recognized.
 func ExampleConf_unknownVendor() {
 	conf, err := datatransfer.Conf(datatransfer.ConfInput{
-		Status: "UnknownVendor",
+		Status: "UnknownVendorId",
 		Data:   nil,
 	})
 	if err != nil {
@@ -59,7 +59,7 @@ func ExampleConf_unknownVendor() {
 
 	fmt.Println(labelStatus, conf.Status.String())
 	// Output:
-	// Status: UnknownVendor
+	// Status: UnknownVendorId
 }
 
 // ExampleConf_unknownMessageId demonstrates creating a DataTransfer.conf

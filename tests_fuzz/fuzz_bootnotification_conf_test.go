@@ -19,7 +19,7 @@ func FuzzBootNotificationConf(f *testing.F) {
 	f.Add(types.RegistrationStatusAccepted.String(), "2025-01-15T10:30:00Z", -1)
 
 	f.Fuzz(func(t *testing.T, status string, currentTime string, interval int) {
-		if len(status) > maxFuzzStringLen || len(currentTime) > maxFuzzStringLen {
+		if len(status) > maxFuzzLen || len(currentTime) > maxFuzzLen {
 			t.Skip()
 		}
 
@@ -50,11 +50,11 @@ func FuzzBootNotificationConf(f *testing.F) {
 			)
 		}
 
-		if interval < 0 || interval > math.MaxInt32 {
+		if interval < math.MinInt32 || interval > math.MaxInt32 {
 			t.Fatalf("Conf succeeded with interval=%d", interval)
 		}
 
-		if got := conf.Interval.Value(); got != uint32(interval) {
+		if got := conf.Interval.Value(); got != int32(interval) {
 			t.Fatalf("Interval = %d, want %d", got, interval)
 		}
 	})

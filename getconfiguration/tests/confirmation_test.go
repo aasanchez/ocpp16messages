@@ -1,13 +1,11 @@
 package getconfiguration_test
 
 import (
-	"errors"
 	"strings"
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/getconfiguration"
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	types "github.com/aasanchez/ocpp16types"
 )
 
 const (
@@ -24,7 +22,6 @@ const (
 	expectedCountTwo        = 2
 	errConfigKeyLenFormat   = "Conf() ConfigurationKey length = %d, want %d"
 	errUnknownKeyLenFormat  = "Conf() UnknownKey length = %d, want %d"
-	errIndexedConfigKey     = "configurationKey[1]"
 	errIndexedUnknownKey    = "unknownKey[1]"
 	errInvalidCharsConfig   = "Conf() err = nil, want error for invalid chars"
 	errInvalidCharsUnknown  = "Conf() err = nil, want error for invalid chars"
@@ -65,13 +62,13 @@ func TestConf_Valid_SingleConfigKey(t *testing.T) {
 	value := testValidConfigValue
 
 	conf, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: []types.KeyValueInput{
+		ConfigurationKey: testutil.KeyValues([]testutil.KeyValueInput{
 			{
 				Key:      testValidConfigKey,
 				Readonly: false,
 				Value:    &value,
 			},
-		},
+		}),
 		UnknownKey: nil,
 	})
 	if err != nil {
@@ -111,13 +108,13 @@ func TestConf_Valid_ReadonlyKey(t *testing.T) {
 	value := "Core"
 
 	conf, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: []types.KeyValueInput{
+		ConfigurationKey: testutil.KeyValues([]testutil.KeyValueInput{
 			{
 				Key:      "SupportedFeatureProfiles",
 				Readonly: true,
 				Value:    &value,
 			},
-		},
+		}),
 		UnknownKey: nil,
 	})
 	if err != nil {
@@ -133,13 +130,13 @@ func TestConf_Valid_KeyWithNoValue(t *testing.T) {
 	t.Parallel()
 
 	conf, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: []types.KeyValueInput{
+		ConfigurationKey: testutil.KeyValues([]testutil.KeyValueInput{
 			{
 				Key:      "AuthorizationKey",
 				Readonly: false,
 				Value:    nil,
 			},
-		},
+		}),
 		UnknownKey: nil,
 	})
 	if err != nil {
@@ -197,13 +194,13 @@ func TestConf_Valid_Complete(t *testing.T) {
 	value := testValidConfigValue
 
 	conf, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: []types.KeyValueInput{
+		ConfigurationKey: testutil.KeyValues([]testutil.KeyValueInput{
 			{
 				Key:      testValidConfigKey,
 				Readonly: false,
 				Value:    &value,
 			},
-		},
+		}),
 		UnknownKey: []string{testUnknownKey},
 	})
 	if err != nil {
@@ -229,13 +226,13 @@ func TestConf_Valid_MaxLengthValue(t *testing.T) {
 	maxValue := strings.Repeat("v", valueMaxLength)
 
 	conf, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: []types.KeyValueInput{
+		ConfigurationKey: testutil.KeyValues([]testutil.KeyValueInput{
 			{
 				Key:      testValidConfigKey,
 				Readonly: false,
 				Value:    &maxValue,
 			},
-		},
+		}),
 		UnknownKey: nil,
 	})
 	if err != nil {
@@ -248,105 +245,17 @@ func TestConf_Valid_MaxLengthValue(t *testing.T) {
 	}
 }
 
-func TestConf_EmptyConfigKey(t *testing.T) {
-	t.Parallel()
-
-	_, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: []types.KeyValueInput{
-			{
-				Key:      "",
-				Readonly: false,
-				Value:    nil,
-			},
-		},
-		UnknownKey: nil,
-	})
-	if err == nil {
-		t.Error("Conf() error = nil, want error for empty config key")
-	}
-
-	if !errors.Is(err, types.ErrEmptyValue) {
-		t.Errorf(testutil.ErrorWrapping, err, types.ErrEmptyValue)
-	}
-
-	if !strings.Contains(err.Error(), errFieldConfigKey) {
-		t.Errorf(testutil.ErrorWantContains, err, errFieldConfigKey)
-	}
-}
-
-func TestConf_ConfigKeyTooLong(t *testing.T) {
-	t.Parallel()
-
-	longKey := strings.Repeat("k", keyMaxLengthPlusOne)
-
-	_, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: []types.KeyValueInput{
-			{
-				Key:      longKey,
-				Readonly: false,
-				Value:    nil,
-			},
-		},
-		UnknownKey: nil,
-	})
-	if err == nil {
-		t.Error("Conf() error = nil, want error for config key too long")
-	}
-
-	if !strings.Contains(err.Error(), errFieldConfigKey) {
-		t.Errorf(testutil.ErrorWantContains, err, errFieldConfigKey)
-	}
-
-	if !strings.Contains(err.Error(), errExceedsMaxLength) {
-		t.Errorf(testutil.ErrorWantContains, err, errExceedsMaxLength)
-	}
-}
-
-func TestConf_ConfigValueTooLong(t *testing.T) {
-	t.Parallel()
-
-	longValue := strings.Repeat("v", valueMaxLengthPlusOne)
-
-	_, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: []types.KeyValueInput{
-			{
-				Key:      testValidConfigKey,
-				Readonly: false,
-				Value:    &longValue,
-			},
-		},
-		UnknownKey: nil,
-	})
-	if err == nil {
-		t.Error("Conf() error = nil, want error for config value too long")
-	}
-
-	if !strings.Contains(err.Error(), errFieldConfigKey) {
-		t.Errorf(testutil.ErrorWantContains, err, errFieldConfigKey)
-	}
-
-	if !strings.Contains(err.Error(), errExceedsMaxLength) {
-		t.Errorf(testutil.ErrorWantContains, err, errExceedsMaxLength)
-	}
-}
-
-func TestConf_EmptyUnknownKey(t *testing.T) {
+// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
+// v4.0 items 3.58 to 3.62), so the message accepts it.
+func TestConf_EmptyUnknownKeyAccepted(t *testing.T) {
 	t.Parallel()
 
 	_, err := getconfiguration.Conf(getconfiguration.ConfInput{
 		ConfigurationKey: nil,
 		UnknownKey:       []string{"ValidKey", ""},
 	})
-	if err == nil {
-		t.Error("Conf() error = nil, want error for empty unknown key")
-	}
-
-	if !errors.Is(err, types.ErrEmptyValue) {
-		t.Errorf(testutil.ErrorWrapping, err, types.ErrEmptyValue)
-	}
-
-	if !strings.Contains(err.Error(), errFieldUnknownKey) {
-		t.Errorf(testutil.ErrorWantContains, err, errFieldUnknownKey)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -372,56 +281,6 @@ func TestConf_UnknownKeyTooLong(t *testing.T) {
 	}
 }
 
-func TestConf_MultipleErrors(t *testing.T) {
-	t.Parallel()
-
-	_, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: []types.KeyValueInput{
-			{
-				Key:      "",
-				Readonly: false,
-				Value:    nil,
-			},
-		},
-		UnknownKey: []string{""},
-	})
-	if err == nil {
-		t.Error(errMultipleInvalidField)
-	}
-
-	errStr := err.Error()
-
-	if !strings.Contains(errStr, errFieldConfigKey) {
-		t.Errorf(testutil.ErrorWantContains, err, errFieldConfigKey)
-	}
-
-	if !strings.Contains(errStr, errFieldUnknownKey) {
-		t.Errorf(testutil.ErrorWantContains, err, errFieldUnknownKey)
-	}
-}
-
-func TestConf_ConfigKeyInvalidChars(t *testing.T) {
-	t.Parallel()
-
-	_, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: []types.KeyValueInput{
-			{
-				Key:      "Invalid\x00Key",
-				Readonly: false,
-				Value:    nil,
-			},
-		},
-		UnknownKey: nil,
-	})
-	if err == nil {
-		t.Error(errInvalidCharsConfig)
-	}
-
-	if !strings.Contains(err.Error(), errFieldConfigKey) {
-		t.Errorf(testutil.ErrorWantContains, err, errFieldConfigKey)
-	}
-}
-
 func TestConf_UnknownKeyInvalidChars(t *testing.T) {
 	t.Parallel()
 
@@ -442,23 +301,14 @@ func TestConf_IndexedErrorMessages(t *testing.T) {
 	t.Parallel()
 
 	_, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: []types.KeyValueInput{
-			{Key: testValidConfigKey, Readonly: false, Value: nil},
-			{Key: "", Readonly: false, Value: nil},
-		},
-		UnknownKey: []string{testUnknownKey, ""},
+		ConfigurationKey: nil,
+		UnknownKey:       []string{testUnknownKey, testutil.NonPrintable},
 	})
 	if err == nil {
-		t.Error("Conf() error = nil, want error for indexed invalid entries")
+		t.Fatal("Conf() error = nil, want error for indexed invalid entries")
 	}
 
-	errStr := err.Error()
-
-	if !strings.Contains(errStr, errIndexedConfigKey) {
-		t.Errorf(testutil.ErrorWantContains, err, errIndexedConfigKey)
-	}
-
-	if !strings.Contains(errStr, errIndexedUnknownKey) {
+	if !strings.Contains(err.Error(), errIndexedUnknownKey) {
 		t.Errorf(testutil.ErrorWantContains, err, errIndexedUnknownKey)
 	}
 }

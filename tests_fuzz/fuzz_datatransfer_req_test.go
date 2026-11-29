@@ -24,9 +24,9 @@ func FuzzDataTransferReq(f *testing.F) {
 		hasData bool,
 		data string,
 	) {
-		if len(vendorId) > maxFuzzStringLen ||
-			len(messageId) > maxFuzzStringLen ||
-			len(data) > maxFuzzStringLen {
+		if len(vendorId) > maxFuzzLen ||
+			len(messageId) > maxFuzzLen ||
+			len(data) > maxFuzzLen {
 			t.Skip()
 		}
 
@@ -56,10 +56,6 @@ func FuzzDataTransferReq(f *testing.F) {
 			return
 		}
 
-		if vendorId == "" {
-			t.Fatal("Req succeeded with empty VendorId")
-		}
-
 		if req.VendorId.String() != vendorId {
 			t.Fatalf("VendorId = %q, want %q", req.VendorId.String(), vendorId)
 		}
@@ -67,9 +63,6 @@ func FuzzDataTransferReq(f *testing.F) {
 		if hasMessageId {
 			if req.MessageId == nil {
 				t.Fatal("MessageId = nil, want non-nil")
-			}
-			if messageId == "" {
-				t.Fatal("Req succeeded with empty MessageId")
 			}
 			if req.MessageId.String() != messageId {
 				t.Fatalf(

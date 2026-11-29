@@ -18,7 +18,7 @@ func FuzzRemoteStartTransactionReq(f *testing.F) {
 	f.Add("RFID-ABC123", true, -1)
 
 	f.Fuzz(func(t *testing.T, idTag string, hasConnectorId bool, connectorId int) {
-		if len(idTag) > maxFuzzStringLen {
+		if len(idTag) > maxFuzzLen {
 			t.Skip()
 		}
 
@@ -42,10 +42,6 @@ func FuzzRemoteStartTransactionReq(f *testing.F) {
 			return
 		}
 
-		if idTag == "" {
-			t.Fatal("Req succeeded with empty IdTag")
-		}
-
 		if req.IdTag.String() != idTag {
 			t.Fatalf("IdTag = %q, want %q", req.IdTag.String(), idTag)
 		}
@@ -54,10 +50,10 @@ func FuzzRemoteStartTransactionReq(f *testing.F) {
 			if req.ConnectorId == nil {
 				t.Fatal("ConnectorId = nil, want non-nil")
 			}
-			if connectorId < 0 || connectorId > math.MaxInt32 {
+			if connectorId <= 0 || connectorId > math.MaxInt32 {
 				t.Fatalf("Req succeeded with connectorId=%d", connectorId)
 			}
-			if got := req.ConnectorId.Value(); got != uint32(connectorId) {
+			if got := req.ConnectorId.Value(); got != int32(connectorId) {
 				t.Fatalf("ConnectorId = %d, want %d", got, connectorId)
 			}
 		} else if req.ConnectorId != nil {

@@ -92,39 +92,3 @@ func ExampleReq_withAllFields() {
 	// Retries: 3
 	// RetryInterval: 60
 }
-
-// ExampleReq_invalidLocation demonstrates the error returned when
-// an empty Location is provided.
-func ExampleReq_invalidLocation() {
-	_, err := getdiagnostics.Req(getdiagnostics.ReqInput{
-		Location:      "",
-		Retries:       nil,
-		RetryInterval: nil,
-		StartTime:     nil,
-		StopTime:      nil,
-	})
-	if err != nil {
-		fmt.Println("Error: invalid location")
-	}
-	// Output:
-	// Error: invalid location
-}
-
-// ExampleReq_invalidRetries demonstrates the error returned when
-// a negative Retries value is provided.
-func ExampleReq_invalidRetries() {
-	retries := exampleNegativeValue
-
-	_, err := getdiagnostics.Req(getdiagnostics.ReqInput{
-		Location:      exampleLocationValue,
-		Retries:       &retries,
-		RetryInterval: nil,
-		StartTime:     nil,
-		StopTime:      nil,
-	})
-	if err != nil {
-		fmt.Println("Error: invalid retries")
-	}
-	// Output:
-	// Error: invalid retries
-}

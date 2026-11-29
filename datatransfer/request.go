@@ -32,7 +32,6 @@ type reqValidation struct {
 // It validates all fields and accumulates all errors, returning them together.
 // This allows callers to see all validation issues at once rather than one at
 // a time. Returns an error if:
-//   - VendorId is empty
 //   - VendorId exceeds 255 characters or contains invalid chars
 //   - MessageId (if provided) exceeds 50 characters or contains invalid chars
 func Req(input ReqInput) (ReqMessage, error) {

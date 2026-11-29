@@ -141,7 +141,9 @@ func TestConf_EmptyCurrentTime(t *testing.T) {
 	}
 }
 
-func TestConf_NegativeInterval(t *testing.T) {
+// The spec gives this field the type integer with no other rule, so a
+// negative value is valid.
+func TestConf_NegativeIntervalAccepted(t *testing.T) {
 	t.Parallel()
 
 	_, err := bn.Conf(bn.ConfInput{
@@ -149,12 +151,8 @@ func TestConf_NegativeInterval(t *testing.T) {
 		CurrentTime: validTime,
 		Interval:    -1,
 	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "negative interval")
-	}
-
-	if !strings.Contains(err.Error(), errInterval) {
-		t.Errorf(testutil.ErrorWantContains, err, errInterval)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -202,7 +200,7 @@ func TestConf_MultipleErrors(t *testing.T) {
 	_, err := bn.Conf(bn.ConfInput{
 		Status:      "Invalid-Status",
 		CurrentTime: "not-a-date",
-		Interval:    -1,
+		Interval:    testutil.Int32Overflow,
 	})
 	if err == nil {
 		t.Error("Conf() error = nil, want multiple errors")
@@ -223,15 +221,22 @@ func TestConf_MultipleErrors(t *testing.T) {
 	}
 }
 
-func TestConf_CurrentTimeNormalized(t *testing.T) {
+// DateTime accepts any time zone offset and stores the value in UTC
+// (sections 3.14 and 3.15).
+func TestConf_CurrentTimeNormalizedToUTC(t *testing.T) {
 	t.Parallel()
 
-	_, err := bn.Conf(bn.ConfInput{
+	conf, err := bn.Conf(bn.ConfInput{
 		Status:      statusAccepted,
 		CurrentTime: "2025-01-15T12:00:00+05:00",
 		Interval:    validInterval,
 	})
-	if err == nil {
-		t.Error("Conf() error = nil, want error for non-UTC currentTime")
+	if err != nil {
+		t.Fatalf(testutil.ErrorUnexpectedError, err)
+	}
+
+	const want = "2025-01-15T07:00:00Z"
+	if got := conf.CurrentTime.String(); got != want {
+		t.Errorf("CurrentTime = %q, want %q", got, want)
 	}
 }

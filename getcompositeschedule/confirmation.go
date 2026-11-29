@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/aasanchez/ocpp16messages/internal/check"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -17,8 +18,9 @@ type ConfInput struct {
 	ConnectorId *int
 	// Optional: Time at which the schedule starts (RFC3339 format)
 	ScheduleStart *string
-	// Optional: The composite charging schedule
-	ChargingSchedule *types.ChargingScheduleInput
+	// Optional: The composite charging schedule. Build it with
+	// types.NewChargingSchedule.
+	ChargingSchedule *types.ChargingSchedule
 }
 
 // ConfMessage represents an OCPP 1.6 GetCompositeSchedule.conf message.
@@ -33,7 +35,7 @@ type ConfMessage struct {
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
 //   - Status is not a valid GetCompositeScheduleStatus value
-//   - ConnectorId (if provided) is negative or exceeds 2147483647
+//   - ConnectorId (if provided) is outside the signed 32-bit range
 //   - ScheduleStart (if provided) is not a valid RFC3339 timestamp
 //   - ChargingSchedule (if provided) is invalid
 func Conf(input ConfInput) (ConfMessage, error) {
@@ -115,16 +117,18 @@ func confValidateScheduleStart(scheduleStart *string) (*types.DateTime, error) {
 
 // confValidateChargingSchedule validates the optional charging schedule field.
 func confValidateChargingSchedule(
-	schedule *types.ChargingScheduleInput,
+	schedule *types.ChargingSchedule,
 ) (*types.ChargingSchedule, error) {
 	if schedule == nil {
 		return nil, nil //nolint:nilnil // nil is valid for optional field
 	}
 
-	cs, err := types.NewChargingSchedule(*schedule)
+	err := check.ChargingSchedule(*schedule)
 	if err != nil {
-		return nil, fmt.Errorf("chargingSchedule: %w", err)
+		return nil, check.InField("chargingSchedule", err)
 	}
 
-	return &cs, nil
+	scheduleCopy := *schedule
+
+	return &scheduleCopy, nil
 }

@@ -21,11 +21,59 @@ release that breaks the v1.0.3 API.
   `bootNotification`. Migrate: change the import paths.
 - The minimum Go version is 1.26. v1.0.3 needed Go 1.24.6.
 - The license is MIT. v1.0.3 used LGPL-3.0.
+- The module needs `github.com/aasanchez/ocpp16types` v1.0.0. The field types
+  of the messages follow its names: `IdToken`, `IdTagInfo`,
+  `ChargingRateUnitType` and `RemoteStartStopStatus`.
+- Input fields that hold a chapter 7 class take the class value, not raw
+  input: `MeterValue` and `TransactionData` take `[]types.MeterValue`,
+  `LocalAuthorizationList` takes `[]types.AuthorizationData`,
+  `CsChargingProfiles` takes `types.ChargingProfile`, the
+  GetCompositeSchedule.conf `ChargingSchedule` takes `*types.ChargingSchedule`
+  and the GetConfiguration.conf `ConfigurationKey` takes `[]types.KeyValue`.
+  Migrate: build each value with its `New<Class>` constructor of
+  `ocpp16types`.
+- GetLocalListVersion.conf `ListVersion` is a `types.Integer`. The type
+  `ListVersionNumber` is removed.
+- The messages accept every value that the spec allows: an empty CiString, a
+  negative value in an integer field without a chapter 6 rule, and a
+  dateTime with a time zone offset (stored in UTC).
+- RemoteStartTransaction.req and TriggerMessage.req reject `connectorId` 0,
+  because sections 6.33 and 6.51 require a value above 0.
+- The text of the errors follows `ocpp16types`. Use `errors.Is` with
+  `types.ErrEmptyValue` or `types.ErrInvalidValue`, and
+  `types.ValidationErrors` to read the field path of each error, for example
+  `idTagInfo.status`.
+
+### Bug Fixes
+
+- The connectorId rules of chapter 6 are checked: `connectorId >= 0` for
+  ChangeAvailability.req (6.7), MeterValues.req (6.31), ReserveNow.req (6.37)
+  and StatusNotification.req (6.47); `connectorId > 0` for
+  RemoteStartTransaction.req (6.33), StartTransaction.req (6.45),
+  TriggerMessage.req (6.51) and UnlockConnector.req (6.53).
+- The error paths of MeterValues.req and SendLocalList.req use the spec field
+  names, for example `connectorId`, not `ConnectorId`.
+
+### Tests
+
+- The tests of the chapter 7 types and the JSON tests (`tests_json`) are
+  removed. The types are tested in `ocpp16types`, and JSON belongs to the
+  OCPP-J library.
+- Coverage counts only the library code, not `internal/testutil`.
+
+### Build System
+
+- golangci-lint: `wrapcheck` does not ask to wrap the errors of
+  `ocpp16types` and `internal/check`, because they carry their own field
+  path; `revive` does not ask to check the error of `fmt` print calls.
 
 ### Documentation
 
 - `CHANGELOG.md` is back, and `AGENTS.md` lists the tools, commands and rules
   of the project for people and coding agents.
+- The README, the package docs and the examples describe the
+  `ocpp16types` v1.0.0 types. The examples build each class value with the
+  public constructors of `ocpp16types`.
 
 ## [1.0.3] - 2026-03-01
 

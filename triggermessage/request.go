@@ -4,7 +4,17 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/aasanchez/ocpp16messages/internal/check"
 	types "github.com/aasanchez/ocpp16types"
+)
+
+// Rules of chapter 6 that this file checks.
+const (
+	// sectionReq is the section of TriggerMessage.req in OCPP 1.6.
+	sectionReq = "6.51"
+	// ruleConnectorId is the spec text of the connectorId rule in section
+	// 6.51.
+	ruleConnectorId = "integer connectorId > 0"
 )
 
 const (
@@ -38,7 +48,9 @@ type reqValidation struct {
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
 //   - RequestedMessage is not a valid MessageTrigger value
-//   - ConnectorId (if provided) is negative or exceeds 2147483647
+//   - ConnectorId (if provided) is outside the signed 32-bit range
+//   - ConnectorId (if provided) is 0 or negative (section 6.51:
+//     "integer connectorId > 0")
 func Req(input ReqInput) (ReqMessage, error) {
 	validated, errs := validateReqInput(input)
 
@@ -97,6 +109,11 @@ func validateConnectorId(
 	val, err := types.NewInteger(connectorId)
 	if err != nil {
 		return types.Integer{}, append(errs, fmt.Errorf("connectorId: %w", err))
+	}
+
+	err = check.AboveZero("connectorId", val, ruleConnectorId, sectionReq)
+	if err != nil {
+		return types.Integer{}, append(errs, err)
 	}
 
 	return val, errs

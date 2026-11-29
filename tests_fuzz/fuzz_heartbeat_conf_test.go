@@ -17,7 +17,7 @@ func FuzzHeartbeatConf(f *testing.F) {
 	f.Add("bad-time")
 
 	f.Fuzz(func(t *testing.T, currentTime string) {
-		if len(currentTime) > maxFuzzStringLen {
+		if len(currentTime) > maxFuzzLen {
 			t.Skip()
 		}
 

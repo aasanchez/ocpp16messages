@@ -23,10 +23,10 @@ type ReqMessage struct {
 // Req creates a ChangeConfiguration.req message from the given input.
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
-//   - Key is empty or exceeds 50 characters
-//   - Key contains non-printable ASCII characters
+//   - Key exceeds 50 characters
+//   - Key contains characters that are not printable ASCII
 //   - Value exceeds 500 characters
-//   - Value contains non-printable ASCII characters
+//   - Value contains characters that are not printable ASCII
 func Req(input ReqInput) (ReqMessage, error) {
 	var errs []error
 

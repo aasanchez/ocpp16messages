@@ -3,7 +3,7 @@ package stoptransaction
 import (
 	"testing"
 
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 )
 
 func Test_validateTransactionData_EmptySlice(t *testing.T) {
@@ -11,9 +11,12 @@ func Test_validateTransactionData_EmptySlice(t *testing.T) {
 
 	const expectedLenZero = 0
 
-	transactionData := []types.MeterValueInput{}
+	transactionData := []testutil.MeterValueInput{}
 
-	validated, errs := validateTransactionData(transactionData, nil)
+	validated, errs := validateTransactionData(
+		testutil.MeterValues(transactionData),
+		nil,
+	)
 
 	if errs != nil {
 		t.Fatalf("errs = %v, want nil", errs)

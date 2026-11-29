@@ -18,7 +18,7 @@ func FuzzDiagnosticsStatusNotificationReq(f *testing.F) {
 	f.Add("bad-status")
 
 	f.Fuzz(func(t *testing.T, status string) {
-		if len(status) > maxFuzzStringLen {
+		if len(status) > maxFuzzLen {
 			t.Skip()
 		}
 

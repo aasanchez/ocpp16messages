@@ -4,7 +4,17 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/aasanchez/ocpp16messages/internal/check"
 	types "github.com/aasanchez/ocpp16types"
+)
+
+// Rules of chapter 6 that this file checks.
+const (
+	// sectionReq is the section of StatusNotification.req in OCPP 1.6.
+	sectionReq = "6.47"
+	// ruleConnectorId is the spec text of the connectorId rule in section
+	// 6.47.
+	ruleConnectorId = "integer connectorId >= 0"
 )
 
 const (
@@ -57,7 +67,8 @@ type reqValidation struct {
 // Req creates a StatusNotification.req message from the given input.
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
-//   - ConnectorId is negative or exceeds 2147483647
+//   - ConnectorId is outside the signed 32-bit range
+//   - ConnectorId is negative (section 6.47: "integer connectorId >= 0")
 //   - ErrorCode is not a valid ChargePointErrorCode value
 //   - Status is not a valid ChargePointStatus value
 //   - Info (if provided) exceeds 50 characters or contains invalid chars
@@ -128,6 +139,11 @@ func validateConnectorId(
 	val, err := types.NewInteger(connectorId)
 	if err != nil {
 		return types.Integer{}, append(errs, fmt.Errorf("connectorId: %w", err))
+	}
+
+	err = check.AtLeastZero("connectorId", val, ruleConnectorId, sectionReq)
+	if err != nil {
+		return types.Integer{}, append(errs, err)
 	}
 
 	return val, errs

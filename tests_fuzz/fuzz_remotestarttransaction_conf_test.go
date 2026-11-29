@@ -11,13 +11,13 @@ import (
 )
 
 func FuzzRemoteStartTransactionConf(f *testing.F) {
-	f.Add(types.RemoteStartTransactionStatusAccepted.String())
-	f.Add(types.RemoteStartTransactionStatusRejected.String())
+	f.Add(types.RemoteStartStopStatusAccepted.String())
+	f.Add(types.RemoteStartStopStatusRejected.String())
 	f.Add("")
 	f.Add("invalid-status")
 
 	f.Fuzz(func(t *testing.T, status string) {
-		if len(status) > maxFuzzStringLen {
+		if len(status) > maxFuzzLen {
 			t.Skip()
 		}
 

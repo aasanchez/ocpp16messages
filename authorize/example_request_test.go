@@ -1,9 +1,11 @@
 package authorize_test
 
 import (
+	"errors"
 	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/authorize"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 // ExampleReq demonstrates creating a valid Authorize.req message
@@ -21,28 +23,15 @@ func ExampleReq() {
 	// IdTag: RFID-TAG-12345
 }
 
-// ExampleReq_emptyIdTag demonstrates the error returned when
-// an empty ID tag is provided.
-func ExampleReq_emptyIdTag() {
-	_, err := authorize.Req(authorize.ReqInput{IdTag: ""})
-	if err != nil {
-		fmt.Println(err)
-	}
-	// Output:
-	// idTag: value cannot be empty
-}
-
 // ExampleReq_idTagTooLong demonstrates the error returned when
 // the ID tag exceeds the maximum length of 20 characters.
 func ExampleReq_idTagTooLong() {
 	_, err := authorize.Req(authorize.ReqInput{
 		IdTag: "RFID-ABC123456789012345",
 	}) // 23 chars
-	if err != nil {
-		fmt.Println("idTag: Exceeds maximum length")
-	}
+	fmt.Println(errors.Is(err, types.ErrInvalidValue))
 	// Output:
-	// idTag: Exceeds maximum length
+	// true
 }
 
 // ExampleReq_invalidCharacters demonstrates the error returned when

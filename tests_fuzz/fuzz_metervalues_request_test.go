@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	mv "github.com/aasanchez/ocpp16messages/metervalues"
 	types "github.com/aasanchez/ocpp16types"
 )
@@ -29,7 +30,7 @@ func FuzzMeterValuesReq(f *testing.F) {
 		timestamp string,
 		value string,
 	) {
-		if len(timestamp) > maxFuzzStringLen || len(value) > maxFuzzStringLen {
+		if len(timestamp) > maxFuzzLen || len(value) > maxFuzzLen {
 			t.Skip()
 		}
 
@@ -38,22 +39,28 @@ func FuzzMeterValuesReq(f *testing.F) {
 			transactionIdPtr = &transactionId
 		}
 
-		var metervalues []types.MeterValueInput
+		var metervalues []testutil.MeterValueInput
 		if hasMeterValue {
-			metervalues = []types.MeterValueInput{
+			metervalues = []testutil.MeterValueInput{
 				{
 					Timestamp: timestamp,
-					SampledValue: []types.SampledValueInput{
+					SampledValue: []testutil.SampledValueInput{
 						{Value: value},
 					},
 				},
 			}
 		}
 
+		built, buildErr := testutil.BuildMeterValues(metervalues)
+		if buildErr != nil {
+			// ocpp16types owns the rules of this class.
+			return
+		}
+
 		req, err := mv.Req(mv.ReqInput{
 			ConnectorId:   connectorId,
 			TransactionId: transactionIdPtr,
-			MeterValue:    metervalues,
+			MeterValue:    built,
 		})
 		if err != nil {
 			if !errors.Is(err, types.ErrInvalidValue) && !errors.Is(err, types.ErrEmptyValue) {
@@ -70,7 +77,7 @@ func FuzzMeterValuesReq(f *testing.F) {
 			t.Fatalf("Req succeeded with connectorId=%d", connectorId)
 		}
 
-		if got := req.ConnectorId.Value(); got != uint32(connectorId) {
+		if got := req.ConnectorId.Value(); got != int32(connectorId) {
 			t.Fatalf("ConnectorId = %d, want %d", got, connectorId)
 		}
 
@@ -79,11 +86,11 @@ func FuzzMeterValuesReq(f *testing.F) {
 				t.Fatal("TransactionId = nil, want non-nil")
 			}
 
-			if transactionId < 0 || transactionId > math.MaxInt32 {
+			if transactionId < math.MinInt32 || transactionId > math.MaxInt32 {
 				t.Fatalf("Req succeeded with transactionId=%d", transactionId)
 			}
 
-			if got := req.TransactionId.Value(); got != uint32(transactionId) {
+			if got := req.TransactionId.Value(); got != int32(transactionId) {
 				t.Fatalf("TransactionId = %d, want %d", got, transactionId)
 			}
 		} else if req.TransactionId != nil {

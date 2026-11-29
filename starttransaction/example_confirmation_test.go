@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/starttransaction"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 const (
@@ -100,7 +101,7 @@ func ExampleConf_withParentIdTag() {
 
 	fmt.Println(labelTransactionId, conf.TransactionId.Value())
 	fmt.Println(labelStatus, conf.IdTagInfo.Status().String())
-	fmt.Println("ParentIdTag:", conf.IdTagInfo.ParentIDTag().String())
+	fmt.Println("ParentIdTag:", conf.IdTagInfo.ParentIdTag().String())
 	// Output:
 	// TransactionId: 12348
 	// Status: Accepted
@@ -128,7 +129,7 @@ func ExampleConf_complete() {
 	fmt.Println(labelTransactionId, conf.TransactionId.Value())
 	fmt.Println(labelStatus, conf.IdTagInfo.Status().String())
 	fmt.Println("HasExpiryDate:", conf.IdTagInfo.ExpiryDate() != nil)
-	fmt.Println("ParentIdTag:", conf.IdTagInfo.ParentIDTag().String())
+	fmt.Println("ParentIdTag:", conf.IdTagInfo.ParentIdTag().String())
 	// Output:
 	// TransactionId: 12349
 	// Status: Accepted
@@ -145,11 +146,11 @@ func ExampleConf_invalidStatus() {
 		ExpiryDate:    nil,
 		ParentIdTag:   nil,
 	})
-	if err != nil {
-		fmt.Println(err)
+	for _, validationErr := range types.ValidationErrors(err) {
+		fmt.Println(validationErr.Field)
 	}
 	// Output:
-	// status: NewIDTagInfo: AuthorizationStatus: invalid value
+	// idTagInfo.status
 }
 
 // ExampleConf_multipleErrors demonstrates that all validation errors

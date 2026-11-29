@@ -16,17 +16,29 @@ const (
 // ExampleConf demonstrates creating a valid GetConfiguration.conf message
 // with a single configuration key.
 func ExampleConf() {
-	value := "300"
+	key, err := types.NewCiString50Type("HeartbeatInterval")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	value, err := types.NewCiString500Type("300")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	keyValue := types.NewKeyValue(types.KeyValueFields{
+		Key:      key,
+		Readonly: false,
+		Value:    &value,
+	})
 
 	conf, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: []types.KeyValueInput{
-			{
-				Key:      "HeartbeatInterval",
-				Readonly: false,
-				Value:    &value,
-			},
-		},
-		UnknownKey: nil,
+		ConfigurationKey: []types.KeyValue{keyValue},
+		UnknownKey:       nil,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -48,17 +60,29 @@ func ExampleConf() {
 // ExampleConf_withReadonlyKey demonstrates creating a GetConfiguration.conf
 // message with a read-only configuration key.
 func ExampleConf_withReadonlyKey() {
-	value := "1.6"
+	key, err := types.NewCiString50Type("SupportedFeatureProfiles")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	value, err := types.NewCiString500Type("1.6")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	keyValue := types.NewKeyValue(types.KeyValueFields{
+		Key:      key,
+		Readonly: true,
+		Value:    &value,
+	})
 
 	conf, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: []types.KeyValueInput{
-			{
-				Key:      "SupportedFeatureProfiles",
-				Readonly: true,
-				Value:    &value,
-			},
-		},
-		UnknownKey: nil,
+		ConfigurationKey: []types.KeyValue{keyValue},
+		UnknownKey:       nil,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -96,15 +120,22 @@ func ExampleConf_withUnknownKeys() {
 // ExampleConf_withKeyNoValue demonstrates creating a GetConfiguration.conf
 // message with a known key that has no value set.
 func ExampleConf_withKeyNoValue() {
+	key, err := types.NewCiString50Type("AuthorizationKey")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	keyValue := types.NewKeyValue(types.KeyValueFields{
+		Key:      key,
+		Readonly: false,
+		Value:    nil,
+	})
+
 	conf, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: []types.KeyValueInput{
-			{
-				Key:      "AuthorizationKey",
-				Readonly: false,
-				Value:    nil,
-			},
-		},
-		UnknownKey: nil,
+		ConfigurationKey: []types.KeyValue{keyValue},
+		UnknownKey:       nil,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -122,17 +153,29 @@ func ExampleConf_withKeyNoValue() {
 // ExampleConf_complete demonstrates creating a complete GetConfiguration.conf
 // message with both configuration keys and unknown keys.
 func ExampleConf_complete() {
-	value := "60"
+	key, err := types.NewCiString50Type("HeartbeatInterval")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	value, err := types.NewCiString500Type("60")
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	keyValue := types.NewKeyValue(types.KeyValueFields{
+		Key:      key,
+		Readonly: false,
+		Value:    &value,
+	})
 
 	conf, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: []types.KeyValueInput{
-			{
-				Key:      "HeartbeatInterval",
-				Readonly: false,
-				Value:    &value,
-			},
-		},
-		UnknownKey: []string{"VendorSpecificKey"},
+		ConfigurationKey: []types.KeyValue{keyValue},
+		UnknownKey:       []string{"VendorSpecificKey"},
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -165,38 +208,4 @@ func ExampleConf_empty() {
 	// Output:
 	// ConfigKeyCount: 0
 	// UnknownKeyCount: 0
-}
-
-// ExampleConf_invalidConfigKey demonstrates the error returned when
-// a configuration key is invalid.
-func ExampleConf_invalidConfigKey() {
-	_, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: []types.KeyValueInput{
-			{
-				Key:      "",
-				Readonly: false,
-				Value:    nil,
-			},
-		},
-		UnknownKey: nil,
-	})
-	if err != nil {
-		fmt.Println(err)
-	}
-	// Output:
-	// configurationKey[0]: key: value cannot be empty
-}
-
-// ExampleConf_invalidUnknownKey demonstrates the error returned when
-// an unknown key is invalid.
-func ExampleConf_invalidUnknownKey() {
-	_, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: nil,
-		UnknownKey:       []string{"ValidKey", ""},
-	})
-	if err != nil {
-		fmt.Println(err)
-	}
-	// Output:
-	// unknownKey[1]: value cannot be empty
 }

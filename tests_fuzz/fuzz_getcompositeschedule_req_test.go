@@ -13,8 +13,8 @@ import (
 
 func FuzzGetCompositeScheduleReq(f *testing.F) {
 	f.Add(0, 0, false, "")
-	f.Add(1, 60, true, types.ChargingRateUnitWatts.String())
-	f.Add(1, 60, true, types.ChargingRateUnitAmperes.String())
+	f.Add(1, 60, true, types.ChargingRateUnitTypeW.String())
+	f.Add(1, 60, true, types.ChargingRateUnitTypeA.String())
 	f.Add(-1, 60, false, "")
 	f.Add(1, -1, false, "")
 	f.Add(1, 60, true, "invalid-unit")
@@ -26,7 +26,7 @@ func FuzzGetCompositeScheduleReq(f *testing.F) {
 		hasChargingRateUnit bool,
 		chargingRateUnit string,
 	) {
-		if len(chargingRateUnit) > maxFuzzStringLen {
+		if len(chargingRateUnit) > maxFuzzLen {
 			t.Skip()
 		}
 
@@ -48,19 +48,19 @@ func FuzzGetCompositeScheduleReq(f *testing.F) {
 			return
 		}
 
-		if connectorId < 0 || connectorId > math.MaxInt32 {
+		if connectorId < math.MinInt32 || connectorId > math.MaxInt32 {
 			t.Fatalf("Req succeeded with connectorId=%d", connectorId)
 		}
 
-		if duration < 0 || duration > math.MaxInt32 {
+		if duration < math.MinInt32 || duration > math.MaxInt32 {
 			t.Fatalf("Req succeeded with duration=%d", duration)
 		}
 
-		if got := req.ConnectorId.Value(); got != uint32(connectorId) {
+		if got := req.ConnectorId.Value(); got != int32(connectorId) {
 			t.Fatalf("ConnectorId = %d, want %d", got, connectorId)
 		}
 
-		if got := req.Duration.Value(); got != uint32(duration) {
+		if got := req.Duration.Value(); got != int32(duration) {
 			t.Fatalf("Duration = %d, want %d", got, duration)
 		}
 

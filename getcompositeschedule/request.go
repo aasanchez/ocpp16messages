@@ -29,14 +29,14 @@ type ReqInput struct {
 type ReqMessage struct {
 	ConnectorId      types.Integer
 	Duration         types.Integer
-	ChargingRateUnit *types.ChargingRateUnit
+	ChargingRateUnit *types.ChargingRateUnitType
 }
 
 // Req creates a GetCompositeSchedule.req message from the given input.
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
-//   - ConnectorId is negative or exceeds 2147483647
-//   - Duration is negative or exceeds 2147483647
+//   - ConnectorId is outside the signed 32-bit range
+//   - Duration is outside the signed 32-bit range
 //   - ChargingRateUnit (if provided) is not a valid value ("W" or "A")
 func Req(input ReqInput) (ReqMessage, error) {
 	var errs []error
@@ -51,10 +51,10 @@ func Req(input ReqInput) (ReqMessage, error) {
 		errs = append(errs, fmt.Errorf("duration: %w", err))
 	}
 
-	var chargingRateUnit *types.ChargingRateUnit
+	var chargingRateUnit *types.ChargingRateUnitType
 
 	if input.ChargingRateUnit != nil {
-		unit := types.ChargingRateUnit(*input.ChargingRateUnit)
+		unit := types.ChargingRateUnitType(*input.ChargingRateUnit)
 		if !unit.IsValid() {
 			errs = append(
 				errs,

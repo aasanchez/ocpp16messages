@@ -7,6 +7,7 @@ import (
 	"math"
 	"testing"
 
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	sl "github.com/aasanchez/ocpp16messages/sendlocallist"
 	types "github.com/aasanchez/ocpp16types"
 )
@@ -26,29 +27,35 @@ func FuzzSendLocalListReq(f *testing.F) {
 		listMode uint8,
 		idTag string,
 	) {
-		if len(updateType) > maxFuzzStringLen || len(idTag) > maxFuzzStringLen {
+		if len(updateType) > maxFuzzLen || len(idTag) > maxFuzzLen {
 			t.Skip()
 		}
 
-		var localAuthorizationList []types.AuthorizationDataInput
+		var localAuthorizationList []testutil.AuthorizationDataInput
 
 		switch listMode % 3 {
 		case 0:
 			localAuthorizationList = nil
 		case 1:
-			localAuthorizationList = []types.AuthorizationDataInput{}
+			localAuthorizationList = []testutil.AuthorizationDataInput{}
 		default:
-			localAuthorizationList = []types.AuthorizationDataInput{
+			localAuthorizationList = []testutil.AuthorizationDataInput{
 				{
-					IDTag:     idTag,
-					IDTagInfo: nil,
+					IdTag:     idTag,
+					IdTagInfo: nil,
 				},
 			}
 		}
 
+		built, buildErr := testutil.BuildAuthorizationDataList(localAuthorizationList)
+		if buildErr != nil {
+			// ocpp16types owns the rules of this class.
+			return
+		}
+
 		req, err := sl.Req(sl.ReqInput{
 			ListVersion:            listVersion,
-			LocalAuthorizationList: localAuthorizationList,
+			LocalAuthorizationList: built,
 			UpdateType:             updateType,
 		})
 		if err != nil {
@@ -62,11 +69,11 @@ func FuzzSendLocalListReq(f *testing.F) {
 			return
 		}
 
-		if listVersion < 0 || listVersion > math.MaxInt32 {
+		if listVersion < math.MinInt32 || listVersion > math.MaxInt32 {
 			t.Fatalf("Req succeeded with listVersion=%d", listVersion)
 		}
 
-		if got := req.ListVersion.Value(); got != uint32(listVersion) {
+		if got := req.ListVersion.Value(); got != int32(listVersion) {
 			t.Fatalf("ListVersion = %d, want %d", got, listVersion)
 		}
 

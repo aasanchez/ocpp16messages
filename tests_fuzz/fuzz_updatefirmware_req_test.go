@@ -27,7 +27,7 @@ func FuzzUpdateFirmwareReq(f *testing.F) {
 		hasRetryInterval bool,
 		retryInterval int,
 	) {
-		if len(location) > maxFuzzStringLen || len(retrieveDate) > maxFuzzStringLen {
+		if len(location) > maxFuzzLen || len(retrieveDate) > maxFuzzLen {
 			t.Skip()
 		}
 
@@ -58,10 +58,6 @@ func FuzzUpdateFirmwareReq(f *testing.F) {
 			return
 		}
 
-		if location == "" {
-			t.Fatal("Req succeeded with empty Location")
-		}
-
 		if req.Location.String() != location {
 			t.Fatalf("Location = %q, want %q", req.Location.String(), location)
 		}
@@ -77,7 +73,7 @@ func FuzzUpdateFirmwareReq(f *testing.F) {
 			if req.Retries == nil {
 				t.Fatal("Retries = nil, want non-nil")
 			}
-			if retries < 0 || retries > math.MaxInt32 {
+			if retries < math.MinInt32 || retries > math.MaxInt32 {
 				t.Fatalf("Req succeeded with retries=%d", retries)
 			}
 		} else if req.Retries != nil {
@@ -88,7 +84,7 @@ func FuzzUpdateFirmwareReq(f *testing.F) {
 			if req.RetryInterval == nil {
 				t.Fatal("RetryInterval = nil, want non-nil")
 			}
-			if retryInterval < 0 || retryInterval > math.MaxInt32 {
+			if retryInterval < math.MinInt32 || retryInterval > math.MaxInt32 {
 				t.Fatalf("Req succeeded with retryInterval=%d", retryInterval)
 			}
 		} else if req.RetryInterval != nil {

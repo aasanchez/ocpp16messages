@@ -70,16 +70,14 @@ func TestReq_Valid_MaxValue(t *testing.T) {
 	}
 }
 
-func TestReq_NegativeValue(t *testing.T) {
+// The spec gives this field the type integer with no other rule, so a
+// negative value is valid.
+func TestReq_NegativeValueAccepted(t *testing.T) {
 	t.Parallel()
 
 	_, err := cr.Req(cr.ReqInput{ReservationId: valueNegative})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "negative reservation ID")
-	}
-
-	if !strings.Contains(err.Error(), errReservationId) {
-		t.Errorf(testutil.ErrorWantContains, err, errReservationId)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -96,15 +94,13 @@ func TestReq_ExceedsMaxValue(t *testing.T) {
 	}
 }
 
-func TestReq_LargeNegativeValue(t *testing.T) {
+// The spec gives this field the type integer with no other rule, so a
+// negative value is valid.
+func TestReq_LargeNegativeValueAccepted(t *testing.T) {
 	t.Parallel()
 
 	_, err := cr.Req(cr.ReqInput{ReservationId: valueLargeNegativ})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "large negative reservation ID")
-	}
-
-	if !strings.Contains(err.Error(), errReservationId) {
-		t.Errorf(testutil.ErrorWantContains, err, errReservationId)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }

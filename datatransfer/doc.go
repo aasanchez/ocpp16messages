@@ -18,7 +18,8 @@
 // MUST be agreed upon by the involved parties.
 //
 // If the recipient does not support the given vendorId, it SHALL return
-// status UnknownVendor and SHALL NOT include the data field.
+// status UnknownVendor (the enumeration value UnknownVendorId) and SHALL NOT
+// include the data field.
 // If a messageId is provided and does not match, the recipient SHALL return
 // status UnknownMessageId.
 //

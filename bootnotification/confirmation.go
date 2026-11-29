@@ -35,7 +35,7 @@ type confValidation struct {
 // a time. Returns an error if:
 //   - Status is not a valid RegistrationStatus value
 //   - CurrentTime is not a valid RFC3339 date
-//   - Interval is negative or exceeds 2147483647
+//   - Interval is outside the signed 32-bit range
 func Conf(input ConfInput) (ConfMessage, error) {
 	validated, errs := validateConfInput(input)
 

@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	gc "github.com/aasanchez/ocpp16messages/getconfiguration"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -28,25 +29,25 @@ func FuzzGetConfigurationConf(f *testing.F) {
 		unknownMode uint8,
 		unknownKey string,
 	) {
-		if len(key) > maxFuzzStringLen ||
-			len(value) > maxFuzzStringLen ||
-			len(unknownKey) > maxFuzzStringLen {
+		if len(key) > maxFuzzLen ||
+			len(value) > maxFuzzLen ||
+			len(unknownKey) > maxFuzzLen {
 			t.Skip()
 		}
 
-		var configurationKey []types.KeyValueInput
+		var configurationKey []testutil.KeyValueInput
 		switch configMode % 3 {
 		case 0:
 			configurationKey = nil
 		case 1:
-			configurationKey = []types.KeyValueInput{}
+			configurationKey = []testutil.KeyValueInput{}
 		default:
 			var valuePtr *string
 			if hasValue {
 				valuePtr = &value
 			}
 
-			configurationKey = []types.KeyValueInput{
+			configurationKey = []testutil.KeyValueInput{
 				{
 					Key:      key,
 					Readonly: readonly,
@@ -65,8 +66,14 @@ func FuzzGetConfigurationConf(f *testing.F) {
 			unknownKeys = []string{unknownKey}
 		}
 
+		built, buildErr := testutil.BuildKeyValues(configurationKey)
+		if buildErr != nil {
+			// ocpp16types owns the rules of this class.
+			return
+		}
+
 		conf, err := gc.Conf(gc.ConfInput{
-			ConfigurationKey: configurationKey,
+			ConfigurationKey: built,
 			UnknownKey:       unknownKeys,
 		})
 		if err != nil {

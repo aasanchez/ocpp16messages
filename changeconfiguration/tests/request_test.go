@@ -43,18 +43,16 @@ func TestReq_Valid_SimpleKeyValue(t *testing.T) {
 	}
 }
 
-func TestReq_EmptyValue(t *testing.T) {
+// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
+// v4.0 items 3.58 to 3.62), so the message accepts it.
+func TestReq_EmptyValueAccepted(t *testing.T) {
 	t.Parallel()
 
 	input := cc.ReqInput{Key: validKey, Value: emptyString}
 
 	_, err := cc.Req(input)
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "empty value")
-	}
-
-	if !strings.Contains(err.Error(), errValue) {
-		t.Errorf(testutil.ErrorWantContains, err, errValue)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -90,18 +88,16 @@ func TestReq_Valid_MaxValueLength(t *testing.T) {
 	}
 }
 
-func TestReq_EmptyKey(t *testing.T) {
+// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
+// v4.0 items 3.58 to 3.62), so the message accepts it.
+func TestReq_EmptyKeyAccepted(t *testing.T) {
 	t.Parallel()
 
 	input := cc.ReqInput{Key: emptyString, Value: validValue}
 
 	_, err := cc.Req(input)
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "empty key")
-	}
-
-	if !strings.Contains(err.Error(), errKey) {
-		t.Errorf(testutil.ErrorWantContains, err, errKey)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 }
 
@@ -167,11 +163,11 @@ func TestReq_ValueWithNonPrintableChar(t *testing.T) {
 	}
 }
 
-func TestReq_MultipleErrors_EmptyKeyAndValueTooLong(t *testing.T) {
+func TestReq_MultipleErrors_InvalidKeyAndValueTooLong(t *testing.T) {
 	t.Parallel()
 
 	longValue := strings.Repeat(repeatCharX, exceedsValueLen)
-	input := cc.ReqInput{Key: emptyString, Value: longValue}
+	input := cc.ReqInput{Key: testutil.NonPrintable, Value: longValue}
 
 	_, err := cc.Req(input)
 	if err == nil {

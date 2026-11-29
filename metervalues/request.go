@@ -4,7 +4,16 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/aasanchez/ocpp16messages/internal/check"
 	types "github.com/aasanchez/ocpp16types"
+)
+
+const (
+	// sectionReq is the section of MeterValues.req in OCPP 1.6.
+	sectionReq = "6.31"
+	// ruleConnectorIdAtLeastZero is the field type of connectorId in
+	// section 6.31.
+	ruleConnectorIdAtLeastZero = "integer connectorId >= 0"
 )
 
 // ReqInput represents the raw input data for creating a MeterValues.req
@@ -15,8 +24,9 @@ type ReqInput struct {
 	ConnectorId int
 	// Optional: The transaction ID for which meter values are reported.
 	TransactionId *int
-	// Required: One or more meter value sets.
-	MeterValue []types.MeterValueInput
+	// Required: One or more meter value sets. Build each entry with
+	// types.NewMeterValue.
+	MeterValue []types.MeterValue
 }
 
 // ReqMessage represents an OCPP 1.6 MeterValues.req message.
@@ -36,7 +46,7 @@ type reqValidation struct {
 // Req creates a MeterValues.req message from the given input.
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
-//   - ConnectorId is negative
+//   - ConnectorId is negative (section 6.31: "integer connectorId >= 0")
 //   - MeterValue is empty or contains invalid entries
 //   - TransactionId is provided but invalid
 func Req(input ReqInput) (ReqMessage, error) {
@@ -87,8 +97,15 @@ func validateReqConnectorId(
 	if err != nil {
 		return types.Integer{}, append(
 			errs,
-			fmt.Errorf("ConnectorId: %w", err),
+			fmt.Errorf("connectorId: %w", err),
 		)
+	}
+
+	err = check.AtLeastZero(
+		"connectorId", intVal, ruleConnectorIdAtLeastZero, sectionReq,
+	)
+	if err != nil {
+		return types.Integer{}, append(errs, err)
 	}
 
 	return intVal, errs
@@ -102,7 +119,7 @@ func validateReqTransactionId(
 	if err != nil {
 		return nil, append(
 			errs,
-			fmt.Errorf("TransactionId: %w", err),
+			fmt.Errorf("transactionId: %w", err),
 		)
 	}
 
@@ -112,22 +129,24 @@ func validateReqTransactionId(
 const metervaluesLenZero = 0
 
 func validateReqMeterValues(
-	metervalues []types.MeterValueInput,
+	metervalues []types.MeterValue,
 	errs []error,
 ) ([]types.MeterValue, []error) {
 	if len(metervalues) == metervaluesLenZero {
 		return nil, append(
 			errs,
-			fmt.Errorf("MeterValue: %w", types.ErrEmptyValue),
+			fmt.Errorf("meterValue: %w", types.ErrEmptyValue),
 		)
 	}
 
 	var validValues []types.MeterValue
 
-	for i, mvInput := range metervalues {
-		meterValue, err := types.NewMeterValue(mvInput)
+	for i, meterValue := range metervalues {
+		err := check.MeterValue(meterValue)
 		if err != nil {
-			errs = append(errs, fmt.Errorf("meterValue[%d]: %w", i, err))
+			errs = append(
+				errs, check.InField(check.Index("meterValue", i), err),
+			)
 		} else {
 			validValues = append(validValues, meterValue)
 		}

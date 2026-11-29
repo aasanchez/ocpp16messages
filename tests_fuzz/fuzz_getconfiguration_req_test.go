@@ -20,7 +20,7 @@ func FuzzGetConfigurationReq(f *testing.F) {
 	f.Add(uint8(2), "\x00", "")                                      // bad ASCII
 
 	f.Fuzz(func(t *testing.T, keysMode uint8, key0 string, key1 string) {
-		if len(key0) > maxFuzzStringLen || len(key1) > maxFuzzStringLen {
+		if len(key0) > maxFuzzLen || len(key1) > maxFuzzLen {
 			t.Skip()
 		}
 

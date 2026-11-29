@@ -20,7 +20,7 @@ func FuzzReserveNowConf(f *testing.F) {
 	f.Add("invalid-status")
 
 	f.Fuzz(func(t *testing.T, status string) {
-		if len(status) > maxFuzzStringLen {
+		if len(status) > maxFuzzLen {
 			t.Skip()
 		}
 

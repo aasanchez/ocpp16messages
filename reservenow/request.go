@@ -4,7 +4,17 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/aasanchez/ocpp16messages/internal/check"
 	types "github.com/aasanchez/ocpp16types"
+)
+
+// Rules of chapter 6 that this file checks.
+const (
+	// sectionReq is the section of ReserveNow.req in OCPP 1.6.
+	sectionReq = "6.37"
+	// ruleConnectorId is the spec text of the connectorId rule in section
+	// 6.37.
+	ruleConnectorId = "integer connectorId >= 0"
 )
 
 const (
@@ -39,14 +49,15 @@ type ReqMessage struct {
 // Req creates a ReserveNow.req message from the given input.
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
-//   - ReservationId is negative or exceeds 2147483647
-//   - ConnectorId is negative or exceeds 2147483647
-//   - IdTag is empty
+//   - ReservationId is outside the signed 32-bit range
+//   - ConnectorId is outside the signed 32-bit range
+//   - ConnectorId is negative (section 6.37: "integer connectorId >= 0")
 //   - IdTag exceeds 20 characters
-//   - IdTag contains non-printable ASCII characters
+//   - IdTag contains characters that are not printable ASCII
 //   - ExpiryDate is not a valid RFC3339 timestamp
 //   - ParentIdTag (if provided) exceeds 20 characters
-//   - ParentIdTag (if provided) contains non-printable ASCII characters
+//   - ParentIdTag (if provided) contains characters that are not printable
+//     ASCII
 func Req(input ReqInput) (ReqMessage, error) {
 	var errs []error
 
@@ -55,10 +66,7 @@ func Req(input ReqInput) (ReqMessage, error) {
 		errs = append(errs, fmt.Errorf("reservationId: %w", err))
 	}
 
-	connectorId, err := types.NewInteger(input.ConnectorId)
-	if err != nil {
-		errs = append(errs, fmt.Errorf("connectorId: %w", err))
-	}
+	connectorId, errs := validateConnectorId(input.ConnectorId, errs)
 
 	idTag, err := types.NewCiString20Type(input.IdTag)
 	if err != nil {
@@ -100,4 +108,22 @@ func validateParentIdTag(
 	}
 
 	return &val, errs
+}
+
+// validateConnectorId checks the connectorId field: an integer in the signed
+// 32-bit range, and the chapter 6 rule "integer connectorId >= 0".
+func validateConnectorId(value int, errs []error) (types.Integer, []error) {
+	connectorId, err := types.NewInteger(value)
+	if err != nil {
+		return types.Integer{}, append(errs, fmt.Errorf("connectorId: %w", err))
+	}
+
+	err = check.AtLeastZero(
+		"connectorId", connectorId, ruleConnectorId, sectionReq,
+	)
+	if err != nil {
+		return types.Integer{}, append(errs, err)
+	}
+
+	return connectorId, errs
 }
