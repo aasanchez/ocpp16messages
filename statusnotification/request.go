@@ -2,265 +2,143 @@ package statusnotification
 
 import (
 	"errors"
-	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/internal/check"
+	"github.com/aasanchez/ocpp16messages/internal/clone"
 	types "github.com/aasanchez/ocpp16types"
 )
 
-// Rules of chapter 6 that this file checks.
 const (
 	// sectionReq is the section of StatusNotification.req in OCPP 1.6.
 	sectionReq = "6.47"
-	// ruleConnectorId is the spec text of the connectorId rule in section
-	// 6.47.
+	// ruleConnectorId is the spec rule of connectorId (section 6.47).
 	ruleConnectorId = "integer connectorId >= 0"
 )
 
-const (
-	// errCountZero is the empty error count.
-	errCountZero = 0
-)
-
-// ReqInput represents the raw input data for creating a StatusNotification.req
-// message. The constructor Req validates all fields automatically.
-type ReqInput struct {
-	// Required: The id of the connector for which the status is reported.
-	// Id 0 (zero) is used for the Charge Point main controller.
-	ConnectorId int
-	// Required: The error code reported by the Charge Point.
-	ErrorCode string
-	// Required: The current status of the Charge Point.
-	Status string
-	// Optional: Additional free format information related to the error.
-	Info *string
-	// Optional: The time for which the status is reported (RFC3339 format).
-	Timestamp *string
-	// Optional: Identifies the vendor-specific implementation.
-	VendorId *string
-	// Optional: Vendor-specific error code.
-	VendorErrorCode *string
-}
-
-// ReqMessage represents an OCPP 1.6 StatusNotification.req message.
-type ReqMessage struct {
-	ConnectorId     types.Integer
-	ErrorCode       types.ChargePointErrorCode
-	Status          types.ChargePointStatus
-	Info            *types.CiString50Type
-	Timestamp       *types.DateTime
-	VendorId        *types.CiString255Type
+// ReqFields holds the fields of a StatusNotification.req message (section
+// 6.47). Build each field with its constructor in ocpp16types.
+type ReqFields struct {
+	// ConnectorId is connectorId, integer connectorId >= 0, 1..1. Spec:
+	// "Required. The id of the connector for which the status is reported. Id
+	// '0' (zero) is used if the status is for the Charge Point main
+	// controller."
+	ConnectorId types.Integer
+	// ErrorCode is errorCode, ChargePointErrorCode, 1..1. Spec: "Required.
+	// This contains the error code reported by the Charge Point."
+	ErrorCode types.ChargePointErrorCode
+	// Info is info, CiString50Type, 0..1. Spec: "Optional. Additional free
+	// format information related to the error."
+	Info *types.CiString50Type
+	// Status is status, ChargePointStatus, 1..1. Spec: "Required. This
+	// contains the current status of the Charge Point."
+	Status types.ChargePointStatus
+	// Timestamp is timestamp, dateTime, 0..1. Spec: "Optional. The time for
+	// which the status is reported. If absent time of receipt of the message
+	// will be assumed."
+	Timestamp *types.DateTime
+	// VendorId is vendorId, CiString255Type, 0..1. Spec: "Optional. This
+	// identifies the vendor-specific implementation."
+	VendorId *types.CiString255Type
+	// VendorErrorCode is vendorErrorCode, CiString50Type, 0..1. Spec:
+	// "Optional. This contains the vendor-specific error code."
 	VendorErrorCode *types.CiString50Type
 }
 
-// reqValidation holds validated fields during Req construction.
-type reqValidation struct {
+// Req is the OCPP 1.6 StatusNotification.req message, sent by the Charge Point
+// to the Central System.
+//
+// Fields: connectorId ([types.Integer], 1..1), errorCode
+// ([types.ChargePointErrorCode], 1..1), info ([types.CiString50Type], 0..1),
+// status ([types.ChargePointStatus], 1..1), timestamp ([types.DateTime],
+// 0..1), vendorId ([types.CiString255Type], 0..1) and vendorErrorCode
+// ([types.CiString50Type], 0..1).
+//
+// Spec: OCPP 1.6 Edition 2, section 6.47 StatusNotification.req.
+type Req struct {
 	connectorId     types.Integer
 	errorCode       types.ChargePointErrorCode
+	info            *types.CiString50Type
 	status          types.ChargePointStatus
-	info            types.CiString50Type
-	timestamp       types.DateTime
-	vendorId        types.CiString255Type
-	vendorErrorCode types.CiString50Type
+	timestamp       *types.DateTime
+	vendorId        *types.CiString255Type
+	vendorErrorCode *types.CiString50Type
 }
 
-// Req creates a StatusNotification.req message from the given input.
-// It validates all fields and accumulates all errors, returning them together.
-// Returns an error if:
-//   - ConnectorId is outside the signed 32-bit range
-//   - ConnectorId is negative (section 6.47: "integer connectorId >= 0")
-//   - ErrorCode is not a valid ChargePointErrorCode value
-//   - Status is not a valid ChargePointStatus value
-//   - Info (if provided) exceeds 50 characters or contains invalid chars
-//   - Timestamp (if provided) is not a valid RFC3339 date
-//   - VendorId (if provided) exceeds 255 characters or contains invalid chars
-//   - VendorErrorCode (if provided) exceeds 50 chars or contains invalid chars
-func Req(input ReqInput) (ReqMessage, error) {
-	validated, errs := validateReqInput(input)
-
-	if len(errs) > errCountZero {
-		return ReqMessage{}, errors.Join(errs...)
-	}
-
-	return buildReqMessage(input, validated), nil
-}
-
-// validateReqInput validates all fields in ReqInput and returns validated
-// values along with any errors.
-func validateReqInput(input ReqInput) (reqValidation, []error) {
-	var errs []error
-
-	var validated reqValidation
-
-	// Validate required fields
-	validated.connectorId, errs = validateConnectorId(input.ConnectorId, errs)
-	validated.errorCode, errs = validateErrorCode(input.ErrorCode, errs)
-	validated.status, errs = validateStatus(input.Status, errs)
-
-	// Validate optional fields
-	validated, errs = validateOptionalFields(input, validated, errs)
-
-	return validated, errs
-}
-
-// validateOptionalFields validates all optional fields in ReqInput.
-func validateOptionalFields(
-	input ReqInput,
-	validated reqValidation,
-	errs []error,
-) (reqValidation, []error) {
-	if input.Info != nil {
-		validated.info, errs = validateInfo(*input.Info, errs)
-	}
-
-	if input.Timestamp != nil {
-		validated.timestamp, errs = validateTimestamp(*input.Timestamp, errs)
-	}
-
-	if input.VendorId != nil {
-		validated.vendorId, errs = validateVendorId(*input.VendorId, errs)
-	}
-
-	if input.VendorErrorCode != nil {
-		validated.vendorErrorCode, errs = validateVendorErrorCode(
-			*input.VendorErrorCode,
-			errs,
-		)
-	}
-
-	return validated, errs
-}
-
-// validateConnectorId validates the connectorId field.
-func validateConnectorId(
-	connectorId int,
-	errs []error,
-) (types.Integer, []error) {
-	val, err := types.NewInteger(connectorId)
+// NewReq returns the StatusNotification.req message with the given fields.
+// It returns an error, a join of [*types.ValidationError] values, if:
+//   - connectorId is less than 0 (rule "integer connectorId >= 0"). The
+//     error wraps [types.ErrInvalidValue].
+//   - errorCode or status is empty (the error wraps [types.ErrEmptyValue])
+//     or not a value of its enumeration (the error wraps
+//     [types.ErrInvalidValue]).
+func NewReq(fields ReqFields) (Req, error) {
+	err := errors.Join(
+		check.AtLeastZero(
+			"connectorId", fields.ConnectorId, ruleConnectorId, sectionReq,
+		),
+		check.RequiredEnum(
+			"errorCode", "ChargePointErrorCode", fields.ErrorCode,
+			sectionReq, "7.6",
+		),
+		check.RequiredEnum(
+			"status", "ChargePointStatus", fields.Status, sectionReq, "7.7",
+		),
+	)
 	if err != nil {
-		return types.Integer{}, append(errs, fmt.Errorf("connectorId: %w", err))
+		return Req{}, err
 	}
 
-	err = check.AtLeastZero("connectorId", val, ruleConnectorId, sectionReq)
-	if err != nil {
-		return types.Integer{}, append(errs, err)
-	}
-
-	return val, errs
+	return Req{
+		connectorId:     fields.ConnectorId,
+		errorCode:       fields.ErrorCode,
+		info:            clone.Pointer(fields.Info),
+		status:          fields.Status,
+		timestamp:       clone.Pointer(fields.Timestamp),
+		vendorId:        clone.Pointer(fields.VendorId),
+		vendorErrorCode: clone.Pointer(fields.VendorErrorCode),
+	}, nil
 }
 
-// validateErrorCode validates the errorCode field.
-func validateErrorCode(
-	errorCode string,
-	errs []error,
-) (types.ChargePointErrorCode, []error) {
-	code := types.ChargePointErrorCode(errorCode)
-
-	if !code.IsValid() {
-		return "", append(
-			errs, fmt.Errorf("errorCode: %w", types.ErrInvalidValue),
-		)
-	}
-
-	return code, errs
+// ConnectorId returns connectorId (section 6.47): "The id of the connector for
+// which the status is reported. Id '0' (zero) is used if the status is for the
+// Charge Point main controller."
+func (r Req) ConnectorId() types.Integer {
+	return r.connectorId
 }
 
-// validateStatus validates the status field.
-func validateStatus(
-	status string,
-	errs []error,
-) (types.ChargePointStatus, []error) {
-	chargePointStatus := types.ChargePointStatus(status)
-
-	if !chargePointStatus.IsValid() {
-		return "", append(errs, fmt.Errorf("status: %w", types.ErrInvalidValue))
-	}
-
-	return chargePointStatus, errs
+// ErrorCode returns errorCode (section 6.47): "This contains the error code
+// reported by the Charge Point."
+func (r Req) ErrorCode() types.ChargePointErrorCode {
+	return r.errorCode
 }
 
-// validateInfo validates the info field.
-func validateInfo(info string, errs []error) (types.CiString50Type, []error) {
-	val, err := types.NewCiString50Type(info)
-	if err != nil {
-		return types.CiString50Type{}, append(errs, fmt.Errorf("info: %w", err))
-	}
-
-	return val, errs
+// Info returns a copy of info (section 6.47), or nil when the message has
+// none: "Additional free format information related to the error."
+func (r Req) Info() *types.CiString50Type {
+	return clone.Pointer(r.info)
 }
 
-// validateTimestamp validates the timestamp field.
-func validateTimestamp(
-	timestamp string,
-	errs []error,
-) (types.DateTime, []error) {
-	val, err := types.NewDateTime(timestamp)
-	if err != nil {
-		return types.DateTime{}, append(errs, fmt.Errorf("timestamp: %w", err))
-	}
-
-	return val, errs
+// Status returns status (section 6.47): "This contains the current status of
+// the Charge Point."
+func (r Req) Status() types.ChargePointStatus {
+	return r.status
 }
 
-// validateVendorId validates the vendorId field.
-func validateVendorId(
-	vendorId string,
-	errs []error,
-) (types.CiString255Type, []error) {
-	val, err := types.NewCiString255Type(vendorId)
-	if err != nil {
-		return types.CiString255Type{}, append(
-			errs,
-			fmt.Errorf("vendorId: %w", err),
-		)
-	}
-
-	return val, errs
+// Timestamp returns a copy of timestamp (section 6.47), or nil when the
+// message has none: "The time for which the status is reported. If absent time
+// of receipt of the message will be assumed."
+func (r Req) Timestamp() *types.DateTime {
+	return clone.Pointer(r.timestamp)
 }
 
-// validateVendorErrorCode validates the vendorErrorCode field.
-func validateVendorErrorCode(
-	vendorErrorCode string,
-	errs []error,
-) (types.CiString50Type, []error) {
-	val, err := types.NewCiString50Type(vendorErrorCode)
-	if err != nil {
-		return types.CiString50Type{}, append(
-			errs,
-			fmt.Errorf("vendorErrorCode: %w", err),
-		)
-	}
-
-	return val, errs
+// VendorId returns a copy of vendorId (section 6.47), or nil when the message
+// has none: "This identifies the vendor-specific implementation."
+func (r Req) VendorId() *types.CiString255Type {
+	return clone.Pointer(r.vendorId)
 }
 
-// buildReqMessage constructs the final ReqMessage with validated fields.
-func buildReqMessage(input ReqInput, validated reqValidation) ReqMessage {
-	msg := ReqMessage{
-		ConnectorId:     validated.connectorId,
-		ErrorCode:       validated.errorCode,
-		Status:          validated.status,
-		Info:            nil,
-		Timestamp:       nil,
-		VendorId:        nil,
-		VendorErrorCode: nil,
-	}
-
-	if input.Info != nil {
-		msg.Info = &validated.info
-	}
-
-	if input.Timestamp != nil {
-		msg.Timestamp = &validated.timestamp
-	}
-
-	if input.VendorId != nil {
-		msg.VendorId = &validated.vendorId
-	}
-
-	if input.VendorErrorCode != nil {
-		msg.VendorErrorCode = &validated.vendorErrorCode
-	}
-
-	return msg
+// VendorErrorCode returns a copy of vendorErrorCode (section 6.47), or nil
+// when the message has none: "This contains the vendor-specific error code."
+func (r Req) VendorErrorCode() *types.CiString50Type {
+	return clone.Pointer(r.vendorErrorCode)
 }

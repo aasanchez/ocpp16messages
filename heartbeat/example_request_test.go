@@ -6,18 +6,11 @@ import (
 	"github.com/aasanchez/ocpp16messages/heartbeat"
 )
 
-// ExampleReq demonstrates creating a valid Heartbeat.req message.
-// Heartbeat.req has no fields - it simply signals that the Charge Point
-// is still connected.
-func ExampleReq() {
-	_, err := heartbeat.Req(heartbeat.ReqInput{})
-	if err != nil {
-		fmt.Println(err)
+// ExampleNewReq builds a Heartbeat.req message. It has no fields.
+func ExampleNewReq() {
+	req := heartbeat.NewReq()
 
-		return
-	}
-
-	fmt.Println("Heartbeat request created successfully")
+	fmt.Printf("%+v\n", req)
 	// Output:
-	// Heartbeat request created successfully
+	// {}
 }

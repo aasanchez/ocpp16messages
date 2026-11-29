@@ -6,17 +6,11 @@ import (
 	"github.com/aasanchez/ocpp16messages/statusnotification"
 )
 
-// ExampleConf demonstrates creating a StatusNotification.conf message.
-// This message has no fields per OCPP 1.6 specification.
-func ExampleConf() {
-	_, err := statusnotification.Conf(statusnotification.ConfInput{})
-	if err != nil {
-		fmt.Println(err)
+// ExampleNewConf builds a StatusNotification.conf message. It has no fields.
+func ExampleNewConf() {
+	conf := statusnotification.NewConf()
 
-		return
-	}
-
-	fmt.Println("StatusNotification.conf created successfully")
+	fmt.Printf("%+v\n", conf)
 	// Output:
-	// StatusNotification.conf created successfully
+	// {}
 }

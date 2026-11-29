@@ -1,8 +1,6 @@
 package starttransaction_test
 
 import (
-	"errors"
-	"strings"
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
@@ -10,399 +8,41 @@ import (
 	types "github.com/aasanchez/ocpp16types"
 )
 
-const (
-	statusAccepted     = "Accepted"
-	errParentIdTag     = "parentIdTag"
-	errExpiryDate      = "expiryDate"
-	errTransactionId   = "transactionId"
-	testTransactionId  = 12345
-	testTransactionId2 = 12346
-)
-
-func TestConf_ValidAccepted(t *testing.T) {
+// Errata v4.0, item 3.54: negative numbers and zero are possible
+// transactionIds.
+func TestNewConf(t *testing.T) {
 	t.Parallel()
 
-	conf, err := starttransaction.Conf(starttransaction.ConfInput{
-		TransactionId: testTransactionId,
-		Status:        statusAccepted,
-		ExpiryDate:    nil,
-		ParentIdTag:   nil,
+	conf, err := starttransaction.NewConf(starttransaction.ConfFields{
+		IdTagInfo: testutil.IdTagInfo(testutil.IdTagInfoInput{
+			Status:      "Blocked",
+			ExpiryDate:  nil,
+			ParentIdTag: nil,
+		}),
+		TransactionId: testutil.Integer(negative),
 	})
 	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
+		t.Fatalf(testutil.ErrorUnexpectedError, err)
 	}
 
-	expectedTransactionId := int32(testTransactionId)
-	if conf.TransactionId.Value() != expectedTransactionId {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			expectedTransactionId,
-			conf.TransactionId.Value(),
-		)
+	if conf.IdTagInfo().Status() != types.AuthorizationStatusBlocked {
+		t.Errorf(testutil.ErrorMismatch, "Blocked", conf.IdTagInfo().Status())
 	}
 
-	if conf.IdTagInfo.Status().String() != statusAccepted {
+	if conf.TransactionId().Value() != negative {
 		t.Errorf(
-			testutil.ErrorMismatch,
-			statusAccepted,
-			conf.IdTagInfo.Status().String(),
+			testutil.ErrorMismatchValue, negative, conf.TransactionId().Value(),
 		)
 	}
 }
 
-func TestConf_ValidBlocked(t *testing.T) {
+func TestNewConf_ZeroIdTagInfo(t *testing.T) {
 	t.Parallel()
 
-	conf, err := starttransaction.Conf(starttransaction.ConfInput{
-		TransactionId: testTransactionId,
-		Status:        "Blocked",
-		ExpiryDate:    nil,
-		ParentIdTag:   nil,
+	_, err := starttransaction.NewConf(starttransaction.ConfFields{
+		IdTagInfo:     types.IdTagInfo{},
+		TransactionId: types.Integer{},
 	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
 
-	if conf.IdTagInfo.Status().String() != "Blocked" {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			"Blocked",
-			conf.IdTagInfo.Status().String(),
-		)
-	}
-}
-
-func TestConf_ValidExpired(t *testing.T) {
-	t.Parallel()
-
-	conf, err := starttransaction.Conf(starttransaction.ConfInput{
-		TransactionId: testTransactionId,
-		Status:        "Expired",
-		ExpiryDate:    nil,
-		ParentIdTag:   nil,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if conf.IdTagInfo.Status().String() != "Expired" {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			"Expired",
-			conf.IdTagInfo.Status().String(),
-		)
-	}
-}
-
-func TestConf_ValidInvalid(t *testing.T) {
-	t.Parallel()
-
-	conf, err := starttransaction.Conf(starttransaction.ConfInput{
-		TransactionId: testTransactionId,
-		Status:        "Invalid",
-		ExpiryDate:    nil,
-		ParentIdTag:   nil,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if conf.IdTagInfo.Status().String() != "Invalid" {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			"Invalid",
-			conf.IdTagInfo.Status().String(),
-		)
-	}
-}
-
-func TestConf_ValidConcurrentTx(t *testing.T) {
-	t.Parallel()
-
-	conf, err := starttransaction.Conf(starttransaction.ConfInput{
-		TransactionId: testTransactionId,
-		Status:        "ConcurrentTx",
-		ExpiryDate:    nil,
-		ParentIdTag:   nil,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if conf.IdTagInfo.Status().String() != "ConcurrentTx" {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			"ConcurrentTx",
-			conf.IdTagInfo.Status().String(),
-		)
-	}
-}
-
-func TestConf_InvalidStatus(t *testing.T) {
-	t.Parallel()
-
-	_, err := starttransaction.Conf(starttransaction.ConfInput{
-		TransactionId: testTransactionId,
-		Status:        "Unknown",
-		ExpiryDate:    nil,
-		ParentIdTag:   nil,
-	})
-	if err == nil {
-		t.Error("Conf() error = nil, want error for invalid status")
-	}
-
-	if !errors.Is(err, types.ErrInvalidValue) {
-		t.Errorf("Conf() error = %v, want ErrInvalidValue", err)
-	}
-}
-
-func TestConf_EmptyStatus(t *testing.T) {
-	t.Parallel()
-
-	_, err := starttransaction.Conf(starttransaction.ConfInput{
-		TransactionId: testTransactionId,
-		Status:        "",
-		ExpiryDate:    nil,
-		ParentIdTag:   nil,
-	})
-	if err == nil {
-		t.Error("Conf() error = nil, want error for empty status")
-	}
-
-	if !errors.Is(err, types.ErrEmptyValue) {
-		t.Errorf("Conf() error = %v, want ErrEmptyValue", err)
-	}
-}
-
-// The spec gives this field the type integer with no other rule, so a
-// negative value is valid.
-func TestConf_TransactionIdNegativeAccepted(t *testing.T) {
-	t.Parallel()
-
-	_, err := starttransaction.Conf(starttransaction.ConfInput{
-		TransactionId: testValueNegativeOne,
-		Status:        statusAccepted,
-		ExpiryDate:    nil,
-		ParentIdTag:   nil,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-}
-
-func TestConf_WithExpiryDate(t *testing.T) {
-	t.Parallel()
-
-	expiryDate := "2025-12-31T23:59:59Z"
-
-	conf, err := starttransaction.Conf(starttransaction.ConfInput{
-		TransactionId: testTransactionId,
-		Status:        statusAccepted,
-		ExpiryDate:    &expiryDate,
-		ParentIdTag:   nil,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if conf.IdTagInfo.ExpiryDate() == nil {
-		t.Error("Conf() ExpiryDate = nil, want non-nil")
-	}
-}
-
-func TestConf_WithInvalidExpiryDate(t *testing.T) {
-	t.Parallel()
-
-	invalidDate := "not-a-date"
-
-	_, err := starttransaction.Conf(starttransaction.ConfInput{
-		TransactionId: testTransactionId,
-		Status:        statusAccepted,
-		ExpiryDate:    &invalidDate,
-		ParentIdTag:   nil,
-	})
-	if err == nil {
-		t.Error("Conf() error = nil, want error for invalid expiry date")
-	}
-
-	if !strings.Contains(err.Error(), errExpiryDate) {
-		t.Errorf(testutil.ErrorWantContains, err, errExpiryDate)
-	}
-}
-
-func TestConf_WithParentIdTag(t *testing.T) {
-	t.Parallel()
-
-	parentTag := "PARENT-TAG-123"
-
-	conf, err := starttransaction.Conf(starttransaction.ConfInput{
-		TransactionId: testTransactionId,
-		Status:        statusAccepted,
-		ExpiryDate:    nil,
-		ParentIdTag:   &parentTag,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if conf.IdTagInfo.ParentIdTag() == nil {
-		t.Error("Conf() ParentIdTag = nil, want non-nil")
-	}
-
-	if conf.IdTagInfo.ParentIdTag().String() != parentTag {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			parentTag,
-			conf.IdTagInfo.ParentIdTag().String(),
-		)
-	}
-}
-
-func TestConf_WithParentIdTagTooLong(t *testing.T) {
-	t.Parallel()
-
-	longTag := "PARENT-TAG-123456789012345" // 26 chars, max is 20
-
-	_, err := starttransaction.Conf(starttransaction.ConfInput{
-		TransactionId: testTransactionId,
-		Status:        statusAccepted,
-		ExpiryDate:    nil,
-		ParentIdTag:   &longTag,
-	})
-	if err == nil {
-		t.Error("Conf() error = nil, want error for parentIdTag too long")
-	}
-
-	if !strings.Contains(err.Error(), errParentIdTag) {
-		t.Errorf(testutil.ErrorWantContains, err, errParentIdTag)
-	}
-}
-
-// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
-// v4.0 items 3.58 to 3.62), so the message accepts it.
-func TestConf_WithEmptyParentIdTagAccepted(t *testing.T) {
-	t.Parallel()
-
-	emptyTag := ""
-
-	_, err := starttransaction.Conf(starttransaction.ConfInput{
-		TransactionId: testTransactionId,
-		Status:        statusAccepted,
-		ExpiryDate:    nil,
-		ParentIdTag:   &emptyTag,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-}
-
-func TestConf_Complete(t *testing.T) {
-	t.Parallel()
-
-	expiryDate := "2025-12-31T23:59:59Z"
-	parentTag := "PARENT-123"
-
-	conf, err := starttransaction.Conf(starttransaction.ConfInput{
-		TransactionId: testTransactionId2,
-		Status:        statusAccepted,
-		ExpiryDate:    &expiryDate,
-		ParentIdTag:   &parentTag,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	expectedTransactionId := int32(testTransactionId2)
-	if conf.TransactionId.Value() != expectedTransactionId {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			expectedTransactionId,
-			conf.TransactionId.Value(),
-		)
-	}
-
-	if conf.IdTagInfo.Status().String() != statusAccepted {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			statusAccepted,
-			conf.IdTagInfo.Status().String(),
-		)
-	}
-
-	if conf.IdTagInfo.ExpiryDate() == nil {
-		t.Error("Conf() ExpiryDate = nil, want non-nil")
-	}
-
-	if conf.IdTagInfo.ParentIdTag() == nil {
-		t.Error("Conf() ParentIdTag = nil, want non-nil")
-	}
-
-	if conf.IdTagInfo.ParentIdTag().String() != parentTag {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			parentTag,
-			conf.IdTagInfo.ParentIdTag().String(),
-		)
-	}
-}
-
-func TestConf_MultipleErrors(t *testing.T) {
-	t.Parallel()
-
-	invalidDate := "not-a-date"
-	longTag := "THIS-TAG-IS-WAY-TOO-LONG-FOR-OCPP"
-
-	_, err := starttransaction.Conf(starttransaction.ConfInput{
-		TransactionId: testutil.Int32Overflow,
-		Status:        "Invalid-Status",
-		ExpiryDate:    &invalidDate,
-		ParentIdTag:   &longTag,
-	})
-	if err == nil {
-		t.Error("Conf() error = nil, want error for multiple invalid fields")
-	}
-
-	errStr := err.Error()
-
-	if !strings.Contains(errStr, errTransactionId) {
-		t.Errorf(testutil.ErrorWantContains, err, errTransactionId)
-	}
-
-	if !strings.Contains(errStr, "status") {
-		t.Errorf("Conf() error = %v, want error containing 'status'", err)
-	}
-
-	if !strings.Contains(errStr, errExpiryDate) {
-		t.Errorf(testutil.ErrorWantContains, err, errExpiryDate)
-	}
-
-	if !strings.Contains(errStr, errParentIdTag) {
-		t.Errorf(testutil.ErrorWantContains, err, errParentIdTag)
-	}
-}
-
-func TestConf_MultipleErrors_StatusAndExpiryDate(t *testing.T) {
-	t.Parallel()
-
-	invalidDate := "invalid"
-
-	_, err := starttransaction.Conf(starttransaction.ConfInput{
-		TransactionId: testTransactionId,
-		Status:        "BadStatus",
-		ExpiryDate:    &invalidDate,
-		ParentIdTag:   nil,
-	})
-	if err == nil {
-		t.Error("Conf() error = nil, want error for invalid status and expiry")
-	}
-
-	errStr := err.Error()
-
-	if !strings.Contains(errStr, "status") {
-		t.Errorf("Conf() error = %v, want error containing 'status'", err)
-	}
-
-	if !strings.Contains(errStr, errExpiryDate) {
-		t.Errorf(testutil.ErrorWantContains, err, errExpiryDate)
-	}
+	testutil.AssertFields(t, err, types.ErrEmptyValue, "idTagInfo.status")
 }

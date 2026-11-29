@@ -4,22 +4,26 @@ import (
 	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/statusnotification"
+	types "github.com/aasanchez/ocpp16types"
 )
 
-const (
-	labelConnectorId = "ConnectorId:"
-	labelStatus      = "Status:"
-	labelErrorCode   = "ErrorCode:"
-)
+// ExampleNewReq builds a StatusNotification.req message that reports
+// connector 1 as available.
+func ExampleNewReq() {
+	const connector = 1
 
-// ExampleReq demonstrates creating a valid StatusNotification.req message
-// with required fields only.
-func ExampleReq() {
-	req, err := statusnotification.Req(statusnotification.ReqInput{
-		ConnectorId:     1,
-		ErrorCode:       "NoError",
-		Status:          "Available",
+	connectorId, err := types.NewInteger(connector)
+	if err != nil {
+		fmt.Println(err)
+
+		return
+	}
+
+	req, err := statusnotification.NewReq(statusnotification.ReqFields{
+		ConnectorId:     connectorId,
+		ErrorCode:       types.ChargePointErrorCodeNoError,
 		Info:            nil,
+		Status:          types.ChargePointStatusAvailable,
 		Timestamp:       nil,
 		VendorId:        nil,
 		VendorErrorCode: nil,
@@ -30,132 +34,40 @@ func ExampleReq() {
 		return
 	}
 
-	fmt.Println(labelConnectorId, req.ConnectorId.Value())
-	fmt.Println(labelErrorCode, req.ErrorCode.String())
-	fmt.Println(labelStatus, req.Status.String())
+	fmt.Println("connectorId:", req.ConnectorId())
+	fmt.Println("errorCode:", req.ErrorCode())
+	fmt.Println("status:", req.Status())
 	// Output:
-	// ConnectorId: 1
-	// ErrorCode: NoError
-	// Status: Available
+	// connectorId: 1
+	// errorCode: NoError
+	// status: Available
 }
 
-// ExampleReq_charging demonstrates a Charging status notification.
-func ExampleReq_charging() {
-	req, err := statusnotification.Req(statusnotification.ReqInput{
-		ConnectorId:     2,
-		ErrorCode:       "NoError",
-		Status:          "Charging",
-		Info:            nil,
-		Timestamp:       nil,
-		VendorId:        nil,
-		VendorErrorCode: nil,
-	})
+// ExampleNewReq_errors shows that NewReq reports every failure at once. Each
+// error is a [*types.ValidationError] with the path of its field.
+func ExampleNewReq_errors() {
+	connectorId, err := types.NewInteger(-1)
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	fmt.Println(labelConnectorId, req.ConnectorId.Value())
-	fmt.Println(labelStatus, req.Status.String())
-	// Output:
-	// ConnectorId: 2
-	// Status: Charging
-}
-
-// ExampleReq_faulted demonstrates a Faulted status with error code.
-func ExampleReq_faulted() {
-	info := "Ground fault detected on connector"
-
-	req, err := statusnotification.Req(statusnotification.ReqInput{
-		ConnectorId:     1,
-		ErrorCode:       "GroundFailure",
-		Status:          "Faulted",
-		Info:            &info,
-		Timestamp:       nil,
-		VendorId:        nil,
-		VendorErrorCode: nil,
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(labelStatus, req.Status.String())
-	fmt.Println(labelErrorCode, req.ErrorCode.String())
-	fmt.Println("HasInfo:", req.Info != nil)
-	// Output:
-	// Status: Faulted
-	// ErrorCode: GroundFailure
-	// HasInfo: true
-}
-
-// ExampleReq_withAllFields demonstrates a complete StatusNotification.req.
-func ExampleReq_withAllFields() {
-	info := "Charging in progress"
-	timestamp := "2025-01-15T10:30:00Z"
-	vendorId := "VendorX"
-	vendorErrorCode := "V001"
-
-	req, err := statusnotification.Req(statusnotification.ReqInput{
-		ConnectorId:     1,
-		ErrorCode:       "NoError",
-		Status:          "Charging",
-		Info:            &info,
-		Timestamp:       &timestamp,
-		VendorId:        &vendorId,
-		VendorErrorCode: &vendorErrorCode,
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(labelConnectorId, req.ConnectorId.Value())
-	fmt.Println(labelStatus, req.Status.String())
-	fmt.Println("HasTimestamp:", req.Timestamp != nil)
-	fmt.Println("HasVendorId:", req.VendorId != nil)
-	// Output:
-	// ConnectorId: 1
-	// Status: Charging
-	// HasTimestamp: true
-	// HasVendorId: true
-}
-
-// ExampleReq_invalidStatus demonstrates the error for an invalid status.
-func ExampleReq_invalidStatus() {
-	_, err := statusnotification.Req(statusnotification.ReqInput{
-		ConnectorId:     1,
-		ErrorCode:       "NoError",
-		Status:          "InvalidStatus",
+	_, err = statusnotification.NewReq(statusnotification.ReqFields{
+		ConnectorId:     connectorId,
+		ErrorCode:       "",
 		Info:            nil,
+		Status:          "Broken",
 		Timestamp:       nil,
 		VendorId:        nil,
 		VendorErrorCode: nil,
 	})
-	if err != nil {
-		fmt.Println(err)
-	}
-	// Output:
-	// status: invalid value
-}
 
-// ExampleReq_invalidErrorCode demonstrates the error for an invalid error code.
-func ExampleReq_invalidErrorCode() {
-	_, err := statusnotification.Req(statusnotification.ReqInput{
-		ConnectorId:     1,
-		ErrorCode:       "InvalidCode",
-		Status:          "Available",
-		Info:            nil,
-		Timestamp:       nil,
-		VendorId:        nil,
-		VendorErrorCode: nil,
-	})
-	if err != nil {
-		fmt.Println(err)
+	for _, validationErr := range types.ValidationErrors(err) {
+		fmt.Println(validationErr.Field+":", validationErr.Rule)
 	}
 	// Output:
-	// errorCode: invalid value
+	// connectorId: integer connectorId >= 0
+	// errorCode: Required
+	// status: not a value of the ChargePointStatus enumeration
 }

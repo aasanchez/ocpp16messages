@@ -3,28 +3,13 @@ package statusnotification_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	"github.com/aasanchez/ocpp16messages/statusnotification"
 )
 
-func TestConf_Valid(t *testing.T) {
+func TestNewConf(t *testing.T) {
 	t.Parallel()
 
-	_, err := statusnotification.Conf(statusnotification.ConfInput{})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
+	if got := statusnotification.NewConf(); got != (statusnotification.Conf{}) {
+		t.Errorf("NewConf() = %+v, want the zero value", got)
 	}
-}
-
-func TestConf_AlwaysSucceeds(t *testing.T) {
-	t.Parallel()
-
-	// StatusNotification.conf has no fields, so it should always succeed
-	conf, err := statusnotification.Conf(statusnotification.ConfInput{})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	// Verify the message type is returned
-	_ = conf
 }

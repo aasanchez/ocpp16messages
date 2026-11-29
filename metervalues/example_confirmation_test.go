@@ -6,19 +6,11 @@ import (
 	"github.com/aasanchez/ocpp16messages/metervalues"
 )
 
-// ExampleConf demonstrates creating a MeterValues.conf message.
-// MeterValues.conf is an empty confirmation message per OCPP 1.6 specification.
-func ExampleConf() {
-	input := metervalues.ConfInput{}
+// ExampleNewConf builds a MeterValues.conf message. It has no fields.
+func ExampleNewConf() {
+	conf := metervalues.NewConf()
 
-	_, err := metervalues.Conf(input)
-	if err != nil {
-		fmt.Println("Error:", err)
-
-		return
-	}
-
-	fmt.Println("MeterValues.conf created successfully")
+	fmt.Printf("%+v\n", conf)
 	// Output:
-	// MeterValues.conf created successfully
+	// {}
 }

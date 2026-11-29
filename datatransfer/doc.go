@@ -25,4 +25,16 @@
 //
 // In all other cases, the meaning of status Accepted or Rejected and the usage
 // of the data field are defined by vendor-specific agreement.
+//
+// # Messages
+//
+// Each message is an immutable value: its fields are unexported, and each
+// field has an accessor with the spec name. An optional field is a pointer,
+// and nil means that the message does not have the field. The constructors
+// copy pointers and slices, and the accessors return copies.
+//
+// Build DataTransfer.req with [NewReq] and [ReqFields]. Section 6.15 adds no
+// rule to its fields, so NewReq returns no error. Build DataTransfer.conf with
+// [NewConf] and [ConfFields]. NewConf returns an error if status is not a
+// value of DataTransferStatus (section 7.23).
 package datatransfer

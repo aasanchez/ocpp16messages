@@ -7,6 +7,7 @@
 package check
 
 import (
+	"errors"
 	"strconv"
 	"strings"
 
@@ -18,7 +19,20 @@ const (
 	typeInteger = "integer"
 	// zero is the bound of the chapter 6 connectorId rules.
 	zero = 0
+	// ruleRequired is the Rule of a required field that is empty.
+	ruleRequired = "Required"
+	// emptyText is the empty string, the zero value of an enumeration.
+	emptyText = ""
+	// emptyLen is the length of an empty list.
+	emptyLen = 0
 )
+
+// enumeration is an OCPP enumeration of ocpp16types: a string type with an
+// IsValid method.
+type enumeration interface {
+	~string
+	IsValid() bool
+}
 
 // InField adds field to the front of the Field path of every
 // [*types.ValidationError] in err, and returns err. It returns nil if err is
@@ -85,11 +99,85 @@ func AboveZero(field string, value types.Integer, rule, section string) error {
 	return Invalid(field, typeInteger, value.String(), rule, section)
 }
 
+// Empty returns a [*types.ValidationError] that wraps [types.ErrEmptyValue]
+// for a required field of a message that holds no value. rule is the spec
+// text of the field and section is the section of the message, such as
+// "6.4".
+func Empty(field, ocppType, rule, section string) error {
+	return &types.ValidationError{
+		Field:   field,
+		Type:    ocppType,
+		Value:   emptyText,
+		Rule:    rule,
+		Section: section,
+		Err:     types.ErrEmptyValue,
+	}
+}
+
+// RequiredEnum checks a required enumeration field of a message. It returns
+// nil when value is a value of the enumeration ocppType. It returns a
+// [*types.ValidationError] that wraps [types.ErrEmptyValue] when value is
+// empty, with the section of the message, and one that wraps
+// [types.ErrInvalidValue] for any other text, with enumSection, the section
+// of the enumeration in chapter 7.
+func RequiredEnum[E enumeration](
+	field, ocppType string, value E, section, enumSection string,
+) error {
+	if value == emptyText {
+		return Empty(field, ocppType, ruleRequired, section)
+	}
+
+	return OptionalEnum(field, ocppType, &value, enumSection)
+}
+
+// OptionalEnum checks an optional enumeration field of a message. It returns
+// nil when value is nil or points to a value of the enumeration ocppType.
+// Otherwise it returns a [*types.ValidationError] with enumSection, the
+// section of the enumeration in chapter 7. The error wraps
+// [types.ErrEmptyValue] when value points to an empty string, as in
+// ocpp16types, and [types.ErrInvalidValue] for any other text.
+func OptionalEnum[E enumeration](
+	field, ocppType string, value *E, enumSection string,
+) error {
+	if value == nil || (*value).IsValid() {
+		return nil
+	}
+
+	if *value == emptyText {
+		return Empty(
+			field,
+			ocppType,
+			"the empty string is not a value of the "+ocppType+" enumeration",
+			enumSection,
+		)
+	}
+
+	return &types.ValidationError{
+		Field:   field,
+		Type:    ocppType,
+		Value:   string(*value),
+		Rule:    "not a value of the " + ocppType + " enumeration",
+		Section: enumSection,
+		Err:     types.ErrInvalidValue,
+	}
+}
+
 // The functions below check a class value that the caller built. A class
 // constructor of ocpp16types checks every rule, but a zero value, such as
 // types.MeterValue{}, was not built by a constructor. Each function builds
 // the value again from its accessors, so the constructor checks every rule,
 // and returns the error of the constructor.
+
+// IdTagInfo checks value with [types.NewIdTagInfo].
+func IdTagInfo(value types.IdTagInfo) error {
+	_, err := types.NewIdTagInfo(types.IdTagInfoFields{
+		Status:      value.Status(),
+		ExpiryDate:  value.ExpiryDate(),
+		ParentIdTag: value.ParentIdTag(),
+	})
+
+	return err
+}
 
 // MeterValue checks value with [types.NewMeterValue].
 func MeterValue(value types.MeterValue) error {
@@ -99,6 +187,32 @@ func MeterValue(value types.MeterValue) error {
 	})
 
 	return err
+}
+
+// RequiredList returns nil when a list field of cardinality 1..* holds at
+// least one item, and otherwise the error of [Empty] for it. length is the
+// length of the list.
+func RequiredList(
+	field, ocppType string, length int, rule, section string,
+) error {
+	if length > emptyLen {
+		return nil
+	}
+
+	return Empty(field, ocppType, rule, section)
+}
+
+// MeterValues checks each item of the list field values with [MeterValue].
+// It returns nil when every item passes, and otherwise the join of the
+// errors of the items that fail, each with the path of its item, such as
+// "meterValue[1].sampledValue".
+func MeterValues(field string, values []types.MeterValue) error {
+	errs := make([]error, len(values))
+	for index, value := range values {
+		errs[index] = InField(Index(field, index), MeterValue(value))
+	}
+
+	return errors.Join(errs...)
 }
 
 // ChargingProfile checks value with [types.NewChargingProfile]. That also

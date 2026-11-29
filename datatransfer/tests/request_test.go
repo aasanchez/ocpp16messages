@@ -1,291 +1,88 @@
 package datatransfer_test
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/datatransfer"
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	types "github.com/aasanchez/ocpp16types"
 )
 
 const (
-	testValidVendorId   = "com.example.vendor"
-	testValidMessageId  = "CustomMessage"
-	testValidData       = `{"key": "value"}`
-	errFieldVendorId    = "vendorId"
-	errFieldMessageId   = "messageId"
-	errExceedsMaxLength = "maximum length of"
-	vendorIdMaxPlusOne  = 256
-	messageIdMaxPlusOne = 51
+	testVendorId  = "com.example.vendor"
+	testMessageId = "GetConfig"
+	testData      = "payload"
+	testChanged   = "changed"
 )
 
-func TestReq_Valid_VendorIdOnly(t *testing.T) {
+func TestNewReq(t *testing.T) {
 	t.Parallel()
 
-	req, err := datatransfer.Req(datatransfer.ReqInput{
-		VendorId:  testValidVendorId,
-		MessageId: nil,
-		Data:      nil,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
+	messageId := testutil.CiString50(testMessageId)
+	data := testData
 
-	if req.VendorId.Value() != testValidVendorId {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			testValidVendorId,
-			req.VendorId.Value(),
-		)
-	}
-
-	if req.MessageId != nil {
-		t.Error("Req() MessageId != nil, want nil")
-	}
-
-	if req.Data != nil {
-		t.Error("Req() Data != nil, want nil")
-	}
-}
-
-func TestReq_Valid_WithMessageId(t *testing.T) {
-	t.Parallel()
-
-	messageId := testValidMessageId
-
-	req, err := datatransfer.Req(datatransfer.ReqInput{
-		VendorId:  testValidVendorId,
-		MessageId: &messageId,
-		Data:      nil,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if req.MessageId == nil {
-		t.Error("Req() MessageId = nil, want non-nil")
-
-		return
-	}
-
-	if req.MessageId.Value() != testValidMessageId {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			testValidMessageId,
-			req.MessageId.Value(),
-		)
-	}
-}
-
-func TestReq_Valid_WithData(t *testing.T) {
-	t.Parallel()
-
-	data := testValidData
-
-	req, err := datatransfer.Req(datatransfer.ReqInput{
-		VendorId:  testValidVendorId,
-		MessageId: nil,
-		Data:      &data,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if req.Data == nil {
-		t.Error("Req() Data = nil, want non-nil")
-
-		return
-	}
-
-	if *req.Data != testValidData {
-		t.Errorf(testutil.ErrorMismatch, testValidData, *req.Data)
-	}
-}
-
-func TestReq_Valid_Complete(t *testing.T) {
-	t.Parallel()
-
-	messageId := testValidMessageId
-	data := testValidData
-
-	req, err := datatransfer.Req(datatransfer.ReqInput{
-		VendorId:  testValidVendorId,
+	req := datatransfer.NewReq(datatransfer.ReqFields{
+		VendorId:  testutil.CiString255(testVendorId),
 		MessageId: &messageId,
 		Data:      &data,
 	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
+
+	if got := req.VendorId().String(); got != testVendorId {
+		t.Errorf(testutil.ErrorMismatch, testVendorId, got)
 	}
 
-	if req.VendorId.Value() != testValidVendorId {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			testValidVendorId,
-			req.VendorId.Value(),
-		)
+	if got := req.MessageId().String(); got != testMessageId {
+		t.Errorf(testutil.ErrorMismatch, testMessageId, got)
 	}
 
-	if req.MessageId == nil {
-		t.Error("Req() MessageId = nil, want non-nil")
-
-		return
-	}
-
-	if req.MessageId.Value() != testValidMessageId {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			testValidMessageId,
-			req.MessageId.Value(),
-		)
-	}
-
-	if req.Data == nil {
-		t.Error("Req() Data = nil, want non-nil")
-
-		return
-	}
-
-	if *req.Data != testValidData {
-		t.Errorf(testutil.ErrorMismatch, testValidData, *req.Data)
+	if got := *req.Data(); got != testData {
+		t.Errorf(testutil.ErrorMismatch, testData, got)
 	}
 }
 
-// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
-// v4.0 items 3.58 to 3.62), so the message accepts it.
-func TestReq_EmptyVendorIdAccepted(t *testing.T) {
+func TestNewReq_Optional(t *testing.T) {
 	t.Parallel()
 
-	_, err := datatransfer.Req(datatransfer.ReqInput{
-		VendorId:  "",
+	req := datatransfer.NewReq(datatransfer.ReqFields{
+		VendorId:  testutil.CiString255(testVendorId),
 		MessageId: nil,
 		Data:      nil,
 	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
+
+	if req.MessageId() != nil {
+		t.Errorf("MessageId() = %v, want nil", req.MessageId())
+	}
+
+	if req.Data() != nil {
+		t.Errorf("Data() = %v, want nil", *req.Data())
 	}
 }
 
-func TestReq_VendorIdTooLong(t *testing.T) {
+// A change to a field the caller passed in, or to a value an accessor
+// returned, does not change the message.
+func TestNewReq_Immutable(t *testing.T) {
 	t.Parallel()
 
-	// Create a string longer than 255 characters
-	longVendorId := strings.Repeat("a", vendorIdMaxPlusOne)
-
-	_, err := datatransfer.Req(datatransfer.ReqInput{
-		VendorId:  longVendorId,
-		MessageId: nil,
-		Data:      nil,
-	})
-	if err == nil {
-		t.Error("Req() error = nil, want error for vendorId too long")
+	messageId := testutil.CiString50(testMessageId)
+	data := testData
+	fields := datatransfer.ReqFields{
+		VendorId:  testutil.CiString255(testVendorId),
+		MessageId: &messageId,
+		Data:      &data,
 	}
 
-	if !strings.Contains(err.Error(), errFieldVendorId) {
-		t.Errorf(testutil.ErrorWantContains, err, errFieldVendorId)
+	req := datatransfer.NewReq(fields)
+
+	*fields.MessageId = testutil.CiString50(testChanged)
+	*fields.Data = testChanged
+	*req.MessageId() = types.CiString50Type{}
+	*req.Data() = testChanged
+
+	if got := req.MessageId().String(); got != testMessageId {
+		t.Errorf(testutil.ErrorMismatch, testMessageId, got)
 	}
 
-	if !strings.Contains(err.Error(), errExceedsMaxLength) {
-		t.Errorf(testutil.ErrorWantContains, err, errExceedsMaxLength)
-	}
-}
-
-func TestReq_VendorIdInvalidChars(t *testing.T) {
-	t.Parallel()
-
-	_, err := datatransfer.Req(datatransfer.ReqInput{
-		VendorId:  "vendor\x00id",
-		MessageId: nil,
-		Data:      nil,
-	})
-	if err == nil {
-		t.Error("Req() error = nil, want error for invalid chars in vendorId")
-	}
-
-	if !strings.Contains(err.Error(), errFieldVendorId) {
-		t.Errorf(testutil.ErrorWantContains, err, errFieldVendorId)
-	}
-}
-
-// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
-// v4.0 items 3.58 to 3.62), so the message accepts it.
-func TestReq_EmptyMessageIdAccepted(t *testing.T) {
-	t.Parallel()
-
-	emptyMessageId := ""
-
-	_, err := datatransfer.Req(datatransfer.ReqInput{
-		VendorId:  testValidVendorId,
-		MessageId: &emptyMessageId,
-		Data:      nil,
-	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-}
-
-func TestReq_MessageIdTooLong(t *testing.T) {
-	t.Parallel()
-
-	// Create a string longer than 50 characters
-	longMessageId := strings.Repeat("m", messageIdMaxPlusOne)
-
-	_, err := datatransfer.Req(datatransfer.ReqInput{
-		VendorId:  testValidVendorId,
-		MessageId: &longMessageId,
-		Data:      nil,
-	})
-	if err == nil {
-		t.Error("Req() error = nil, want error for messageId too long")
-	}
-
-	if !strings.Contains(err.Error(), errFieldMessageId) {
-		t.Errorf(testutil.ErrorWantContains, err, errFieldMessageId)
-	}
-
-	if !strings.Contains(err.Error(), errExceedsMaxLength) {
-		t.Errorf(testutil.ErrorWantContains, err, errExceedsMaxLength)
-	}
-}
-
-func TestReq_MessageIdInvalidChars(t *testing.T) {
-	t.Parallel()
-
-	invalidMessageId := "msg\x00id"
-
-	_, err := datatransfer.Req(datatransfer.ReqInput{
-		VendorId:  testValidVendorId,
-		MessageId: &invalidMessageId,
-		Data:      nil,
-	})
-	if err == nil {
-		t.Error("Req() error = nil, want error for invalid chars in messageId")
-	}
-
-	if !strings.Contains(err.Error(), errFieldMessageId) {
-		t.Errorf(testutil.ErrorWantContains, err, errFieldMessageId)
-	}
-}
-
-func TestReq_MultipleErrors(t *testing.T) {
-	t.Parallel()
-
-	invalidMessageId := testutil.NonPrintable
-
-	_, err := datatransfer.Req(datatransfer.ReqInput{
-		VendorId:  testutil.NonPrintable,
-		MessageId: &invalidMessageId,
-		Data:      nil,
-	})
-	if err == nil {
-		t.Error("Req() error = nil, want error for multiple invalid fields")
-	}
-
-	errStr := err.Error()
-	if !strings.Contains(errStr, errFieldVendorId) {
-		t.Errorf(testutil.ErrorWantContains, err, errFieldVendorId)
-	}
-
-	if !strings.Contains(errStr, errFieldMessageId) {
-		t.Errorf(testutil.ErrorWantContains, err, errFieldMessageId)
+	if got := *req.Data(); got != testData {
+		t.Errorf(testutil.ErrorMismatch, testData, got)
 	}
 }

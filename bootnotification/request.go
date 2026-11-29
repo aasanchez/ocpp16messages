@@ -1,292 +1,145 @@
 package bootnotification
 
 import (
-	"errors"
-	"fmt"
-
+	"github.com/aasanchez/ocpp16messages/internal/clone"
 	types "github.com/aasanchez/ocpp16types"
 )
 
-// ReqInput represents the raw input data for creating a BootNotification.req
-// message. The constructor Req validates all fields automatically.
-type ReqInput struct {
-	// Required fields
-	ChargePointVendor string // Vendor of the ChargePoint (max 20 chars)
-	ChargePointModel  string // Model of the ChargePoint (max 20 chars)
-
-	// Optional fields
-	ChargePointSerialNumber *string // Serial number of the ChargePoint (max 25)
-	ChargeBoxSerialNumber   *string // Serial number of the Charge Box (max 25)
-	FirmwareVersion         *string // Firmware version (max 50 chars)
-	Iccid                   *string // ICCID of the modem's SIM card (max 20)
-	Imsi                    *string // IMSI of the modem's SIM card (max 20)
-	MeterType               *string // Type of the main meter (max 25 chars)
-	MeterSerialNumber       *string // Serial number of the main meter (max 25)
-}
-
-// ReqMessage represents an OCPP 1.6 BootNotification.req message.
-type ReqMessage struct {
-	ChargePointVendor       types.CiString20Type
-	ChargePointModel        types.CiString20Type
+// ReqFields holds the fields of a BootNotification.req message (section 6.3).
+// Build each field with its constructor in ocpp16types.
+type ReqFields struct {
+	// ChargeBoxSerialNumber is chargeBoxSerialNumber, CiString25Type, 0..1.
+	// Spec: "Optional. This contains a value that identifies the serial number
+	// of the Charge Box inside the Charge Point. Deprecated, will be removed
+	// in future version"
+	ChargeBoxSerialNumber *types.CiString25Type
+	// ChargePointModel is chargePointModel, CiString20Type, 1..1. Spec:
+	// "Required. This contains a value that identifies the model of the
+	// ChargePoint."
+	ChargePointModel types.CiString20Type
+	// ChargePointSerialNumber is chargePointSerialNumber, CiString25Type,
+	// 0..1. Spec: "Optional. This contains a value that identifies the serial
+	// number of the Charge Point."
 	ChargePointSerialNumber *types.CiString25Type
-	ChargeBoxSerialNumber   *types.CiString25Type
-	FirmwareVersion         *types.CiString50Type
-	Iccid                   *types.CiString20Type
-	Imsi                    *types.CiString20Type
-	MeterType               *types.CiString25Type
-	MeterSerialNumber       *types.CiString25Type
+	// ChargePointVendor is chargePointVendor, CiString20Type, 1..1. Spec:
+	// "Required. This contains a value that identifies the vendor of the
+	// ChargePoint."
+	ChargePointVendor types.CiString20Type
+	// FirmwareVersion is firmwareVersion, CiString50Type, 0..1. Spec:
+	// "Optional. This contains the firmware version of the Charge Point."
+	FirmwareVersion *types.CiString50Type
+	// Iccid is iccid, CiString20Type, 0..1. Spec: "Optional. This contains the
+	// ICCID of the modem’s SIM card."
+	Iccid *types.CiString20Type
+	// Imsi is imsi, CiString20Type, 0..1. Spec: "Optional. This contains the
+	// IMSI of the modem’s SIM card."
+	Imsi *types.CiString20Type
+	// MeterSerialNumber is meterSerialNumber, CiString25Type, 0..1. Spec:
+	// "Optional. This contains the serial number of the main electrical meter
+	// of the Charge Point."
+	MeterSerialNumber *types.CiString25Type
+	// MeterType is meterType, CiString25Type, 0..1. Spec: "Optional. This
+	// contains the type of the main electrical meter of the Charge Point."
+	MeterType *types.CiString25Type
 }
 
-// reqValidation holds validated fields during Req construction.
-type reqValidation struct {
-	chargePointVendor       types.CiString20Type
+// Req is the OCPP 1.6 BootNotification.req message, sent by the Charge Point
+// to the Central System after start-up.
+//
+// Fields: chargeBoxSerialNumber ([types.CiString25Type], 0..1),
+// chargePointModel ([types.CiString20Type], 1..1), chargePointSerialNumber
+// ([types.CiString25Type], 0..1), chargePointVendor ([types.CiString20Type],
+// 1..1), firmwareVersion ([types.CiString50Type], 0..1), iccid
+// ([types.CiString20Type], 0..1), imsi ([types.CiString20Type], 0..1),
+// meterSerialNumber ([types.CiString25Type], 0..1) and meterType
+// ([types.CiString25Type], 0..1).
+//
+// Spec: OCPP 1.6 Edition 2, section 6.3 BootNotification.req.
+type Req struct {
+	chargeBoxSerialNumber   *types.CiString25Type
 	chargePointModel        types.CiString20Type
-	chargePointSerialNumber types.CiString25Type
-	chargeBoxSerialNumber   types.CiString25Type
-	firmwareVersion         types.CiString50Type
-	iccid                   types.CiString20Type
-	imsi                    types.CiString20Type
-	meterType               types.CiString25Type
-	meterSerialNumber       types.CiString25Type
+	chargePointSerialNumber *types.CiString25Type
+	chargePointVendor       types.CiString20Type
+	firmwareVersion         *types.CiString50Type
+	iccid                   *types.CiString20Type
+	imsi                    *types.CiString20Type
+	meterSerialNumber       *types.CiString25Type
+	meterType               *types.CiString25Type
 }
 
-// Req creates a BootNotification.req message from the given input.
-// It validates all fields and accumulates all errors, returning them together.
-// This allows callers to see all validation issues at once rather than one at
-// a time. Returns an error if:
-//   - ChargePointVendor exceeds 20 characters
-//   - ChargePointModel exceeds 20 characters
-//   - Any optional field exceeds its maximum length or contains invalid chars
-func Req(input ReqInput) (ReqMessage, error) {
-	validated, errs := validateReqInput(input)
-
-	if errs != nil {
-		return ReqMessage{
-			ChargePointVendor:       types.CiString20Type{},
-			ChargePointModel:        types.CiString20Type{},
-			ChargePointSerialNumber: nil,
-			ChargeBoxSerialNumber:   nil,
-			FirmwareVersion:         nil,
-			Iccid:                   nil,
-			Imsi:                    nil,
-			MeterType:               nil,
-			MeterSerialNumber:       nil,
-		}, errors.Join(errs...)
+// NewReq returns the BootNotification.req message with the given fields.
+// Section 6.3 adds no rule to the rules of the CiString types, so NewReq
+// returns no error.
+func NewReq(fields ReqFields) Req {
+	return Req{
+		chargeBoxSerialNumber:   clone.Pointer(fields.ChargeBoxSerialNumber),
+		chargePointModel:        fields.ChargePointModel,
+		chargePointSerialNumber: clone.Pointer(fields.ChargePointSerialNumber),
+		chargePointVendor:       fields.ChargePointVendor,
+		firmwareVersion:         clone.Pointer(fields.FirmwareVersion),
+		iccid:                   clone.Pointer(fields.Iccid),
+		imsi:                    clone.Pointer(fields.Imsi),
+		meterSerialNumber:       clone.Pointer(fields.MeterSerialNumber),
+		meterType:               clone.Pointer(fields.MeterType),
 	}
-
-	return buildReqMessage(input, validated), nil
 }
 
-// validateReqInput validates all fields in ReqInput and returns validated
-// values along with any errors.
-func validateReqInput(input ReqInput) (reqValidation, []error) {
-	var errs []error
-
-	var validated reqValidation
-
-	// Validate required fields
-	validated.chargePointVendor, errs = validateChargePointVendor(
-		input.ChargePointVendor,
-		errs,
-	)
-	validated.chargePointModel, errs = validateChargePointModel(
-		input.ChargePointModel,
-		errs,
-	)
-
-	// Validate optional fields
-	validated, errs = validateOptionalFields(input, validated, errs)
-
-	return validated, errs
+// ChargeBoxSerialNumber returns a copy of chargeBoxSerialNumber (section 6.3),
+// or nil when the message has none: "This contains a value that identifies the
+// serial number of the Charge Box inside the Charge Point. Deprecated, will be
+// removed in future version"
+func (r Req) ChargeBoxSerialNumber() *types.CiString25Type {
+	return clone.Pointer(r.chargeBoxSerialNumber)
 }
 
-// validateOptionalFields validates all optional fields in ReqInput.
-func validateOptionalFields(
-	input ReqInput,
-	validated reqValidation,
-	errs []error,
-) (reqValidation, []error) {
-	if input.ChargePointSerialNumber != nil {
-		validated.chargePointSerialNumber, errs = validateCiString25(
-			*input.ChargePointSerialNumber,
-			"chargePointSerialNumber",
-			errs,
-		)
-	}
-
-	if input.ChargeBoxSerialNumber != nil {
-		validated.chargeBoxSerialNumber, errs = validateCiString25(
-			*input.ChargeBoxSerialNumber,
-			"chargeBoxSerialNumber",
-			errs,
-		)
-	}
-
-	if input.FirmwareVersion != nil {
-		validated.firmwareVersion, errs = validateFirmwareVersion(
-			*input.FirmwareVersion,
-			errs,
-		)
-	}
-
-	if input.Iccid != nil {
-		validated.iccid, errs = validateCiString20(
-			*input.Iccid,
-			"iccid",
-			errs,
-		)
-	}
-
-	if input.Imsi != nil {
-		validated.imsi, errs = validateCiString20(
-			*input.Imsi,
-			"imsi",
-			errs,
-		)
-	}
-
-	if input.MeterType != nil {
-		validated.meterType, errs = validateCiString25(
-			*input.MeterType,
-			"meterType",
-			errs,
-		)
-	}
-
-	if input.MeterSerialNumber != nil {
-		validated.meterSerialNumber, errs = validateCiString25(
-			*input.MeterSerialNumber,
-			"meterSerialNumber",
-			errs,
-		)
-	}
-
-	return validated, errs
+// ChargePointModel returns chargePointModel (section 6.3): "This contains a
+// value that identifies the model of the ChargePoint."
+func (r Req) ChargePointModel() types.CiString20Type {
+	return r.chargePointModel
 }
 
-// validateChargePointVendor validates the chargePointVendor field.
-func validateChargePointVendor(
-	vendor string,
-	errs []error,
-) (types.CiString20Type, []error) {
-	ciStr, err := types.NewCiString20Type(vendor)
-	if err != nil {
-		return types.CiString20Type{}, append(
-			errs,
-			fmt.Errorf("chargePointVendor: %w", err),
-		)
-	}
-
-	return ciStr, errs
+// ChargePointSerialNumber returns a copy of chargePointSerialNumber (section
+// 6.3), or nil when the message has none: "This contains a value that
+// identifies the serial number of the Charge Point."
+func (r Req) ChargePointSerialNumber() *types.CiString25Type {
+	return clone.Pointer(r.chargePointSerialNumber)
 }
 
-// validateChargePointModel validates the chargePointModel field.
-func validateChargePointModel(
-	model string,
-	errs []error,
-) (types.CiString20Type, []error) {
-	ciStr, err := types.NewCiString20Type(model)
-	if err != nil {
-		return types.CiString20Type{}, append(
-			errs,
-			fmt.Errorf("chargePointModel: %w", err),
-		)
-	}
-
-	return ciStr, errs
+// ChargePointVendor returns chargePointVendor (section 6.3): "This contains a
+// value that identifies the vendor of the ChargePoint."
+func (r Req) ChargePointVendor() types.CiString20Type {
+	return r.chargePointVendor
 }
 
-// validateCiString20 validates a CiString20 field with the given field name.
-func validateCiString20(
-	value string,
-	fieldName string,
-	errs []error,
-) (types.CiString20Type, []error) {
-	ciStr, err := types.NewCiString20Type(value)
-	if err != nil {
-		return types.CiString20Type{}, append(
-			errs,
-			fmt.Errorf("%s: %w", fieldName, err),
-		)
-	}
-
-	return ciStr, errs
+// FirmwareVersion returns a copy of firmwareVersion (section 6.3), or nil when
+// the message has none: "This contains the firmware version of the Charge
+// Point."
+func (r Req) FirmwareVersion() *types.CiString50Type {
+	return clone.Pointer(r.firmwareVersion)
 }
 
-// validateCiString25 validates a CiString25 field with the given field name.
-func validateCiString25(
-	value string,
-	fieldName string,
-	errs []error,
-) (types.CiString25Type, []error) {
-	ciStr, err := types.NewCiString25Type(value)
-	if err != nil {
-		return types.CiString25Type{}, append(
-			errs,
-			fmt.Errorf("%s: %w", fieldName, err),
-		)
-	}
-
-	return ciStr, errs
+// Iccid returns a copy of iccid (section 6.3), or nil when the message has
+// none: "This contains the ICCID of the modem’s SIM card."
+func (r Req) Iccid() *types.CiString20Type {
+	return clone.Pointer(r.iccid)
 }
 
-// validateFirmwareVersion validates the firmwareVersion field.
-func validateFirmwareVersion(
-	version string,
-	errs []error,
-) (types.CiString50Type, []error) {
-	ciStr, err := types.NewCiString50Type(version)
-	if err != nil {
-		return types.CiString50Type{}, append(
-			errs,
-			fmt.Errorf("firmwareVersion: %w", err),
-		)
-	}
-
-	return ciStr, errs
+// Imsi returns a copy of imsi (section 6.3), or nil when the message has none:
+// "This contains the IMSI of the modem’s SIM card."
+func (r Req) Imsi() *types.CiString20Type {
+	return clone.Pointer(r.imsi)
 }
 
-// buildReqMessage constructs the final ReqMessage with validated fields.
-func buildReqMessage(input ReqInput, validated reqValidation) ReqMessage {
-	msg := ReqMessage{
-		ChargePointVendor:       validated.chargePointVendor,
-		ChargePointModel:        validated.chargePointModel,
-		ChargePointSerialNumber: nil,
-		ChargeBoxSerialNumber:   nil,
-		FirmwareVersion:         nil,
-		Iccid:                   nil,
-		Imsi:                    nil,
-		MeterType:               nil,
-		MeterSerialNumber:       nil,
-	}
+// MeterSerialNumber returns a copy of meterSerialNumber (section 6.3), or nil
+// when the message has none: "This contains the serial number of the main
+// electrical meter of the Charge Point."
+func (r Req) MeterSerialNumber() *types.CiString25Type {
+	return clone.Pointer(r.meterSerialNumber)
+}
 
-	if input.ChargePointSerialNumber != nil {
-		msg.ChargePointSerialNumber = &validated.chargePointSerialNumber
-	}
-
-	if input.ChargeBoxSerialNumber != nil {
-		msg.ChargeBoxSerialNumber = &validated.chargeBoxSerialNumber
-	}
-
-	if input.FirmwareVersion != nil {
-		msg.FirmwareVersion = &validated.firmwareVersion
-	}
-
-	if input.Iccid != nil {
-		msg.Iccid = &validated.iccid
-	}
-
-	if input.Imsi != nil {
-		msg.Imsi = &validated.imsi
-	}
-
-	if input.MeterType != nil {
-		msg.MeterType = &validated.meterType
-	}
-
-	if input.MeterSerialNumber != nil {
-		msg.MeterSerialNumber = &validated.meterSerialNumber
-	}
-
-	return msg
+// MeterType returns a copy of meterType (section 6.3), or nil when the message
+// has none: "This contains the type of the main electrical meter of the Charge
+// Point."
+func (r Req) MeterType() *types.CiString25Type {
+	return clone.Pointer(r.meterType)
 }

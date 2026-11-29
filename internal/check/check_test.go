@@ -20,6 +20,14 @@ const (
 	valueZero       = 0
 	valuePositive   = 1
 	indexTwo        = 2
+	fieldStatus     = "status"
+	typeStatus      = "AuthorizationStatus"
+	sectionEnum     = "7.2"
+	fieldList       = "meterValue"
+	typeList        = "MeterValue"
+	textEmpty       = ""
+	textRule        = "rule"
+	wantItemField   = fieldList + "[0].sampledValue"
 )
 
 func mustInteger(t *testing.T, value int) types.Integer {
@@ -188,6 +196,10 @@ func TestZeroClassValuesAreRejected(t *testing.T) {
 			err:  check.ChargingProfile(types.ChargingProfile{}),
 		},
 		{
+			name: "IdTagInfo",
+			err:  check.IdTagInfo(types.IdTagInfo{}),
+		},
+		{
 			name: "ChargingSchedule",
 			err:  check.ChargingSchedule(types.ChargingSchedule{}),
 		},
@@ -200,5 +212,105 @@ func TestZeroClassValuesAreRejected(t *testing.T) {
 				test.name, test.err,
 			)
 		}
+	}
+}
+
+func TestEmpty(t *testing.T) {
+	t.Parallel()
+
+	err := check.Empty(fieldConnector, "integer", "Required", sectionTest)
+
+	if !errors.Is(err, types.ErrEmptyValue) {
+		t.Fatalf("Empty() = %v, want wrapping ErrEmptyValue", err)
+	}
+}
+
+func TestRequiredEnum(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		value types.AuthorizationStatus
+		want  error
+	}{
+		{value: types.AuthorizationStatusAccepted, want: nil},
+		{value: textEmpty, want: types.ErrEmptyValue},
+		{value: "Unknown", want: types.ErrInvalidValue},
+	}
+
+	for _, test := range tests {
+		err := check.RequiredEnum(
+			fieldStatus, typeStatus, test.value, sectionTest, sectionEnum,
+		)
+		if !errors.Is(err, test.want) || (test.want == nil) != (err == nil) {
+			t.Errorf(
+				"RequiredEnum(%q) = %v, want %v", test.value, err, test.want,
+			)
+		}
+	}
+}
+
+func TestOptionalEnum(t *testing.T) {
+	t.Parallel()
+
+	accepted := types.AuthorizationStatusAccepted
+	empty := types.AuthorizationStatus(textEmpty)
+	unknown := types.AuthorizationStatus("Unknown")
+
+	tests := []struct {
+		value *types.AuthorizationStatus
+		want  error
+	}{
+		{value: nil, want: nil},
+		{value: &accepted, want: nil},
+		{value: &empty, want: types.ErrEmptyValue},
+		{value: &unknown, want: types.ErrInvalidValue},
+	}
+
+	for _, test := range tests {
+		err := check.OptionalEnum(
+			fieldStatus, typeStatus, test.value, sectionEnum,
+		)
+		if !errors.Is(err, test.want) || (test.want == nil) != (err == nil) {
+			t.Errorf("OptionalEnum() = %v, want %v", err, test.want)
+		}
+	}
+}
+
+func TestRequiredList(t *testing.T) {
+	t.Parallel()
+
+	err := check.RequiredList(
+		fieldList, typeList, valueZero, textRule, sectionTest,
+	)
+	if !errors.Is(err, types.ErrEmptyValue) {
+		t.Errorf("RequiredList(0) = %v, want wrapping ErrEmptyValue", err)
+	}
+
+	err = check.RequiredList(
+		fieldList, typeList, valuePositive, textRule, sectionTest,
+	)
+	if err != nil {
+		t.Errorf("RequiredList(1) = %v, want nil", err)
+	}
+}
+
+func TestMeterValues(t *testing.T) {
+	t.Parallel()
+
+	err := check.MeterValues(fieldList, nil)
+	if err != nil {
+		t.Errorf("MeterValues(nil) = %v, want nil", err)
+	}
+
+	err = check.MeterValues(fieldList, []types.MeterValue{{}})
+
+	validationErrs := types.ValidationErrors(err)
+	if len(validationErrs) != wantOneError {
+		t.Fatalf("ValidationErrors() = %v, want one", validationErrs)
+	}
+
+	got := validationErrs[firstError].Field
+	if got != wantItemField {
+		t.Errorf("Field = %q, want %q", got, wantItemField)
 	}
 }

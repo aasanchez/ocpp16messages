@@ -2,155 +2,97 @@ package metervalues
 
 import (
 	"errors"
-	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/internal/check"
+	"github.com/aasanchez/ocpp16messages/internal/clone"
 	types "github.com/aasanchez/ocpp16types"
 )
 
 const (
 	// sectionReq is the section of MeterValues.req in OCPP 1.6.
 	sectionReq = "6.31"
-	// ruleConnectorIdAtLeastZero is the field type of connectorId in
-	// section 6.31.
-	ruleConnectorIdAtLeastZero = "integer connectorId >= 0"
+	// ruleConnectorId is the spec rule of connectorId (section 6.31).
+	ruleConnectorId = "integer connectorId >= 0"
+	// ruleMeterValue is the spec text of meterValue (section 6.31).
+	ruleMeterValue = "Required. The sampled meter values with timestamps."
 )
 
-// ReqInput represents the raw input data for creating a MeterValues.req
-// message. The constructor Req validates all fields automatically.
-type ReqInput struct {
-	// Required: The ID of the connector for which meter values are reported.
-	// Use 0 for the entire Charge Point.
-	ConnectorId int
-	// Optional: The transaction ID for which meter values are reported.
-	TransactionId *int
-	// Required: One or more meter value sets. Build each entry with
-	// types.NewMeterValue.
+// ReqFields holds the fields of a MeterValues.req message (section 6.31).
+// Build each field with its constructor in ocpp16types.
+type ReqFields struct {
+	// ConnectorId is connectorId, integer connectorId >= 0, 1..1. Spec:
+	// "Required. This contains a number (>0) designating a connector of the
+	// Charge Point.‘0’ (zero) is used to designate the main powermeter."
+	ConnectorId types.Integer
+	// TransactionId is transactionId, integer, 0..1. Spec: "Optional. The
+	// transaction to which these meter samples are related."
+	TransactionId *types.Integer
+	// MeterValue is meterValue, MeterValue, 1..*. Spec: "Required. The sampled
+	// meter values with timestamps."
 	MeterValue []types.MeterValue
 }
 
-// ReqMessage represents an OCPP 1.6 MeterValues.req message.
-type ReqMessage struct {
-	ConnectorId   types.Integer
-	TransactionId *types.Integer
-	MeterValue    []types.MeterValue
-}
-
-// reqValidation holds validated fields during construction.
-type reqValidation struct {
+// Req is the OCPP 1.6 MeterValues.req message, sent by the Charge Point to the
+// Central System.
+//
+// Fields: connectorId ([types.Integer], 1..1), transactionId ([types.Integer],
+// 0..1) and meterValue ([types.MeterValue], 1..*).
+//
+// Spec: OCPP 1.6 Edition 2, section 6.31 MeterValues.req.
+type Req struct {
 	connectorId   types.Integer
 	transactionId *types.Integer
 	meterValue    []types.MeterValue
 }
 
-// Req creates a MeterValues.req message from the given input.
-// It validates all fields and accumulates all errors, returning them together.
-// Returns an error if:
-//   - ConnectorId is negative (section 6.31: "integer connectorId >= 0")
-//   - MeterValue is empty or contains invalid entries
-//   - TransactionId is provided but invalid
-func Req(input ReqInput) (ReqMessage, error) {
-	validated, errs := validateReqInput(input)
-
-	if errs != nil {
-		return ReqMessage{
-			ConnectorId:   types.Integer{},
-			TransactionId: nil,
-			MeterValue:    nil,
-		}, errors.Join(errs...)
+// NewReq returns the MeterValues.req message with the given fields. It
+// returns an error, a join of [*types.ValidationError] values, if:
+//   - connectorId is less than 0 (rule "integer connectorId >= 0"). The
+//     error wraps [types.ErrInvalidValue].
+//   - meterValue is empty (cardinality 1..*). The error wraps
+//     [types.ErrEmptyValue].
+//   - an item of meterValue was not built by [types.NewMeterValue], such as
+//     the zero value types.MeterValue{}. The Field of the error is the path
+//     of the field in the item, such as "meterValue[0].sampledValue".
+func NewReq(fields ReqFields) (Req, error) {
+	err := errors.Join(
+		check.AtLeastZero(
+			"connectorId", fields.ConnectorId, ruleConnectorId, sectionReq,
+		),
+		check.RequiredList(
+			"meterValue", "MeterValue", len(fields.MeterValue),
+			ruleMeterValue, sectionReq,
+		),
+		check.MeterValues("meterValue", fields.MeterValue),
+	)
+	if err != nil {
+		return Req{}, err
 	}
 
-	return ReqMessage{
-		ConnectorId:   validated.connectorId,
-		TransactionId: validated.transactionId,
-		MeterValue:    validated.meterValue,
+	return Req{
+		connectorId:   fields.ConnectorId,
+		transactionId: clone.Pointer(fields.TransactionId),
+		meterValue:    clone.Slice(fields.MeterValue),
 	}, nil
 }
 
-func validateReqInput(input ReqInput) (reqValidation, []error) {
-	var errs []error
-
-	var validated reqValidation
-
-	validated.connectorId, errs = validateReqConnectorId(
-		input.ConnectorId,
-		errs,
-	)
-
-	if input.TransactionId != nil {
-		validated.transactionId, errs = validateReqTransactionId(
-			*input.TransactionId,
-			errs,
-		)
-	}
-
-	validated.meterValue, errs = validateReqMeterValues(input.MeterValue, errs)
-
-	return validated, errs
+// ConnectorId returns connectorId (section 6.31): "This contains a number (>0)
+// designating a connector of the Charge Point.‘0’ (zero) is used to designate
+// the main powermeter."
+func (r Req) ConnectorId() types.Integer {
+	return r.connectorId
 }
 
-func validateReqConnectorId(
-	connectorId int,
-	errs []error,
-) (types.Integer, []error) {
-	intVal, err := types.NewInteger(connectorId)
-	if err != nil {
-		return types.Integer{}, append(
-			errs,
-			fmt.Errorf("connectorId: %w", err),
-		)
-	}
-
-	err = check.AtLeastZero(
-		"connectorId", intVal, ruleConnectorIdAtLeastZero, sectionReq,
-	)
-	if err != nil {
-		return types.Integer{}, append(errs, err)
-	}
-
-	return intVal, errs
+// TransactionId returns a copy of transactionId (section 6.31), or nil when
+// the message has none: "The transaction to which these meter samples are
+// related."
+func (r Req) TransactionId() *types.Integer {
+	return clone.Pointer(r.transactionId)
 }
 
-func validateReqTransactionId(
-	transactionId int,
-	errs []error,
-) (*types.Integer, []error) {
-	intVal, err := types.NewInteger(transactionId)
-	if err != nil {
-		return nil, append(
-			errs,
-			fmt.Errorf("transactionId: %w", err),
-		)
-	}
-
-	return &intVal, errs
-}
-
-const metervaluesLenZero = 0
-
-func validateReqMeterValues(
-	metervalues []types.MeterValue,
-	errs []error,
-) ([]types.MeterValue, []error) {
-	if len(metervalues) == metervaluesLenZero {
-		return nil, append(
-			errs,
-			fmt.Errorf("meterValue: %w", types.ErrEmptyValue),
-		)
-	}
-
-	var validValues []types.MeterValue
-
-	for i, meterValue := range metervalues {
-		err := check.MeterValue(meterValue)
-		if err != nil {
-			errs = append(
-				errs, check.InField(check.Index("meterValue", i), err),
-			)
-		} else {
-			validValues = append(validValues, meterValue)
-		}
-	}
-
-	return validValues, errs
+// MeterValue returns a copy of meterValue (section 6.31): "The sampled meter
+// values with timestamps." A change to the returned slice does not change the
+// message.
+func (r Req) MeterValue() []types.MeterValue {
+	return clone.Slice(r.meterValue)
 }

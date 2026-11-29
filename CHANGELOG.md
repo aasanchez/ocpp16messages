@@ -43,6 +43,26 @@ release that breaks the v1.0.3 API.
   `types.ErrEmptyValue` or `types.ErrInvalidValue`, and
   `types.ValidationErrors` to read the field path of each error, for example
   `idTagInfo.status`.
+- The messages of the Core profile sent by the Charge Point (Authorize,
+  BootNotification, DataTransfer, Heartbeat, MeterValues, StartTransaction,
+  StatusNotification and StopTransaction) have a new API:
+  - `Req(ReqInput)` and `Conf(ConfInput)` are replaced by `NewReq(ReqFields)`
+    and `NewConf(ConfFields)`. The types `ReqMessage` and `ConfMessage` are
+    replaced by `Req` and `Conf`.
+  - `ReqFields` and `ConfFields` hold the typed values of `ocpp16types`, not
+    raw strings and ints. An optional field is a pointer.
+  - `Req` and `Conf` have unexported fields. Read each field with its
+    accessor, for example `req.IdTag()`. The constructors copy pointers and
+    slices, and the accessors return copies.
+  - A constructor returns an error only when chapter 6 gives the message a
+    rule to check. `authorize.NewReq`, `bootnotification.NewReq`,
+    `datatransfer.NewReq` and `heartbeat.NewConf` return no error.
+  - A message without fields has a constructor without arguments:
+    `heartbeat.NewReq()`, `metervalues.NewConf()` and
+    `statusnotification.NewConf()`.
+
+  Migrate: build each field with its constructor in `ocpp16types`, call
+  `NewReq` or `NewConf`, and read the fields with the accessors.
 
 ### Bug Fixes
 
@@ -53,6 +73,16 @@ release that breaks the v1.0.3 API.
   TriggerMessage.req (6.51) and UnlockConnector.req (6.53).
 - The error paths of MeterValues.req and SendLocalList.req use the spec field
   names, for example `connectorId`, not `ConnectorId`.
+- The messages of the Charge Point Core profile check every rule of chapter
+  6: a required enumeration (BootNotification.conf, DataTransfer.conf and
+  StatusNotification.req `errorCode` and `status`), the optional
+  StopTransaction.req `reason`, a required list (MeterValues.req
+  `meterValue`), and a class value that its `ocpp16types` constructor did not
+  build, such as `types.IdTagInfo{}` or `types.MeterValue{}`. An empty
+  enumeration wraps `types.ErrEmptyValue`; any other wrong value wraps
+  `types.ErrInvalidValue`.
+- StartTransaction.conf documents `transactionId` with the text of errata
+  3.54.
 
 ### Tests
 
@@ -60,6 +90,12 @@ release that breaks the v1.0.3 API.
   removed. The types are tested in `ocpp16types`, and JSON belongs to the
   OCPP-J library.
 - Coverage counts only the library code, not `internal/testutil`.
+- The fuzz, race and benchmark suites of the eight Charge Point Core
+  messages are rewritten for the new API. The fuzz targets that only fuzzed
+  the rules of `ocpp16types` are removed; the new targets fuzz the rules of
+  chapter 6. `tests_benchmark/bench_worstcase_test.go` is removed. The
+  StartTransaction.req benchmark of `analysis_benchmak` builds its fields
+  with the constructors of `ocpp16types`.
 
 ### Build System
 

@@ -49,4 +49,17 @@
 // SHALL NOT withhold StopTransaction.conf. Failing to respond triggers
 // Charge Point retries according to transaction-related error handling
 // rules.
+//
+// # Messages
+//
+// Each message is an immutable value: its fields are unexported, and each
+// field has an accessor with the spec name. An optional field is a pointer,
+// and nil means that the message does not have the field. The constructors
+// copy pointers and slices, and the accessors return copies.
+//
+// Build StopTransaction.req with [NewReq] and [ReqFields]. NewReq returns an
+// error if reason is not a value of Reason (section 7.36), or if an item of
+// transactionData was not built by types.NewMeterValue. Build
+// StopTransaction.conf with [NewConf] and [ConfFields]. NewConf returns an
+// error if idTagInfo is present and was not built by types.NewIdTagInfo.
 package stoptransaction

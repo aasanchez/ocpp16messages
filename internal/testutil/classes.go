@@ -137,8 +137,8 @@ func decimal(value float64) (types.Decimal, error) {
 	return types.NewDecimal(strconv.FormatFloat(value, 'f', -1, float64Bits))
 }
 
-// idToken builds an IdToken from text.
-func idToken(value string) (types.IdToken, error) {
+// buildIdToken builds an IdToken from text.
+func buildIdToken(value string) (types.IdToken, error) {
 	ciString, err := types.NewCiString20Type(value)
 	if err != nil {
 		return types.IdToken{}, err
@@ -266,7 +266,7 @@ func BuildIdTagInfo(input IdTagInfoInput) (types.IdTagInfo, error) {
 		return types.IdTagInfo{}, err
 	}
 
-	parentIdTag, err := optional(input.ParentIdTag, idToken)
+	parentIdTag, err := optional(input.ParentIdTag, buildIdToken)
 	if err != nil {
 		return types.IdTagInfo{}, err
 	}
@@ -282,7 +282,7 @@ func BuildIdTagInfo(input IdTagInfoInput) (types.IdTagInfo, error) {
 func BuildAuthorizationData(
 	input AuthorizationDataInput,
 ) (types.AuthorizationData, error) {
-	idTag, err := idToken(input.IdTag)
+	idTag, err := buildIdToken(input.IdTag)
 	if err != nil {
 		return types.AuthorizationData{}, err
 	}

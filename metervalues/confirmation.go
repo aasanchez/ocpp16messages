@@ -1,16 +1,14 @@
 package metervalues
 
-// ConfInput represents the raw input data for creating a MeterValues.conf
-// message. The constructor Conf validates all fields automatically.
-// MeterValues.conf is an empty message per OCPP 1.6 specification.
-type ConfInput struct{}
+// Conf is the OCPP 1.6 MeterValues.conf message, sent by the Central System
+// to the Charge Point in response to a MeterValues.req message. Section
+// 6.32: "No fields are defined."
+//
+// Spec: OCPP 1.6 Edition 2, section 6.32 MeterValues.conf.
+type Conf struct{}
 
-// ConfMessage represents an OCPP 1.6 MeterValues.conf message.
-// This is an empty message that acknowledges receipt of MeterValues.req.
-type ConfMessage struct{}
-
-// Conf creates a MeterValues.conf message from the given input.
-// MeterValues.conf is an empty confirmation message per OCPP 1.6 specification.
-func Conf(_ ConfInput) (ConfMessage, error) {
-	return ConfMessage{}, nil
+// NewConf returns the MeterValues.conf message. The message has no fields,
+// so NewConf takes no fields and returns no error.
+func NewConf() Conf {
+	return Conf{}
 }
