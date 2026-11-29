@@ -13,7 +13,8 @@
 // 32-bit values). This module adds only the rules that chapter 6 states for a
 // message field, such as "integer connectorId >= 0". Constructors return
 // errors for invalid input and never panic. The returned errors are
-// [*github.com/aasanchez/ocpp16types.ValidationError] values joined with [errors.Join].
+// [*github.com/aasanchez/ocpp16types.ValidationError] values joined with
+// [errors.Join].
 //
 // Example:
 //
