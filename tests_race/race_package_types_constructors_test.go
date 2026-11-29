@@ -44,7 +44,7 @@ func TestRace_GetLocalListVersionNewListVersionNumber(t *testing.T) {
 func TestRace_SendLocalListNewAuthorizationData(t *testing.T) {
 	t.Parallel()
 
-	input := types.AuthorizationDataInput{IdTag: "TAG-1", IdTagInfo: nil}
+	input := types.AuthorizationDataInput{IDTag: "TAG-1", IDTagInfo: nil}
 
 	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
 		_, err := types.NewAuthorizationData(input)
@@ -72,10 +72,10 @@ func TestRace_SetChargingProfileNewChargingProfile(t *testing.T) {
 	}
 
 	input := types.ChargingProfileInput{
-		ChargingProfileId:      1,
-		TransactionId:          nil,
+		ChargingProfileID:      1,
+		TransactionID:          nil,
 		StackLevel:             0,
-		ChargingProfilePurpose: types.TxProfile.String(),
+		ChargingProfilePurpose: types.ChargingProfilePurposeTxProfile.String(),
 		ChargingProfileKind:    types.ChargingProfileKindAbsolute.String(),
 		RecurrencyKind:         nil,
 		ValidFrom:              nil,

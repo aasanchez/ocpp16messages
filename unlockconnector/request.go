@@ -25,7 +25,7 @@ type ReqMessage struct {
 
 // Req creates an UnlockConnector.req message from the given input.
 // It validates all fields and returns an error if:
-//   - ConnectorId is zero, negative, or exceeds uint16 max value (65535)
+//   - ConnectorId is zero, negative, or exceeds 2147483647
 //
 // Note: ConnectorId must be > 0 because connector 0 refers to the Charge Point
 // itself, not a physical connector.

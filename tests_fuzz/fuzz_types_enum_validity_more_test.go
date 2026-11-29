@@ -10,9 +10,9 @@ import (
 
 func FuzzChargingProfilePurposeTypeIsValid(f *testing.F) {
 	allowed := map[string]struct{}{
-		types.ChargePointMaxProfile.String(): {},
-		types.TxDefaultProfile.String():      {},
-		types.TxProfile.String():             {},
+		types.ChargingProfilePurposeChargePointMaxProfile.String(): {},
+		types.ChargingProfilePurposeTxDefaultProfile.String():      {},
+		types.ChargingProfilePurposeTxProfile.String():             {},
 	}
 
 	for value := range allowed {

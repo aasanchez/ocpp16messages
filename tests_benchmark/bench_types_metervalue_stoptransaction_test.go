@@ -187,7 +187,7 @@ func BenchmarkNewIdToken(b *testing.B) {
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_ = types.NewIdToken(ci)
+		_ = types.NewIDToken(ci)
 	}
 }
 
@@ -195,7 +195,7 @@ func BenchmarkNewIdTagInfo(b *testing.B) {
 	b.ReportAllocs()
 
 	for i := 0; i < b.N; i++ {
-		if _, err := types.NewIdTagInfo(types.AuthorizationStatusAccepted); err != nil {
+		if _, err := types.NewIDTagInfo(types.AuthorizationStatusAccepted); err != nil {
 			b.Fatal(err)
 		}
 	}

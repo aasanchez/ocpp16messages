@@ -76,8 +76,8 @@ func FuzzChargingProfileGetterConsistency(f *testing.F) {
 
 		profile, err := types.NewChargingProfile(
 			types.ChargingProfileInput{
-				ChargingProfileId:      profileId,
-				TransactionId:          txIdPtr,
+				ChargingProfileID:      profileId,
+				TransactionID:          txIdPtr,
 				StackLevel:             stackLevel,
 				ChargingProfilePurpose: purpose,
 				ChargingProfileKind:    kind,
@@ -109,11 +109,11 @@ func FuzzChargingProfileGetterConsistency(f *testing.F) {
 		}
 
 		// Getter consistency: every getter must reflect input
-		if int(profile.ChargingProfileId().Value()) !=
+		if int(profile.ChargingProfileID().Value()) !=
 			profileId {
 			t.Fatalf(
 				"ChargingProfileId() = %d, want %d",
-				profile.ChargingProfileId().Value(),
+				profile.ChargingProfileID().Value(),
 				profileId,
 			)
 		}
@@ -152,17 +152,17 @@ func FuzzChargingProfileGetterConsistency(f *testing.F) {
 
 		// TransactionId
 		if hasTxId {
-			if profile.TransactionId() == nil {
+			if profile.TransactionID() == nil {
 				t.Fatal("TransactionId() = nil, want non-nil")
 			}
 
-			if int(profile.TransactionId().Value()) != txId {
+			if int(profile.TransactionID().Value()) != txId {
 				t.Fatalf(
 					"TransactionId() = %d, want %d",
-					profile.TransactionId().Value(), txId,
+					profile.TransactionID().Value(), txId,
 				)
 			}
-		} else if profile.TransactionId() != nil {
+		} else if profile.TransactionID() != nil {
 			t.Fatal("TransactionId() != nil, want nil")
 		}
 
@@ -234,8 +234,8 @@ func FuzzChargingProfilePointerIsolation(f *testing.F) {
 
 		profile, err := types.NewChargingProfile(
 			types.ChargingProfileInput{
-				ChargingProfileId:      profileId,
-				TransactionId:          txIdPtr,
+				ChargingProfileID:      profileId,
+				TransactionID:          txIdPtr,
 				StackLevel:             stackLevel,
 				ChargingProfilePurpose: purpose,
 				ChargingProfileKind:    kind,
@@ -254,9 +254,9 @@ func FuzzChargingProfilePointerIsolation(f *testing.F) {
 		}
 
 		// TransactionId pointer isolation
-		if ptr := profile.TransactionId(); ptr != nil {
+		if ptr := profile.TransactionID(); ptr != nil {
 			original := ptr.Value()
-			ptr2 := profile.TransactionId()
+			ptr2 := profile.TransactionID()
 
 			if ptr2.Value() != original {
 				t.Fatal(

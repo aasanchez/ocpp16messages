@@ -51,7 +51,7 @@ func FuzzNewChargingSchedulePeriod(f *testing.F) {
 			return
 		}
 
-		if startPeriod < 0 || startPeriod > math.MaxUint16 {
+		if startPeriod < 0 || startPeriod > math.MaxInt32 {
 			t.Fatalf(
 				"NewChargingSchedulePeriod succeeded with startPeriod=%d",
 				startPeriod,
@@ -69,7 +69,7 @@ func FuzzNewChargingSchedulePeriod(f *testing.F) {
 			)
 		}
 
-		if got := period.StartPeriod().Value(); got != uint16(startPeriod) {
+		if got := period.StartPeriod().Value(); got != uint32(startPeriod) {
 			t.Fatalf("StartPeriod() = %d, want %d", got, startPeriod)
 		}
 
@@ -89,7 +89,7 @@ func FuzzNewChargingSchedulePeriod(f *testing.F) {
 			t.Fatal("NumberPhases() = nil, want non-nil")
 		}
 
-		if got := period.NumberPhases().Value(); got != uint16(numberPhases) {
+		if got := period.NumberPhases().Value(); got != uint32(numberPhases) {
 			t.Fatalf("NumberPhases() = %d, want %d", got, numberPhases)
 		}
 	})

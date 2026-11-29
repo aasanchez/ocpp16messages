@@ -154,22 +154,22 @@ func FuzzReadingContextIsValid(f *testing.F) {
 
 func FuzzUnitOfMeasureIsValid(f *testing.F) {
 	allowed := map[string]struct{}{
-		types.UnitWh.String():         {},
-		types.UnitKWh.String():        {},
-		types.UnitVarh.String():       {},
-		types.UnitKvarh.String():      {},
-		types.UnitW.String():          {},
-		types.UnitKW.String():         {},
-		types.UnitVA.String():         {},
-		types.UnitKVA.String():        {},
-		types.UnitVar.String():        {},
-		types.UnitKvar.String():       {},
-		types.UnitA.String():          {},
-		types.UnitV.String():          {},
-		types.UnitCelsius.String():    {},
-		types.UnitFahrenheit.String(): {},
-		types.UnitK.String():          {},
-		types.UnitPercent.String():    {},
+		types.UnitOfMeasureWh.String():         {},
+		types.UnitOfMeasureKWh.String():        {},
+		types.UnitOfMeasureVarh.String():       {},
+		types.UnitOfMeasureKvarh.String():      {},
+		types.UnitOfMeasureW.String():          {},
+		types.UnitOfMeasureKW.String():         {},
+		types.UnitOfMeasureVA.String():         {},
+		types.UnitOfMeasureKVA.String():        {},
+		types.UnitOfMeasureVar.String():        {},
+		types.UnitOfMeasureKvar.String():       {},
+		types.UnitOfMeasureA.String():          {},
+		types.UnitOfMeasureV.String():          {},
+		types.UnitOfMeasureCelsius.String():    {},
+		types.UnitOfMeasureFahrenheit.String(): {},
+		types.UnitOfMeasureK.String():          {},
+		types.UnitOfMeasurePercent.String():    {},
 	}
 
 	for value := range allowed {

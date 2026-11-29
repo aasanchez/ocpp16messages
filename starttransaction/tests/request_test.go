@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	"github.com/aasanchez/ocpp16messages/starttransaction"
 	types "github.com/aasanchez/ocpp16types"
 )
@@ -34,22 +35,22 @@ func TestReq_Valid(t *testing.T) {
 		ReservationId: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.ConnectorId.Value() != testConnectorIdOne {
 		t.Errorf(
-			types.ErrorMismatch, testConnectorIdOne, req.ConnectorId.Value(),
+			testutil.ErrorMismatchValue, testConnectorIdOne, req.ConnectorId.Value(),
 		)
 	}
 
 	if req.IdTag.String() != testValidIdTag {
-		t.Errorf(types.ErrorMismatch, testValidIdTag, req.IdTag.String())
+		t.Errorf(testutil.ErrorMismatch, testValidIdTag, req.IdTag.String())
 	}
 
 	if req.MeterStart.Value() != testMeterStart1000 {
 		t.Errorf(
-			types.ErrorMismatch, testMeterStart1000, req.MeterStart.Value(),
+			testutil.ErrorMismatchValue, testMeterStart1000, req.MeterStart.Value(),
 		)
 	}
 }
@@ -67,17 +68,17 @@ func TestReq_ValidWithReservation(t *testing.T) {
 		ReservationId: &reservationId,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.ReservationId == nil {
 		t.Error("Req() ReservationId = nil, want non-nil")
 	}
 
-	expectedReservationId := uint16(testReservationId42)
+	expectedReservationId := uint32(testReservationId42)
 	if req.ReservationId.Value() != expectedReservationId {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatchValue,
 			expectedReservationId,
 			req.ReservationId.Value(),
 		)
@@ -95,11 +96,11 @@ func TestReq_ConnectorIdZero(t *testing.T) {
 		ReservationId: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.ConnectorId.Value() != testValueZero {
-		t.Errorf(types.ErrorMismatch, testValueZero, req.ConnectorId.Value())
+		t.Errorf(testutil.ErrorMismatchValue, testValueZero, req.ConnectorId.Value())
 	}
 }
 
@@ -118,7 +119,7 @@ func TestReq_ConnectorIdNegative(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldConnectorId) {
-		t.Errorf(types.ErrorWantContains, err, errFieldConnectorId)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldConnectorId)
 	}
 }
 
@@ -137,7 +138,7 @@ func TestReq_EmptyIdTag(t *testing.T) {
 	}
 
 	if !errors.Is(err, types.ErrEmptyValue) {
-		t.Errorf(types.ErrorWrapping, err, types.ErrEmptyValue)
+		t.Errorf(testutil.ErrorWrapping, err, types.ErrEmptyValue)
 	}
 }
 
@@ -196,11 +197,11 @@ func TestReq_MeterStartZero(t *testing.T) {
 		ReservationId: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.MeterStart.Value() != testValueZero {
-		t.Errorf(types.ErrorMismatch, testValueZero, req.MeterStart.Value())
+		t.Errorf(testutil.ErrorMismatchValue, testValueZero, req.MeterStart.Value())
 	}
 }
 
@@ -219,7 +220,7 @@ func TestReq_MeterStartNegative(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldMeterStart) {
-		t.Errorf(types.ErrorWantContains, err, errFieldMeterStart)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldMeterStart)
 	}
 }
 
@@ -238,7 +239,7 @@ func TestReq_InvalidTimestamp(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldTimestamp) {
-		t.Errorf(types.ErrorWantContains, err, errFieldTimestamp)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldTimestamp)
 	}
 }
 
@@ -257,7 +258,7 @@ func TestReq_EmptyTimestamp(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldTimestamp) {
-		t.Errorf(types.ErrorWantContains, err, errFieldTimestamp)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldTimestamp)
 	}
 }
 
@@ -278,7 +279,7 @@ func TestReq_ReservationIdNegative(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldReservationId) {
-		t.Errorf(types.ErrorWantContains, err, errFieldReservationId)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldReservationId)
 	}
 }
 
@@ -299,19 +300,19 @@ func TestReq_MultipleErrors(t *testing.T) {
 	errStr := err.Error()
 
 	if !strings.Contains(errStr, errFieldConnectorId) {
-		t.Errorf(types.ErrorWantContains, err, errFieldConnectorId)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldConnectorId)
 	}
 
 	if !strings.Contains(errStr, "idTag") {
-		t.Errorf(types.ErrorWantContains, err, "idTag")
+		t.Errorf(testutil.ErrorWantContains, err, "idTag")
 	}
 
 	if !strings.Contains(errStr, errFieldMeterStart) {
-		t.Errorf(types.ErrorWantContains, err, errFieldMeterStart)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldMeterStart)
 	}
 
 	if !strings.Contains(errStr, errFieldTimestamp) {
-		t.Errorf(types.ErrorWantContains, err, errFieldTimestamp)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldTimestamp)
 	}
 }
 
@@ -334,10 +335,10 @@ func TestReq_MultipleErrorsWithReservation(t *testing.T) {
 	errStr := err.Error()
 
 	if !strings.Contains(errStr, errFieldConnectorId) {
-		t.Errorf(types.ErrorWantContains, err, errFieldConnectorId)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldConnectorId)
 	}
 
 	if !strings.Contains(errStr, errFieldReservationId) {
-		t.Errorf(types.ErrorWantContains, err, errFieldReservationId)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldReservationId)
 	}
 }

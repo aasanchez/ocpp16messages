@@ -24,7 +24,7 @@ func FuzzNewSharedTypeSampledValue(f *testing.F) {
 		true,
 		types.LocationOutlet.String(),
 		true,
-		types.UnitWh.String(),
+		types.UnitOfMeasureWh.String(),
 	)
 	f.Add("bad\x01", false, "", false, "", false, "", false, "", false, "", false, "")
 
@@ -108,8 +108,8 @@ func FuzzNewSharedTypeSampledValue(f *testing.F) {
 			t.Fatal("NewSampledValue succeeded with empty Value")
 		}
 
-		if sampledValue.Value().String() != value {
-			t.Fatalf("Value = %q, want %q", sampledValue.Value().String(), value)
+		if sampledValue.Value() != value {
+			t.Fatalf("Value = %q, want %q", sampledValue.Value(), value)
 		}
 
 		if hasContext {

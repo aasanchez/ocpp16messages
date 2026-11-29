@@ -86,7 +86,7 @@ func ExampleConf_withParentIdTag() {
 	}
 
 	fmt.Println(labelStatus, conf.IdTagInfo.Status().String())
-	fmt.Println("ParentIdTag:", conf.IdTagInfo.ParentIdTag().String())
+	fmt.Println("ParentIdTag:", conf.IdTagInfo.ParentIDTag().String())
 	// Output:
 	// Status: Accepted
 	// ParentIdTag: PARENT-123
@@ -111,7 +111,7 @@ func ExampleConf_complete() {
 
 	fmt.Println(labelStatus, conf.IdTagInfo.Status().String())
 	fmt.Println("HasExpiryDate:", conf.IdTagInfo.ExpiryDate() != nil)
-	fmt.Println("ParentIdTag:", conf.IdTagInfo.ParentIdTag().String())
+	fmt.Println("ParentIdTag:", conf.IdTagInfo.ParentIDTag().String())
 	// Output:
 	// Status: Accepted
 	// HasExpiryDate: true
@@ -130,7 +130,7 @@ func ExampleConf_invalidStatus() {
 		fmt.Println(err)
 	}
 	// Output:
-	// status: NewIdTagInfo: AuthorizationStatus: invalid value
+	// status: NewIDTagInfo: AuthorizationStatus: invalid value
 }
 
 // ExampleConf_multipleErrors demonstrates that all validation errors

@@ -15,7 +15,7 @@ func FuzzCancelReservationReq(f *testing.F) {
 	f.Add(1)
 	f.Add(0)
 	f.Add(-1)
-	f.Add(math.MaxUint16 + 1)
+	f.Add(math.MaxInt32 + 1)
 
 	f.Fuzz(func(t *testing.T, reservationId int) {
 		req, err := cancelreservation.Req(cancelreservation.ReqInput{
@@ -29,11 +29,11 @@ func FuzzCancelReservationReq(f *testing.F) {
 			return
 		}
 
-		if reservationId < 0 || reservationId > math.MaxUint16 {
+		if reservationId < 0 || reservationId > math.MaxInt32 {
 			t.Fatalf("Req succeeded with reservationId=%d", reservationId)
 		}
 
-		if got := req.ReservationId.Value(); got != uint16(reservationId) {
+		if got := req.ReservationId.Value(); got != uint32(reservationId) {
 			t.Fatalf("ReservationId = %d, want %d", got, reservationId)
 		}
 	})

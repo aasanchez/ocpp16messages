@@ -83,11 +83,11 @@ func FuzzStatusNotificationReq(f *testing.F) {
 			return
 		}
 
-		if connectorId < 0 || connectorId > math.MaxUint16 {
+		if connectorId < 0 || connectorId > math.MaxInt32 {
 			t.Fatalf("Req succeeded with connectorId=%d", connectorId)
 		}
 
-		if req.ConnectorId.Value() != uint16(connectorId) {
+		if req.ConnectorId.Value() != uint32(connectorId) {
 			t.Fatalf(
 				"ConnectorId = %d, want %d",
 				req.ConnectorId.Value(),

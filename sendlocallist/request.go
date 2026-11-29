@@ -88,7 +88,7 @@ func validateReqListVersion(
 	if err != nil {
 		return types.Integer{}, append(
 			errs,
-			fmt.Errorf(types.ErrorFieldFormat, "ListVersion", err),
+			fmt.Errorf("%s: %w", "ListVersion", err),
 		)
 	}
 
@@ -105,7 +105,7 @@ func validateReqUpdateType(
 		return "", append(
 			errs,
 			fmt.Errorf(
-				types.ErrorFieldFormat,
+				"%s: %w",
 				"UpdateType",
 				types.ErrInvalidValue,
 			),

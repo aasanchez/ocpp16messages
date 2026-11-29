@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/datatransfer"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -24,11 +25,11 @@ func TestConf_ValidAccepted(t *testing.T) {
 		Data:   nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status.String() != statusAccepted {
-		t.Errorf(types.ErrorMismatch, statusAccepted, conf.Status.String())
+		t.Errorf(testutil.ErrorMismatch, statusAccepted, conf.Status.String())
 	}
 
 	if conf.Data != nil {
@@ -44,11 +45,11 @@ func TestConf_ValidRejected(t *testing.T) {
 		Data:   nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status.String() != statusRejected {
-		t.Errorf(types.ErrorMismatch, statusRejected, conf.Status.String())
+		t.Errorf(testutil.ErrorMismatch, statusRejected, conf.Status.String())
 	}
 }
 
@@ -60,12 +61,12 @@ func TestConf_ValidUnknownMessageId(t *testing.T) {
 		Data:   nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status.String() != statusUnknownMessageId {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			statusUnknownMessageId,
 			conf.Status.String(),
 		)
@@ -80,11 +81,11 @@ func TestConf_ValidUnknownVendor(t *testing.T) {
 		Data:   nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status.String() != statusUnknownVendor {
-		t.Errorf(types.ErrorMismatch, statusUnknownVendor, conf.Status.String())
+		t.Errorf(testutil.ErrorMismatch, statusUnknownVendor, conf.Status.String())
 	}
 }
 
@@ -98,7 +99,7 @@ func TestConf_ValidWithData(t *testing.T) {
 		Data:   &data,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Data == nil {
@@ -108,7 +109,7 @@ func TestConf_ValidWithData(t *testing.T) {
 	}
 
 	if *conf.Data != confTestData {
-		t.Errorf(types.ErrorMismatch, confTestData, *conf.Data)
+		t.Errorf(testutil.ErrorMismatch, confTestData, *conf.Data)
 	}
 }
 
@@ -124,7 +125,7 @@ func TestConf_InvalidStatus(t *testing.T) {
 	}
 
 	if !errors.Is(err, types.ErrInvalidValue) {
-		t.Errorf(types.ErrorWrapping, err, types.ErrInvalidValue)
+		t.Errorf(testutil.ErrorWrapping, err, types.ErrInvalidValue)
 	}
 }
 
@@ -140,7 +141,7 @@ func TestConf_EmptyStatus(t *testing.T) {
 	}
 
 	if !errors.Is(err, types.ErrInvalidValue) {
-		t.Errorf(types.ErrorWrapping, err, types.ErrInvalidValue)
+		t.Errorf(testutil.ErrorWrapping, err, types.ErrInvalidValue)
 	}
 }
 
@@ -156,6 +157,6 @@ func TestConf_LowercaseStatus(t *testing.T) {
 	}
 
 	if !errors.Is(err, types.ErrInvalidValue) {
-		t.Errorf(types.ErrorWrapping, err, types.ErrInvalidValue)
+		t.Errorf(testutil.ErrorWrapping, err, types.ErrInvalidValue)
 	}
 }

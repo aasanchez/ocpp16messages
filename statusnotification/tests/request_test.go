@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	"github.com/aasanchez/ocpp16messages/statusnotification"
 	types "github.com/aasanchez/ocpp16types"
 )
@@ -37,23 +38,23 @@ func TestReq_Valid(t *testing.T) {
 		VendorErrorCode: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.ConnectorId.Value() != testConnectorIdOne {
 		t.Errorf(
-			types.ErrorMismatch, testConnectorIdOne, req.ConnectorId.Value(),
+			testutil.ErrorMismatchValue, testConnectorIdOne, req.ConnectorId.Value(),
 		)
 	}
 
 	if req.ErrorCode.String() != testErrorCodeNoError {
 		t.Errorf(
-			types.ErrorMismatch, testErrorCodeNoError, req.ErrorCode.String(),
+			testutil.ErrorMismatch, testErrorCodeNoError, req.ErrorCode.String(),
 		)
 	}
 
 	if req.Status.String() != testStatusAvailable {
-		t.Errorf(types.ErrorMismatch, testStatusAvailable, req.Status.String())
+		t.Errorf(testutil.ErrorMismatch, testStatusAvailable, req.Status.String())
 	}
 }
 
@@ -70,12 +71,12 @@ func TestReq_ValidConnectorIdZero(t *testing.T) {
 		VendorErrorCode: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.ConnectorId.Value() != testConnectorIdZero {
 		t.Errorf(
-			types.ErrorMismatch, testConnectorIdZero, req.ConnectorId.Value(),
+			testutil.ErrorMismatchValue, testConnectorIdZero, req.ConnectorId.Value(),
 		)
 	}
 }
@@ -93,11 +94,11 @@ func TestReq_ValidCharging(t *testing.T) {
 		VendorErrorCode: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Status.String() != testStatusCharging {
-		t.Errorf(types.ErrorMismatch, testStatusCharging, req.Status.String())
+		t.Errorf(testutil.ErrorMismatch, testStatusCharging, req.Status.String())
 	}
 }
 
@@ -116,7 +117,7 @@ func TestReq_ValidWithInfo(t *testing.T) {
 		VendorErrorCode: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Info == nil {
@@ -124,7 +125,7 @@ func TestReq_ValidWithInfo(t *testing.T) {
 	}
 
 	if req.Info.Value() != info {
-		t.Errorf(types.ErrorMismatch, info, req.Info.Value())
+		t.Errorf(testutil.ErrorMismatch, info, req.Info.Value())
 	}
 }
 
@@ -143,7 +144,7 @@ func TestReq_ValidWithTimestamp(t *testing.T) {
 		VendorErrorCode: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Timestamp == nil {
@@ -167,7 +168,7 @@ func TestReq_ValidWithVendorFields(t *testing.T) {
 		VendorErrorCode: &vendorErrorCode,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.VendorId == nil {
@@ -179,7 +180,7 @@ func TestReq_ValidWithVendorFields(t *testing.T) {
 	}
 
 	if req.VendorId.Value() != vendorId {
-		t.Errorf(types.ErrorMismatch, vendorId, req.VendorId.Value())
+		t.Errorf(testutil.ErrorMismatch, vendorId, req.VendorId.Value())
 	}
 }
 
@@ -200,7 +201,7 @@ func TestReq_ConnectorIdNegative(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldConnectorId) {
-		t.Errorf(types.ErrorWantContains, err, errFieldConnectorId)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldConnectorId)
 	}
 }
 
@@ -225,7 +226,7 @@ func TestReq_InvalidStatus(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldStatus) {
-		t.Errorf(types.ErrorWantContains, err, errFieldStatus)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldStatus)
 	}
 }
 
@@ -271,7 +272,7 @@ func TestReq_InvalidErrorCode(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldErrorCode) {
-		t.Errorf(types.ErrorWantContains, err, errFieldErrorCode)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldErrorCode)
 	}
 }
 
@@ -315,7 +316,7 @@ func TestReq_InvalidTimestamp(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldTimestamp) {
-		t.Errorf(types.ErrorWantContains, err, errFieldTimestamp)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldTimestamp)
 	}
 }
 
@@ -339,7 +340,7 @@ func TestReq_InfoTooLong(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldInfo) {
-		t.Errorf(types.ErrorWantContains, err, errFieldInfo)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldInfo)
 	}
 }
 
@@ -364,19 +365,19 @@ func TestReq_MultipleErrors(t *testing.T) {
 	errStr := err.Error()
 
 	if !strings.Contains(errStr, errFieldConnectorId) {
-		t.Errorf(types.ErrorWantContains, err, errFieldConnectorId)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldConnectorId)
 	}
 
 	if !strings.Contains(errStr, errFieldErrorCode) {
-		t.Errorf(types.ErrorWantContains, err, errFieldErrorCode)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldErrorCode)
 	}
 
 	if !strings.Contains(errStr, errFieldStatus) {
-		t.Errorf(types.ErrorWantContains, err, errFieldStatus)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldStatus)
 	}
 
 	if !strings.Contains(errStr, errFieldTimestamp) {
-		t.Errorf(types.ErrorWantContains, err, errFieldTimestamp)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldTimestamp)
 	}
 }
 
@@ -410,7 +411,7 @@ func TestReq_AllStatuses(t *testing.T) {
 		}
 
 		if req.Status.String() != status {
-			t.Errorf(types.ErrorMismatch, status, req.Status.String())
+			t.Errorf(testutil.ErrorMismatch, status, req.Status.String())
 		}
 	}
 }
@@ -452,7 +453,7 @@ func TestReq_AllErrorCodes(t *testing.T) {
 		}
 
 		if req.ErrorCode.String() != errorCode {
-			t.Errorf(types.ErrorMismatch, errorCode, req.ErrorCode.String())
+			t.Errorf(testutil.ErrorMismatch, errorCode, req.ErrorCode.String())
 		}
 	}
 }
@@ -477,7 +478,7 @@ func TestReq_InvalidVendorId(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), "vendorId") {
-		t.Errorf(types.ErrorWantContains, err, "vendorId")
+		t.Errorf(testutil.ErrorWantContains, err, "vendorId")
 	}
 }
 
@@ -501,6 +502,6 @@ func TestReq_InvalidVendorErrorCode(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), "vendorErrorCode") {
-		t.Errorf(types.ErrorWantContains, err, "vendorErrorCode")
+		t.Errorf(testutil.ErrorWantContains, err, "vendorErrorCode")
 	}
 }

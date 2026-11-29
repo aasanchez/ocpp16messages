@@ -35,7 +35,7 @@ type ReqMessage struct {
 //   - IdTag is empty
 //   - IdTag exceeds 20 characters
 //   - IdTag contains non-printable ASCII characters
-//   - ConnectorId (if provided) is negative or exceeds uint16 max value (65535)
+//   - ConnectorId (if provided) is negative or exceeds 2147483647
 func Req(input ReqInput) (ReqMessage, error) {
 	var errs []error
 

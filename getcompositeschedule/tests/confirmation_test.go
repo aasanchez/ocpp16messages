@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	gcs "github.com/aasanchez/ocpp16messages/getcompositeschedule"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -38,12 +39,12 @@ func TestConf_Valid_AcceptedOnly(t *testing.T) {
 		ChargingSchedule: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status != types.GetCompositeScheduleStatusAccepted {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.GetCompositeScheduleStatusAccepted,
 			conf.Status,
 		)
@@ -75,12 +76,12 @@ func TestConf_Valid_RejectedOnly(t *testing.T) {
 		ChargingSchedule: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status != types.GetCompositeScheduleStatusRejected {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.GetCompositeScheduleStatusRejected,
 			conf.Status,
 		)
@@ -97,7 +98,7 @@ func TestConf_Valid_WithConnectorId(t *testing.T) {
 		ChargingSchedule: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.ConnectorId == nil {
@@ -105,7 +106,7 @@ func TestConf_Valid_WithConnectorId(t *testing.T) {
 	}
 
 	if conf.ConnectorId.Value() != valueOne {
-		t.Errorf(types.ErrorMismatchValue, valueOne, conf.ConnectorId.Value())
+		t.Errorf(testutil.ErrorMismatchValue, valueOne, conf.ConnectorId.Value())
 	}
 }
 
@@ -119,7 +120,7 @@ func TestConf_Valid_WithConnectorIdZero(t *testing.T) {
 		ChargingSchedule: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.ConnectorId == nil {
@@ -127,7 +128,7 @@ func TestConf_Valid_WithConnectorIdZero(t *testing.T) {
 	}
 
 	if conf.ConnectorId.Value() != valueZero {
-		t.Errorf(types.ErrorMismatchValue, valueZero, conf.ConnectorId.Value())
+		t.Errorf(testutil.ErrorMismatchValue, valueZero, conf.ConnectorId.Value())
 	}
 }
 
@@ -143,7 +144,7 @@ func TestConf_Valid_WithScheduleStart(t *testing.T) {
 		ChargingSchedule: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.ScheduleStart == nil {
@@ -173,7 +174,7 @@ func TestConf_Valid_WithChargingSchedule(t *testing.T) {
 		},
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.ChargingSchedule == nil {
@@ -182,7 +183,7 @@ func TestConf_Valid_WithChargingSchedule(t *testing.T) {
 
 	if conf.ChargingSchedule.ChargingRateUnit() != types.ChargingRateUnitWatts {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.ChargingRateUnitWatts,
 			conf.ChargingSchedule.ChargingRateUnit(),
 		)
@@ -214,12 +215,12 @@ func TestConf_Valid_WithAllFields(t *testing.T) {
 		},
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status != types.GetCompositeScheduleStatusAccepted {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.GetCompositeScheduleStatusAccepted,
 			conf.Status,
 		)
@@ -248,11 +249,11 @@ func TestConf_Invalid_EmptyStatus(t *testing.T) {
 		ChargingSchedule: nil,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "empty status")
+		t.Errorf(testutil.ErrorWantNil, "empty status")
 	}
 
 	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(types.ErrorWantContains, err, errStatus)
+		t.Errorf(testutil.ErrorWantContains, err, errStatus)
 	}
 }
 
@@ -266,11 +267,11 @@ func TestConf_Invalid_InvalidStatus(t *testing.T) {
 		ChargingSchedule: nil,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "invalid status")
+		t.Errorf(testutil.ErrorWantNil, "invalid status")
 	}
 
 	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(types.ErrorWantContains, err, errStatus)
+		t.Errorf(testutil.ErrorWantContains, err, errStatus)
 	}
 }
 
@@ -284,11 +285,11 @@ func TestConf_Invalid_LowercaseStatus(t *testing.T) {
 		ChargingSchedule: nil,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "lowercase status")
+		t.Errorf(testutil.ErrorWantNil, "lowercase status")
 	}
 
 	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(types.ErrorWantContains, err, errStatus)
+		t.Errorf(testutil.ErrorWantContains, err, errStatus)
 	}
 }
 
@@ -302,11 +303,11 @@ func TestConf_Invalid_NegativeConnectorId(t *testing.T) {
 		ChargingSchedule: nil,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "negative ConnectorId")
+		t.Errorf(testutil.ErrorWantNil, "negative ConnectorId")
 	}
 
 	if !strings.Contains(err.Error(), errConnectorIdConf) {
-		t.Errorf(types.ErrorWantContains, err, errConnectorIdConf)
+		t.Errorf(testutil.ErrorWantContains, err, errConnectorIdConf)
 	}
 }
 
@@ -320,11 +321,11 @@ func TestConf_Invalid_ConnectorIdExceedsMax(t *testing.T) {
 		ChargingSchedule: nil,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "ConnectorId exceeds max")
+		t.Errorf(testutil.ErrorWantNil, "ConnectorId exceeds max")
 	}
 
 	if !strings.Contains(err.Error(), errConnectorIdConf) {
-		t.Errorf(types.ErrorWantContains, err, errConnectorIdConf)
+		t.Errorf(testutil.ErrorWantContains, err, errConnectorIdConf)
 	}
 }
 
@@ -340,11 +341,11 @@ func TestConf_Invalid_InvalidScheduleStart(t *testing.T) {
 		ChargingSchedule: nil,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "invalid scheduleStart")
+		t.Errorf(testutil.ErrorWantNil, "invalid scheduleStart")
 	}
 
 	if !strings.Contains(err.Error(), errScheduleStart) {
-		t.Errorf(types.ErrorWantContains, err, errScheduleStart)
+		t.Errorf(testutil.ErrorWantContains, err, errScheduleStart)
 	}
 }
 
@@ -364,11 +365,11 @@ func TestConf_Invalid_InvalidChargingSchedule(t *testing.T) {
 		},
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "invalid chargingSchedule")
+		t.Errorf(testutil.ErrorWantNil, "invalid chargingSchedule")
 	}
 
 	if !strings.Contains(err.Error(), errChargingSchedule) {
-		t.Errorf(types.ErrorWantContains, err, errChargingSchedule)
+		t.Errorf(testutil.ErrorWantContains, err, errChargingSchedule)
 	}
 }
 
@@ -390,22 +391,22 @@ func TestConf_Invalid_MultipleErrors(t *testing.T) {
 		},
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "multiple invalid fields")
+		t.Errorf(testutil.ErrorWantNil, "multiple invalid fields")
 	}
 
 	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(types.ErrorWantContains, err, errStatus)
+		t.Errorf(testutil.ErrorWantContains, err, errStatus)
 	}
 
 	if !strings.Contains(err.Error(), errConnectorIdConf) {
-		t.Errorf(types.ErrorWantContains, err, errConnectorIdConf)
+		t.Errorf(testutil.ErrorWantContains, err, errConnectorIdConf)
 	}
 
 	if !strings.Contains(err.Error(), errScheduleStart) {
-		t.Errorf(types.ErrorWantContains, err, errScheduleStart)
+		t.Errorf(testutil.ErrorWantContains, err, errScheduleStart)
 	}
 
 	if !strings.Contains(err.Error(), errChargingSchedule) {
-		t.Errorf(types.ErrorWantContains, err, errChargingSchedule)
+		t.Errorf(testutil.ErrorWantContains, err, errChargingSchedule)
 	}
 }

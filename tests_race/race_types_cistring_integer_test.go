@@ -35,7 +35,7 @@ func TestRace_NewCiString20Type(t *testing.T) {
 func TestRace_NewInteger(t *testing.T) {
 	t.Parallel()
 
-	const maxValue = 65535
+	const maxValue = 2147483647
 
 	runConcurrent(t, workers, iterations, func(worker int, iteration int) error {
 		n := (worker + iteration) % maxValue

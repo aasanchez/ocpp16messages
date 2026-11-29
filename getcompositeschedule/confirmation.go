@@ -33,7 +33,7 @@ type ConfMessage struct {
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
 //   - Status is not a valid GetCompositeScheduleStatus value
-//   - ConnectorId (if provided) is negative or exceeds uint16 max (65535)
+//   - ConnectorId (if provided) is negative or exceeds 2147483647
 //   - ScheduleStart (if provided) is not a valid RFC3339 timestamp
 //   - ChargingSchedule (if provided) is invalid
 func Conf(input ConfInput) (ConfMessage, error) {

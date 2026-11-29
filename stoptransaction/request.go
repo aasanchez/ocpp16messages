@@ -33,7 +33,7 @@ type ReqInput struct {
 // ReqMessage represents an OCPP 1.6 StopTransaction.req message.
 type ReqMessage struct {
 	TransactionId   types.Integer
-	IdTag           *types.IdToken
+	IdTag           *types.IDToken
 	MeterStop       types.Integer
 	Timestamp       types.DateTime
 	Reason          *types.Reason
@@ -43,7 +43,7 @@ type ReqMessage struct {
 // reqValidation holds validated fields during Req construction.
 type reqValidation struct {
 	transactionId   types.Integer
-	idTag           *types.IdToken
+	idTag           *types.IDToken
 	meterStop       types.Integer
 	timestamp       types.DateTime
 	reason          *types.Reason
@@ -53,9 +53,9 @@ type reqValidation struct {
 // Req creates a StopTransaction.req message from the given input.
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
-//   - TransactionId is negative or exceeds uint16 max value (65535)
+//   - TransactionId is negative or exceeds 2147483647
 //   - IdTag (if provided) exceeds 20 characters or contains non-printable ASCII
-//   - MeterStop is negative or exceeds uint16 max value (65535)
+//   - MeterStop is negative or exceeds 2147483647
 //   - Timestamp is not a valid RFC3339 formatted date
 //   - Reason (if provided) is not a valid Reason value
 //   - TransactionData (if provided) contains invalid meter values
@@ -130,13 +130,13 @@ func validateTransactionId(
 }
 
 // validateIdTag validates the idTag field.
-func validateIdTag(idTag string, errs []error) (*types.IdToken, []error) {
+func validateIdTag(idTag string, errs []error) (*types.IDToken, []error) {
 	ciStr, err := types.NewCiString20Type(idTag)
 	if err != nil {
 		return nil, append(errs, fmt.Errorf("idTag: %w", err))
 	}
 
-	token := types.NewIdToken(ciStr)
+	token := types.NewIDToken(ciStr)
 
 	return &token, errs
 }

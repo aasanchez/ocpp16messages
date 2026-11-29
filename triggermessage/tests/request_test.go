@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	"github.com/aasanchez/ocpp16messages/triggermessage"
 	types "github.com/aasanchez/ocpp16types"
 )
@@ -15,8 +16,8 @@ const (
 	connectorIdZero     = 0
 	connectorIdOne      = 1
 	connectorIdNegative = -1
-	connectorIdMax      = 65535
-	connectorIdOverflow = 65536
+	connectorIdMax      = 2147483647
+	connectorIdOverflow = 2147483648
 )
 
 func TestReq_Valid_BootNotification(t *testing.T) {
@@ -27,12 +28,12 @@ func TestReq_Valid_BootNotification(t *testing.T) {
 		ConnectorId:      nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.RequestedMessage != types.MessageTriggerBootNotification {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.MessageTriggerBootNotification,
 			req.RequestedMessage,
 		)
@@ -47,13 +48,13 @@ func TestReq_Valid_DiagnosticsStatusNotification(t *testing.T) {
 		ConnectorId:      nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.RequestedMessage !=
 		types.MessageTriggerDiagnosticsStatusNotification {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.MessageTriggerDiagnosticsStatusNotification,
 			req.RequestedMessage,
 		)
@@ -68,12 +69,12 @@ func TestReq_Valid_FirmwareStatusNotification(t *testing.T) {
 		ConnectorId:      nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.RequestedMessage != types.MessageTriggerFirmwareStatusNotification {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.MessageTriggerFirmwareStatusNotification,
 			req.RequestedMessage,
 		)
@@ -88,12 +89,12 @@ func TestReq_Valid_Heartbeat(t *testing.T) {
 		ConnectorId:      nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.RequestedMessage != types.MessageTriggerHeartbeat {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.MessageTriggerHeartbeat,
 			req.RequestedMessage,
 		)
@@ -108,12 +109,12 @@ func TestReq_Valid_MeterValues(t *testing.T) {
 		ConnectorId:      nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.RequestedMessage != types.MessageTriggerMeterValues {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.MessageTriggerMeterValues,
 			req.RequestedMessage,
 		)
@@ -128,12 +129,12 @@ func TestReq_Valid_StatusNotification(t *testing.T) {
 		ConnectorId:      nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.RequestedMessage != types.MessageTriggerStatusNotification {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.MessageTriggerStatusNotification,
 			req.RequestedMessage,
 		)
@@ -150,17 +151,17 @@ func TestReq_Valid_WithConnectorIdZero(t *testing.T) {
 		ConnectorId:      &connectorId,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.ConnectorId == nil {
-		t.Errorf(types.ErrorWantNonNil, fieldConnectorId)
+		t.Errorf(testutil.ErrorWantNonNil, fieldConnectorId)
 	}
 
-	if req.ConnectorId.Value() != uint16(connectorIdZero) {
+	if req.ConnectorId.Value() != uint32(connectorIdZero) {
 		t.Errorf(
-			types.ErrorMismatchValue,
-			uint16(connectorIdZero),
+			testutil.ErrorMismatchValue,
+			uint32(connectorIdZero),
 			req.ConnectorId.Value(),
 		)
 	}
@@ -176,17 +177,17 @@ func TestReq_Valid_WithConnectorIdOne(t *testing.T) {
 		ConnectorId:      &connectorId,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.ConnectorId == nil {
-		t.Errorf(types.ErrorWantNonNil, fieldConnectorId)
+		t.Errorf(testutil.ErrorWantNonNil, fieldConnectorId)
 	}
 
-	if req.ConnectorId.Value() != uint16(connectorIdOne) {
+	if req.ConnectorId.Value() != uint32(connectorIdOne) {
 		t.Errorf(
-			types.ErrorMismatchValue,
-			uint16(connectorIdOne),
+			testutil.ErrorMismatchValue,
+			uint32(connectorIdOne),
 			req.ConnectorId.Value(),
 		)
 	}
@@ -202,17 +203,17 @@ func TestReq_Valid_WithConnectorIdMax(t *testing.T) {
 		ConnectorId:      &connectorId,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.ConnectorId == nil {
-		t.Errorf(types.ErrorWantNonNil, fieldConnectorId)
+		t.Errorf(testutil.ErrorWantNonNil, fieldConnectorId)
 	}
 
-	if req.ConnectorId.Value() != uint16(connectorIdMax) {
+	if req.ConnectorId.Value() != uint32(connectorIdMax) {
 		t.Errorf(
-			types.ErrorMismatchValue,
-			uint16(connectorIdMax),
+			testutil.ErrorMismatchValue,
+			uint32(connectorIdMax),
 			req.ConnectorId.Value(),
 		)
 	}
@@ -226,7 +227,7 @@ func TestReq_Valid_WithoutConnectorId(t *testing.T) {
 		ConnectorId:      nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.ConnectorId != nil {
@@ -242,11 +243,11 @@ func TestReq_EmptyRequestedMessage(t *testing.T) {
 		ConnectorId:      nil,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "empty requestedMessage")
+		t.Errorf(testutil.ErrorWantNil, "empty requestedMessage")
 	}
 
 	if !strings.Contains(err.Error(), errRequestedMessage) {
-		t.Errorf(types.ErrorWantContains, err, errRequestedMessage)
+		t.Errorf(testutil.ErrorWantContains, err, errRequestedMessage)
 	}
 }
 
@@ -258,11 +259,11 @@ func TestReq_InvalidRequestedMessage_Unknown(t *testing.T) {
 		ConnectorId:      nil,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "unknown requestedMessage")
+		t.Errorf(testutil.ErrorWantNil, "unknown requestedMessage")
 	}
 
 	if !strings.Contains(err.Error(), errRequestedMessage) {
-		t.Errorf(types.ErrorWantContains, err, errRequestedMessage)
+		t.Errorf(testutil.ErrorWantContains, err, errRequestedMessage)
 	}
 }
 
@@ -274,11 +275,11 @@ func TestReq_InvalidRequestedMessage_Lowercase(t *testing.T) {
 		ConnectorId:      nil,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "lowercase requestedMessage")
+		t.Errorf(testutil.ErrorWantNil, "lowercase requestedMessage")
 	}
 
 	if !strings.Contains(err.Error(), errRequestedMessage) {
-		t.Errorf(types.ErrorWantContains, err, errRequestedMessage)
+		t.Errorf(testutil.ErrorWantContains, err, errRequestedMessage)
 	}
 }
 
@@ -291,13 +292,13 @@ func TestReq_InvalidRequestedMessage_StartTransaction(t *testing.T) {
 	})
 	if err == nil {
 		t.Errorf(
-			types.ErrorWantNil,
+			testutil.ErrorWantNil,
 			"StartTransaction (not valid per OCPP 1.6)",
 		)
 	}
 
 	if !strings.Contains(err.Error(), errRequestedMessage) {
-		t.Errorf(types.ErrorWantContains, err, errRequestedMessage)
+		t.Errorf(testutil.ErrorWantContains, err, errRequestedMessage)
 	}
 }
 
@@ -311,11 +312,11 @@ func TestReq_InvalidConnectorId_Negative(t *testing.T) {
 		ConnectorId:      &connectorId,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "negative connectorId")
+		t.Errorf(testutil.ErrorWantNil, "negative connectorId")
 	}
 
 	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(types.ErrorWantContains, err, errConnectorId)
+		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
 	}
 }
 
@@ -329,11 +330,11 @@ func TestReq_InvalidConnectorId_Overflow(t *testing.T) {
 		ConnectorId:      &connectorId,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "connectorId overflow")
+		t.Errorf(testutil.ErrorWantNil, "connectorId overflow")
 	}
 
 	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(types.ErrorWantContains, err, errConnectorId)
+		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
 	}
 }
 
@@ -347,14 +348,14 @@ func TestReq_MultipleErrors_InvalidMessageAndConnectorId(t *testing.T) {
 		ConnectorId:      &connectorId,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "invalid message and connectorId")
+		t.Errorf(testutil.ErrorWantNil, "invalid message and connectorId")
 	}
 
 	if !strings.Contains(err.Error(), errRequestedMessage) {
-		t.Errorf(types.ErrorWantContains, err, errRequestedMessage)
+		t.Errorf(testutil.ErrorWantContains, err, errRequestedMessage)
 	}
 
 	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(types.ErrorWantContains, err, errConnectorId)
+		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
 	}
 }

@@ -87,10 +87,10 @@ func FuzzGetDiagnosticsReq(f *testing.F) {
 			if req.Retries == nil {
 				t.Fatal("Retries = nil, want non-nil")
 			}
-			if retries < 0 || retries > math.MaxUint16 {
+			if retries < 0 || retries > math.MaxInt32 {
 				t.Fatalf("Req succeeded with retries=%d", retries)
 			}
-			if got := req.Retries.Value(); got != uint16(retries) {
+			if got := req.Retries.Value(); got != uint32(retries) {
 				t.Fatalf("Retries = %d, want %d", got, retries)
 			}
 		} else if req.Retries != nil {
@@ -101,10 +101,10 @@ func FuzzGetDiagnosticsReq(f *testing.F) {
 			if req.RetryInterval == nil {
 				t.Fatal("RetryInterval = nil, want non-nil")
 			}
-			if retryInterval < 0 || retryInterval > math.MaxUint16 {
+			if retryInterval < 0 || retryInterval > math.MaxInt32 {
 				t.Fatalf("Req succeeded with retryInterval=%d", retryInterval)
 			}
-			if got := req.RetryInterval.Value(); got != uint16(retryInterval) {
+			if got := req.RetryInterval.Value(); got != uint32(retryInterval) {
 				t.Fatalf("RetryInterval = %d, want %d", got, retryInterval)
 			}
 		} else if req.RetryInterval != nil {

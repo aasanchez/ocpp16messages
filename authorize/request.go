@@ -20,7 +20,7 @@ type ReqInput struct {
 
 // ReqMessage represents an OCPP 1.6 Authorize.req message.
 type ReqMessage struct {
-	IdTag types.IdToken
+	IdTag types.IDToken
 }
 
 // Req creates an Authorize.req message from the given input.
@@ -40,7 +40,7 @@ func Req(input ReqInput) (ReqMessage, error) {
 		return ReqMessage{}, errors.Join(errs...)
 	}
 
-	idToken := types.NewIdToken(str)
+	idToken := types.NewIDToken(str)
 
 	return ReqMessage{IdTag: idToken}, nil
 }

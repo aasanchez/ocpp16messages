@@ -199,7 +199,7 @@ func BenchmarkSendLocalListReq_ManyEntries(b *testing.B) {
 
 	var entries []types.AuthorizationDataInput
 	for i := 0; i < 25; i++ {
-		entries = append(entries, types.AuthorizationDataInput{IdTag: "TAG-1"})
+		entries = append(entries, types.AuthorizationDataInput{IDTag: "TAG-1"})
 	}
 
 	input := sll.ReqInput{
@@ -232,10 +232,10 @@ func BenchmarkSetChargingProfileReq(b *testing.B) {
 	}
 
 	profileInput := types.ChargingProfileInput{
-		ChargingProfileId:      1,
-		TransactionId:          nil,
+		ChargingProfileID:      1,
+		TransactionID:          nil,
 		StackLevel:             0,
-		ChargingProfilePurpose: types.TxProfile.String(),
+		ChargingProfilePurpose: types.ChargingProfilePurposeTxProfile.String(),
 		ChargingProfileKind:    types.ChargingProfileKindAbsolute.String(),
 		RecurrencyKind:         nil,
 		ValidFrom:              nil,

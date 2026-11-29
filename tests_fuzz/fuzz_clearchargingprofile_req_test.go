@@ -13,7 +13,7 @@ import (
 
 func FuzzClearChargingProfileReq(f *testing.F) {
 	f.Add(false, 0, false, 0, false, "", false, 0)
-	f.Add(true, 1, true, 0, true, types.TxProfile.String(), true, 1)
+	f.Add(true, 1, true, 0, true, types.ChargingProfilePurposeTxProfile.String(), true, 1)
 	f.Add(true, -1, false, 0, false, "", false, 0)
 	f.Add(false, 0, false, 0, true, "bad-purpose", false, 0)
 
@@ -73,10 +73,10 @@ func FuzzClearChargingProfileReq(f *testing.F) {
 			if req.Id == nil {
 				t.Fatal("Id = nil, want non-nil")
 			}
-			if id < 0 || id > math.MaxUint16 {
+			if id < 0 || id > math.MaxInt32 {
 				t.Fatalf("Req succeeded with id=%d", id)
 			}
-			if got := req.Id.Value(); got != uint16(id) {
+			if got := req.Id.Value(); got != uint32(id) {
 				t.Fatalf("Id = %d, want %d", got, id)
 			}
 		} else if req.Id != nil {
@@ -87,10 +87,10 @@ func FuzzClearChargingProfileReq(f *testing.F) {
 			if req.ConnectorId == nil {
 				t.Fatal("ConnectorId = nil, want non-nil")
 			}
-			if connectorId < 0 || connectorId > math.MaxUint16 {
+			if connectorId < 0 || connectorId > math.MaxInt32 {
 				t.Fatalf("Req succeeded with connectorId=%d", connectorId)
 			}
-			if got := req.ConnectorId.Value(); got != uint16(connectorId) {
+			if got := req.ConnectorId.Value(); got != uint32(connectorId) {
 				t.Fatalf("ConnectorId = %d, want %d", got, connectorId)
 			}
 		} else if req.ConnectorId != nil {
@@ -101,10 +101,10 @@ func FuzzClearChargingProfileReq(f *testing.F) {
 			if req.StackLevel == nil {
 				t.Fatal("StackLevel = nil, want non-nil")
 			}
-			if stackLevel < 0 || stackLevel > math.MaxUint16 {
+			if stackLevel < 0 || stackLevel > math.MaxInt32 {
 				t.Fatalf("Req succeeded with stackLevel=%d", stackLevel)
 			}
-			if got := req.StackLevel.Value(); got != uint16(stackLevel) {
+			if got := req.StackLevel.Value(); got != uint32(stackLevel) {
 				t.Fatalf("StackLevel = %d, want %d", got, stackLevel)
 			}
 		} else if req.StackLevel != nil {

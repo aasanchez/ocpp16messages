@@ -87,7 +87,7 @@ func validateReqConnectorId(
 	if err != nil {
 		return types.Integer{}, append(
 			errs,
-			fmt.Errorf(types.ErrorFieldFormat, "ConnectorId", err),
+			fmt.Errorf("%s: %w", "ConnectorId", err),
 		)
 	}
 
@@ -102,7 +102,7 @@ func validateReqTransactionId(
 	if err != nil {
 		return nil, append(
 			errs,
-			fmt.Errorf(types.ErrorFieldFormat, "TransactionId", err),
+			fmt.Errorf("%s: %w", "TransactionId", err),
 		)
 	}
 
@@ -119,7 +119,7 @@ func validateReqMeterValues(
 		return nil, append(
 			errs,
 			fmt.Errorf(
-				types.ErrorFieldFormat, "MeterValue", types.ErrEmptyValue,
+				"%s: %w", "MeterValue", types.ErrEmptyValue,
 			),
 		)
 	}

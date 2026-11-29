@@ -54,10 +54,10 @@ func FuzzNewMeterValue(f *testing.F) {
 			t.Fatal("SampledValue is empty, want at least one")
 		}
 
-		if meterValue.SampledValue()[0].Value().String() != value {
+		if meterValue.SampledValue()[0].Value() != value {
 			t.Fatalf(
 				"SampledValue[0].Value = %q, want %q",
-				meterValue.SampledValue()[0].Value().String(),
+				meterValue.SampledValue()[0].Value(),
 				value,
 			)
 		}

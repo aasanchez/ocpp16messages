@@ -218,7 +218,7 @@ func TestRace_StatusNotificationReq(t *testing.T) {
 
 	input := sn.ReqInput{
 		ConnectorId:     0,
-		ErrorCode:       types.ErrCodeNoError.String(),
+		ErrorCode:       types.ChargePointErrorCodeNoError.String(),
 		Status:          types.ChargePointStatusAvailable.String(),
 		Info:            &info,
 		Timestamp:       &timestamp,
@@ -431,7 +431,7 @@ func TestRace_ClearChargingProfileReq(t *testing.T) {
 	id := 1
 	connectorId := 0
 	stackLevel := 0
-	purpose := types.TxProfile.String()
+	purpose := types.ChargingProfilePurposeTxProfile.String()
 
 	input := ccp.ReqInput{
 		Id:                     &id,
@@ -453,7 +453,7 @@ func TestRace_SendLocalListReq(t *testing.T) {
 	t.Parallel()
 
 	authList := []types.AuthorizationDataInput{
-		{IdTag: "TAG-1"},
+		{IDTag: "TAG-1"},
 	}
 
 	input := sl.ReqInput{
@@ -502,10 +502,10 @@ func TestRace_SetChargingProfileReq(t *testing.T) {
 	}
 
 	profileInput := types.ChargingProfileInput{
-		ChargingProfileId:      1,
-		TransactionId:          nil,
+		ChargingProfileID:      1,
+		TransactionID:          nil,
 		StackLevel:             0,
-		ChargingProfilePurpose: types.TxProfile.String(),
+		ChargingProfilePurpose: types.ChargingProfilePurposeTxProfile.String(),
 		ChargingProfileKind:    types.ChargingProfileKindAbsolute.String(),
 		RecurrencyKind:         nil,
 		ValidFrom:              nil,

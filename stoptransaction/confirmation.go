@@ -22,14 +22,14 @@ type ConfInput struct {
 
 // ConfMessage represents an OCPP 1.6 StopTransaction.conf message.
 type ConfMessage struct {
-	IdTagInfo *types.IdTagInfo
+	IdTagInfo *types.IDTagInfo
 }
 
 // confValidation holds validated fields during Conf construction.
 type confValidation struct {
-	idTagInfo     types.IdTagInfo
+	idTagInfo     types.IDTagInfo
 	expiryDate    types.DateTime
-	parentIdToken types.IdToken
+	parentIdToken types.IDToken
 	hasIdTagInfo  bool
 }
 
@@ -79,10 +79,10 @@ func validateConfInput(input ConfInput) (confValidation, []error) {
 }
 
 // validateStatus validates the status field and returns the IdTagInfo.
-func validateStatus(status string, errs []error) (types.IdTagInfo, []error) {
-	info, err := types.NewIdTagInfo(types.AuthorizationStatus(status))
+func validateStatus(status string, errs []error) (types.IDTagInfo, []error) {
+	info, err := types.NewIDTagInfo(types.AuthorizationStatus(status))
 	if err != nil {
-		return types.IdTagInfo{}, append(errs, fmt.Errorf("status: %w", err))
+		return types.IDTagInfo{}, append(errs, fmt.Errorf("status: %w", err))
 	}
 
 	return info, errs
@@ -99,13 +99,13 @@ func validateExpiryDate(date string, errs []error) (types.DateTime, []error) {
 }
 
 // validateParentIdTag validates the parent ID tag and returns the token.
-func validateParentIdTag(tag string, errs []error) (types.IdToken, []error) {
+func validateParentIdTag(tag string, errs []error) (types.IDToken, []error) {
 	ciStr, err := types.NewCiString20Type(tag)
 	if err != nil {
-		return types.IdToken{}, append(errs, fmt.Errorf("parentIdTag: %w", err))
+		return types.IDToken{}, append(errs, fmt.Errorf("parentIdTag: %w", err))
 	}
 
-	return types.NewIdToken(ciStr), errs
+	return types.NewIDToken(ciStr), errs
 }
 
 // buildConfMessage constructs the final ConfMessage with validated fields.
@@ -121,7 +121,7 @@ func buildConfMessage(input ConfInput, validated confValidation) ConfMessage {
 	}
 
 	if input.ParentIdTag != nil {
-		idTagInfo = idTagInfo.WithParentIdTag(validated.parentIdToken)
+		idTagInfo = idTagInfo.WithParentIDTag(validated.parentIdToken)
 	}
 
 	return ConfMessage{IdTagInfo: &idTagInfo}

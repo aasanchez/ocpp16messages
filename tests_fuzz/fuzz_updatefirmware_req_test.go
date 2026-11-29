@@ -77,7 +77,7 @@ func FuzzUpdateFirmwareReq(f *testing.F) {
 			if req.Retries == nil {
 				t.Fatal("Retries = nil, want non-nil")
 			}
-			if retries < 0 || retries > math.MaxUint16 {
+			if retries < 0 || retries > math.MaxInt32 {
 				t.Fatalf("Req succeeded with retries=%d", retries)
 			}
 		} else if req.Retries != nil {
@@ -88,7 +88,7 @@ func FuzzUpdateFirmwareReq(f *testing.F) {
 			if req.RetryInterval == nil {
 				t.Fatal("RetryInterval = nil, want non-nil")
 			}
-			if retryInterval < 0 || retryInterval > math.MaxUint16 {
+			if retryInterval < 0 || retryInterval > math.MaxInt32 {
 				t.Fatalf("Req succeeded with retryInterval=%d", retryInterval)
 			}
 		} else if req.RetryInterval != nil {

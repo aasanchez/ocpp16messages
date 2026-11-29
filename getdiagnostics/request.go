@@ -40,8 +40,8 @@ type ReqMessage struct {
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
 //   - Location is empty or exceeds 255 characters
-//   - Retries (if provided) is negative or exceeds uint16 max value (65535)
-//   - RetryInterval (if provided) is negative or exceeds uint16 max (65535)
+//   - Retries (if provided) is negative or exceeds 2147483647
+//   - RetryInterval (if provided) is negative or exceeds 2147483647
 //   - StartTime (if provided) is not a valid RFC3339 timestamp
 //   - StopTime (if provided) is not a valid RFC3339 timestamp
 func Req(input ReqInput) (ReqMessage, error) {

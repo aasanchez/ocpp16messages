@@ -57,7 +57,7 @@ type reqValidation struct {
 // Req creates a StatusNotification.req message from the given input.
 // It validates all fields and accumulates all errors, returning them together.
 // Returns an error if:
-//   - ConnectorId is negative or exceeds uint16 max value (65535)
+//   - ConnectorId is negative or exceeds 2147483647
 //   - ErrorCode is not a valid ChargePointErrorCode value
 //   - Status is not a valid ChargePointStatus value
 //   - Info (if provided) exceeds 50 characters or contains invalid chars

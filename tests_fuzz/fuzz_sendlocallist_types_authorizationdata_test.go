@@ -42,7 +42,7 @@ func FuzzNewAuthorizationData(f *testing.F) {
 			t.Skip()
 		}
 
-		var idTagInfoPtr *types.IdTagInfoInput
+		var idTagInfoPtr *types.IDTagInfoInput
 		if hasIdTagInfo {
 			var expiryDatePtr *string
 			if hasExpiryDate {
@@ -54,16 +54,16 @@ func FuzzNewAuthorizationData(f *testing.F) {
 				parentIdTagPtr = &parentIdTag
 			}
 
-			idTagInfoPtr = &types.IdTagInfoInput{
+			idTagInfoPtr = &types.IDTagInfoInput{
 				Status:      status,
 				ExpiryDate:  expiryDatePtr,
-				ParentIdTag: parentIdTagPtr,
+				ParentIDTag: parentIdTagPtr,
 			}
 		}
 
 		authData, err := types.NewAuthorizationData(types.AuthorizationDataInput{
-			IdTag:     idTag,
-			IdTagInfo: idTagInfoPtr,
+			IDTag:     idTag,
+			IDTagInfo: idTagInfoPtr,
 		})
 		if err != nil {
 			if !errors.Is(err, types.ErrEmptyValue) && !errors.Is(err, types.ErrInvalidValue) {
@@ -80,52 +80,52 @@ func FuzzNewAuthorizationData(f *testing.F) {
 			t.Fatal("NewAuthorizationData succeeded with empty IdTag")
 		}
 
-		if authData.IdTag().String() != idTag {
-			t.Fatalf("IdTag = %q, want %q", authData.IdTag().String(), idTag)
+		if authData.IDTag().String() != idTag {
+			t.Fatalf("IdTag = %q, want %q", authData.IDTag().String(), idTag)
 		}
 
 		if !hasIdTagInfo {
-			if authData.IdTagInfo() != nil {
+			if authData.IDTagInfo() != nil {
 				t.Fatal("IdTagInfo != nil, want nil")
 			}
 
 			return
 		}
 
-		if authData.IdTagInfo() == nil {
+		if authData.IDTagInfo() == nil {
 			t.Fatal("IdTagInfo = nil, want non-nil")
 		}
 
-		if !authData.IdTagInfo().Status().IsValid() {
-			t.Fatalf("Status = %q, want valid", authData.IdTagInfo().Status().String())
+		if !authData.IDTagInfo().Status().IsValid() {
+			t.Fatalf("Status = %q, want valid", authData.IDTagInfo().Status().String())
 		}
 
 		if hasExpiryDate {
-			if authData.IdTagInfo().ExpiryDate() == nil {
+			if authData.IDTagInfo().ExpiryDate() == nil {
 				t.Fatal("ExpiryDate = nil, want non-nil")
 			}
-			if authData.IdTagInfo().ExpiryDate().Value().Location() != time.UTC {
+			if authData.IDTagInfo().ExpiryDate().Value().Location() != time.UTC {
 				t.Fatalf(
 					"ExpiryDate location = %v, want UTC",
-					authData.IdTagInfo().ExpiryDate().Value().Location(),
+					authData.IDTagInfo().ExpiryDate().Value().Location(),
 				)
 			}
-		} else if authData.IdTagInfo().ExpiryDate() != nil {
+		} else if authData.IDTagInfo().ExpiryDate() != nil {
 			t.Fatal("ExpiryDate != nil, want nil")
 		}
 
 		if hasParentIdTag {
-			if authData.IdTagInfo().ParentIdTag() == nil {
+			if authData.IDTagInfo().ParentIDTag() == nil {
 				t.Fatal("ParentIdTag = nil, want non-nil")
 			}
-			if authData.IdTagInfo().ParentIdTag().String() != parentIdTag {
+			if authData.IDTagInfo().ParentIDTag().String() != parentIdTag {
 				t.Fatalf(
 					"ParentIdTag = %q, want %q",
-					authData.IdTagInfo().ParentIdTag().String(),
+					authData.IDTagInfo().ParentIDTag().String(),
 					parentIdTag,
 				)
 			}
-		} else if authData.IdTagInfo().ParentIdTag() != nil {
+		} else if authData.IDTagInfo().ParentIDTag() != nil {
 			t.Fatal("ParentIdTag != nil, want nil")
 		}
 	})

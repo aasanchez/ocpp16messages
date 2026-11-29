@@ -24,8 +24,8 @@ func ExampleReq() {
 	req, err := setchargingprofile.Req(setchargingprofile.ReqInput{
 		ConnectorId: exampleConnectorId,
 		CsChargingProfiles: types.ChargingProfileInput{
-			ChargingProfileId:      exampleProfileId,
-			TransactionId:          nil,
+			ChargingProfileID:      exampleProfileId,
+			TransactionID:          nil,
 			StackLevel:             exampleStackLevel,
 			ChargingProfilePurpose: "TxDefaultProfile",
 			ChargingProfileKind:    "Absolute",
@@ -55,7 +55,7 @@ func ExampleReq() {
 
 	fmt.Printf(fmtConnectorId, req.ConnectorId.Value())
 
-	profileId := req.CsChargingProfiles.ChargingProfileId().Value()
+	profileId := req.CsChargingProfiles.ChargingProfileID().Value()
 	fmt.Printf(fmtChargingProfileId, profileId)
 
 	profileKind := req.CsChargingProfiles.ChargingProfileKind().String()
@@ -73,8 +73,8 @@ func ExampleReq_chargePointMaxProfile() {
 	req, err := setchargingprofile.Req(setchargingprofile.ReqInput{
 		ConnectorId: 0,
 		CsChargingProfiles: types.ChargingProfileInput{
-			ChargingProfileId:      exampleProfileId,
-			TransactionId:          nil,
+			ChargingProfileID:      exampleProfileId,
+			TransactionID:          nil,
 			StackLevel:             exampleStackLevel,
 			ChargingProfilePurpose: "ChargePointMaxProfile",
 			ChargingProfileKind:    "Absolute",
@@ -114,8 +114,8 @@ func ExampleReq_invalidConnectorId() {
 	_, err := setchargingprofile.Req(setchargingprofile.ReqInput{
 		ConnectorId: -1,
 		CsChargingProfiles: types.ChargingProfileInput{
-			ChargingProfileId:      exampleProfileId,
-			TransactionId:          nil,
+			ChargingProfileID:      exampleProfileId,
+			TransactionID:          nil,
 			StackLevel:             exampleStackLevel,
 			ChargingProfilePurpose: "TxDefaultProfile",
 			ChargingProfileKind:    "Absolute",

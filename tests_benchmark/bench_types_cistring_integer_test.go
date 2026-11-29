@@ -12,11 +12,11 @@ import (
 // Benchmarks are opt-in; run with `make test-bench`.
 
 const (
-	maxUint16PlusOne = 65536
-	outOfRangeBase   = 70000
-	outOfRangeModulo = 10
-	integerSample    = 12345
-	ciStringSample   = "RFID-ABC123"
+	maxIntegerPlusOne = 2147483648
+	outOfRangeBase    = 2147483650
+	outOfRangeModulo  = 10
+	integerSample     = 12345
+	ciStringSample    = "RFID-ABC123"
 )
 
 func BenchmarkNewCiString20Type(b *testing.B) {
@@ -40,7 +40,7 @@ func BenchmarkNewCiString20Type_InvalidNonASCII(b *testing.B) {
 
 func BenchmarkNewInteger(b *testing.B) {
 	for i := 0; i < b.N; i++ {
-		err := runBenchmarkInteger(i % maxUint16PlusOne)
+		err := runBenchmarkInteger(i % maxIntegerPlusOne)
 		if err != nil {
 			b.Fatal(err)
 		}

@@ -13,8 +13,8 @@ func TestSetChargingProfileReq_JSONRoundTrip(t *testing.T) {
 	req, err := setchargingprofile.Req(setchargingprofile.ReqInput{
 		ConnectorId: 0,
 		CsChargingProfiles: types.ChargingProfileInput{
-			ChargingProfileId:      1,
-			TransactionId:          nil,
+			ChargingProfileID:      1,
+			TransactionID:          nil,
 			StackLevel:             0,
 			ChargingProfilePurpose: "TxDefaultProfile",
 			ChargingProfileKind:    "Absolute",

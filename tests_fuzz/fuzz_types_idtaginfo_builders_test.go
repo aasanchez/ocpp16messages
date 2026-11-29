@@ -20,7 +20,7 @@ func FuzzIdTagInfoWithExpiryDate(f *testing.F) {
 			t.Skip()
 		}
 
-		info, err := types.NewIdTagInfo(
+		info, err := types.NewIDTagInfo(
 			types.AuthorizationStatus(status),
 		)
 		if err != nil {
@@ -52,7 +52,7 @@ func FuzzIdTagInfoWithExpiryDate(f *testing.F) {
 			)
 		}
 
-		if result.ParentIdTag() != nil {
+		if result.ParentIDTag() != nil {
 			t.Fatal(
 				"ParentIdTag != nil after WithExpiryDate only",
 			)
@@ -81,7 +81,7 @@ func FuzzIdTagInfoWithParentIdTag(f *testing.F) {
 			t.Skip()
 		}
 
-		info, err := types.NewIdTagInfo(
+		info, err := types.NewIDTagInfo(
 			types.AuthorizationStatus(status),
 		)
 		if err != nil {
@@ -93,8 +93,8 @@ func FuzzIdTagInfoWithParentIdTag(f *testing.F) {
 			return
 		}
 
-		token := types.NewIdToken(ciStr)
-		result := info.WithParentIdTag(token)
+		token := types.NewIDToken(ciStr)
+		result := info.WithParentIDTag(token)
 
 		if result.Status() != info.Status() {
 			t.Fatalf(
@@ -103,14 +103,14 @@ func FuzzIdTagInfoWithParentIdTag(f *testing.F) {
 			)
 		}
 
-		if result.ParentIdTag() == nil {
+		if result.ParentIDTag() == nil {
 			t.Fatal("ParentIdTag = nil after WithParentIdTag")
 		}
 
-		if result.ParentIdTag().String() != idTag {
+		if result.ParentIDTag().String() != idTag {
 			t.Fatalf(
 				"ParentIdTag = %q, want %q",
-				result.ParentIdTag().String(), idTag,
+				result.ParentIDTag().String(), idTag,
 			)
 		}
 
@@ -136,7 +136,7 @@ func FuzzIdTagInfoWithBothBuilders(f *testing.F) {
 			t.Skip()
 		}
 
-		info, err := types.NewIdTagInfo(
+		info, err := types.NewIDTagInfo(
 			types.AuthorizationStatus(status),
 		)
 		if err != nil {
@@ -153,10 +153,10 @@ func FuzzIdTagInfoWithBothBuilders(f *testing.F) {
 			return
 		}
 
-		token := types.NewIdToken(ciStr)
+		token := types.NewIDToken(ciStr)
 
-		orderA := info.WithExpiryDate(dt).WithParentIdTag(token)
-		orderB := info.WithParentIdTag(token).WithExpiryDate(dt)
+		orderA := info.WithExpiryDate(dt).WithParentIDTag(token)
+		orderB := info.WithParentIDTag(token).WithExpiryDate(dt)
 
 		if orderA.Status() != orderB.Status() {
 			t.Fatal("Status differs between builder orders")
@@ -171,13 +171,13 @@ func FuzzIdTagInfoWithBothBuilders(f *testing.F) {
 			t.Fatal("ExpiryDate differs between orders")
 		}
 
-		if orderA.ParentIdTag() == nil ||
-			orderB.ParentIdTag() == nil {
+		if orderA.ParentIDTag() == nil ||
+			orderB.ParentIDTag() == nil {
 			t.Fatal("ParentIdTag = nil in one order")
 		}
 
-		if orderA.ParentIdTag().String() !=
-			orderB.ParentIdTag().String() {
+		if orderA.ParentIDTag().String() !=
+			orderB.ParentIDTag().String() {
 			t.Fatal("ParentIdTag differs between orders")
 		}
 
@@ -207,7 +207,7 @@ func FuzzIdTagInfoStringDeterminism(f *testing.F) {
 			t.Skip()
 		}
 
-		info, err := types.NewIdTagInfo(
+		info, err := types.NewIDTagInfo(
 			types.AuthorizationStatus(status),
 		)
 		if err != nil {
@@ -240,7 +240,7 @@ func FuzzIdTagInfoStringDeterminism(f *testing.F) {
 				return
 			}
 
-			info = info.WithParentIdTag(types.NewIdToken(ciStr))
+			info = info.WithParentIDTag(types.NewIDToken(ciStr))
 		}
 
 		first := info.String()

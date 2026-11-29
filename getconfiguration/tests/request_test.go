@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/getconfiguration"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -30,7 +31,7 @@ func TestReq_Valid_NilKeys(t *testing.T) {
 		Key: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Key != nil {
@@ -45,7 +46,7 @@ func TestReq_Valid_EmptyKeys(t *testing.T) {
 		Key: []string{},
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Key != nil {
@@ -60,7 +61,7 @@ func TestReq_Valid_SingleKey(t *testing.T) {
 		Key: []string{testValidKey},
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if len(req.Key) != expectedKeyCountOne {
@@ -72,7 +73,7 @@ func TestReq_Valid_SingleKey(t *testing.T) {
 	}
 
 	if req.Key[0].Value() != testValidKey {
-		t.Errorf(types.ErrorMismatch, testValidKey, req.Key[0].Value())
+		t.Errorf(testutil.ErrorMismatch, testValidKey, req.Key[0].Value())
 	}
 }
 
@@ -83,7 +84,7 @@ func TestReq_Valid_MultipleKeys(t *testing.T) {
 		Key: []string{testValidKey, testValidKeyTwo, testValidKeyThree},
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if len(req.Key) != expectedKeyCountThree {
@@ -95,15 +96,15 @@ func TestReq_Valid_MultipleKeys(t *testing.T) {
 	}
 
 	if req.Key[0].Value() != testValidKey {
-		t.Errorf(types.ErrorMismatch, testValidKey, req.Key[0].Value())
+		t.Errorf(testutil.ErrorMismatch, testValidKey, req.Key[0].Value())
 	}
 
 	if req.Key[1].Value() != testValidKeyTwo {
-		t.Errorf(types.ErrorMismatch, testValidKeyTwo, req.Key[1].Value())
+		t.Errorf(testutil.ErrorMismatch, testValidKeyTwo, req.Key[1].Value())
 	}
 
 	if req.Key[2].Value() != testValidKeyThree {
-		t.Errorf(types.ErrorMismatch, testValidKeyThree, req.Key[2].Value())
+		t.Errorf(testutil.ErrorMismatch, testValidKeyThree, req.Key[2].Value())
 	}
 }
 
@@ -116,11 +117,11 @@ func TestReq_Valid_MaxLengthKey(t *testing.T) {
 		Key: []string{maxKey},
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Key[0].Value() != maxKey {
-		t.Errorf(types.ErrorMismatch, maxKey, req.Key[0].Value())
+		t.Errorf(testutil.ErrorMismatch, maxKey, req.Key[0].Value())
 	}
 }
 
@@ -135,11 +136,11 @@ func TestReq_EmptyKeyInList(t *testing.T) {
 	}
 
 	if !errors.Is(err, types.ErrEmptyValue) {
-		t.Errorf(types.ErrorWrapping, err, types.ErrEmptyValue)
+		t.Errorf(testutil.ErrorWrapping, err, types.ErrEmptyValue)
 	}
 
 	if !strings.Contains(err.Error(), errIndexKeyOne) {
-		t.Errorf(types.ErrorWantContains, err, errIndexKeyOne)
+		t.Errorf(testutil.ErrorWantContains, err, errIndexKeyOne)
 	}
 }
 
@@ -156,11 +157,11 @@ func TestReq_KeyTooLong(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldKey) {
-		t.Errorf(types.ErrorWantContains, err, errFieldKey)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldKey)
 	}
 
 	if !strings.Contains(err.Error(), errExceedsMaxLength) {
-		t.Errorf(types.ErrorWantContains, err, errExceedsMaxLength)
+		t.Errorf(testutil.ErrorWantContains, err, errExceedsMaxLength)
 	}
 }
 
@@ -175,7 +176,7 @@ func TestReq_KeyInvalidChars(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errFieldKey) {
-		t.Errorf(types.ErrorWantContains, err, errFieldKey)
+		t.Errorf(testutil.ErrorWantContains, err, errFieldKey)
 	}
 }
 
@@ -192,11 +193,11 @@ func TestReq_MultipleInvalidKeys(t *testing.T) {
 	errStr := err.Error()
 
 	if !strings.Contains(errStr, errIndexKeyZero) {
-		t.Errorf(types.ErrorWantContains, err, errIndexKeyZero)
+		t.Errorf(testutil.ErrorWantContains, err, errIndexKeyZero)
 	}
 
 	if !strings.Contains(errStr, errIndexKeyOne) {
-		t.Errorf(types.ErrorWantContains, err, errIndexKeyOne)
+		t.Errorf(testutil.ErrorWantContains, err, errIndexKeyOne)
 	}
 }
 
@@ -211,6 +212,6 @@ func TestReq_FirstKeyEmptyRestValid(t *testing.T) {
 	}
 
 	if !strings.Contains(err.Error(), errIndexKeyZero) {
-		t.Errorf(types.ErrorWantContains, err, errIndexKeyZero)
+		t.Errorf(testutil.ErrorWantContains, err, errIndexKeyZero)
 	}
 }

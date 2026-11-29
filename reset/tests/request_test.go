@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	"github.com/aasanchez/ocpp16messages/reset"
 	types "github.com/aasanchez/ocpp16types"
 )
@@ -17,12 +18,12 @@ func TestReq_Valid_Hard(t *testing.T) {
 
 	req, err := reset.Req(reset.ReqInput{Type: "Hard"})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Type != types.ResetTypeHard {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.ResetTypeHard,
 			req.Type,
 		)
@@ -34,12 +35,12 @@ func TestReq_Valid_Soft(t *testing.T) {
 
 	req, err := reset.Req(reset.ReqInput{Type: "Soft"})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Type != types.ResetTypeSoft {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.ResetTypeSoft,
 			req.Type,
 		)
@@ -51,11 +52,11 @@ func TestReq_EmptyType(t *testing.T) {
 
 	_, err := reset.Req(reset.ReqInput{Type: ""})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "empty type")
+		t.Errorf(testutil.ErrorWantNil, "empty type")
 	}
 
 	if !strings.Contains(err.Error(), errType) {
-		t.Errorf(types.ErrorWantContains, err, errType)
+		t.Errorf(testutil.ErrorWantContains, err, errType)
 	}
 }
 
@@ -64,11 +65,11 @@ func TestReq_InvalidType_Unknown(t *testing.T) {
 
 	_, err := reset.Req(reset.ReqInput{Type: "Unknown"})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "unknown type")
+		t.Errorf(testutil.ErrorWantNil, "unknown type")
 	}
 
 	if !strings.Contains(err.Error(), errType) {
-		t.Errorf(types.ErrorWantContains, err, errType)
+		t.Errorf(testutil.ErrorWantContains, err, errType)
 	}
 }
 
@@ -77,10 +78,10 @@ func TestReq_InvalidType_Lowercase(t *testing.T) {
 
 	_, err := reset.Req(reset.ReqInput{Type: "hard"})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "lowercase type")
+		t.Errorf(testutil.ErrorWantNil, "lowercase type")
 	}
 
 	if !strings.Contains(err.Error(), errType) {
-		t.Errorf(types.ErrorWantContains, err, errType)
+		t.Errorf(testutil.ErrorWantContains, err, errType)
 	}
 }

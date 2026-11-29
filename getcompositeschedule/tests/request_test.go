@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	gcs "github.com/aasanchez/ocpp16messages/getcompositeschedule"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -18,7 +19,7 @@ const (
 	valueThreeHund  = 300
 	valueSixHund    = 600
 	valueNegative   = -1
-	valueExceedsMax = 65536
+	valueExceedsMax = 2147483648
 
 	chargingRateUnitNotNil = "ChargingRateUnit should not be nil"
 )
@@ -36,15 +37,15 @@ func TestReq_Valid_RequiredFieldsOnly(t *testing.T) {
 		ChargingRateUnit: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.ConnectorId.Value() != valueOne {
-		t.Errorf(types.ErrorMismatchValue, valueOne, req.ConnectorId.Value())
+		t.Errorf(testutil.ErrorMismatchValue, valueOne, req.ConnectorId.Value())
 	}
 
 	if req.Duration.Value() != valueThreeHund {
-		t.Errorf(types.ErrorMismatchValue, valueThreeHund, req.Duration.Value())
+		t.Errorf(testutil.ErrorMismatchValue, valueThreeHund, req.Duration.Value())
 	}
 
 	if req.ChargingRateUnit != nil {
@@ -61,11 +62,11 @@ func TestReq_Valid_ConnectorIdZero(t *testing.T) {
 		ChargingRateUnit: nil,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.ConnectorId.Value() != valueZero {
-		t.Errorf(types.ErrorMismatchValue, valueZero, req.ConnectorId.Value())
+		t.Errorf(testutil.ErrorMismatchValue, valueZero, req.ConnectorId.Value())
 	}
 }
 
@@ -78,7 +79,7 @@ func TestReq_Valid_WithChargingRateUnitWatts(t *testing.T) {
 		ChargingRateUnit: strPtr("W"),
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.ChargingRateUnit == nil {
@@ -87,7 +88,7 @@ func TestReq_Valid_WithChargingRateUnitWatts(t *testing.T) {
 
 	if *req.ChargingRateUnit != types.ChargingRateUnitWatts {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.ChargingRateUnitWatts,
 			*req.ChargingRateUnit,
 		)
@@ -103,7 +104,7 @@ func TestReq_Valid_WithChargingRateUnitAmperes(t *testing.T) {
 		ChargingRateUnit: strPtr("A"),
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.ChargingRateUnit == nil {
@@ -112,7 +113,7 @@ func TestReq_Valid_WithChargingRateUnitAmperes(t *testing.T) {
 
 	if *req.ChargingRateUnit != types.ChargingRateUnitAmperes {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.ChargingRateUnitAmperes,
 			*req.ChargingRateUnit,
 		)
@@ -128,11 +129,11 @@ func TestReq_Invalid_NegativeConnectorId(t *testing.T) {
 		ChargingRateUnit: nil,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "negative ConnectorId")
+		t.Errorf(testutil.ErrorWantNil, "negative ConnectorId")
 	}
 
 	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(types.ErrorWantContains, err, errConnectorId)
+		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
 	}
 }
 
@@ -145,11 +146,11 @@ func TestReq_Invalid_ConnectorIdExceedsMax(t *testing.T) {
 		ChargingRateUnit: nil,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "ConnectorId exceeds max")
+		t.Errorf(testutil.ErrorWantNil, "ConnectorId exceeds max")
 	}
 
 	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(types.ErrorWantContains, err, errConnectorId)
+		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
 	}
 }
 
@@ -162,11 +163,11 @@ func TestReq_Invalid_NegativeDuration(t *testing.T) {
 		ChargingRateUnit: nil,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "negative Duration")
+		t.Errorf(testutil.ErrorWantNil, "negative Duration")
 	}
 
 	if !strings.Contains(err.Error(), errDuration) {
-		t.Errorf(types.ErrorWantContains, err, errDuration)
+		t.Errorf(testutil.ErrorWantContains, err, errDuration)
 	}
 }
 
@@ -179,11 +180,11 @@ func TestReq_Invalid_DurationExceedsMax(t *testing.T) {
 		ChargingRateUnit: nil,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "Duration exceeds max")
+		t.Errorf(testutil.ErrorWantNil, "Duration exceeds max")
 	}
 
 	if !strings.Contains(err.Error(), errDuration) {
-		t.Errorf(types.ErrorWantContains, err, errDuration)
+		t.Errorf(testutil.ErrorWantContains, err, errDuration)
 	}
 }
 
@@ -196,11 +197,11 @@ func TestReq_Invalid_ChargingRateUnit(t *testing.T) {
 		ChargingRateUnit: strPtr("X"),
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "invalid ChargingRateUnit")
+		t.Errorf(testutil.ErrorWantNil, "invalid ChargingRateUnit")
 	}
 
 	if !strings.Contains(err.Error(), errChargingRateUnit) {
-		t.Errorf(types.ErrorWantContains, err, errChargingRateUnit)
+		t.Errorf(testutil.ErrorWantContains, err, errChargingRateUnit)
 	}
 }
 
@@ -213,11 +214,11 @@ func TestReq_Invalid_EmptyChargingRateUnit(t *testing.T) {
 		ChargingRateUnit: strPtr(""),
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "empty ChargingRateUnit")
+		t.Errorf(testutil.ErrorWantNil, "empty ChargingRateUnit")
 	}
 
 	if !strings.Contains(err.Error(), errChargingRateUnit) {
-		t.Errorf(types.ErrorWantContains, err, errChargingRateUnit)
+		t.Errorf(testutil.ErrorWantContains, err, errChargingRateUnit)
 	}
 }
 
@@ -230,11 +231,11 @@ func TestReq_Invalid_LowercaseChargingRateUnit(t *testing.T) {
 		ChargingRateUnit: strPtr("w"),
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "lowercase ChargingRateUnit")
+		t.Errorf(testutil.ErrorWantNil, "lowercase ChargingRateUnit")
 	}
 
 	if !strings.Contains(err.Error(), errChargingRateUnit) {
-		t.Errorf(types.ErrorWantContains, err, errChargingRateUnit)
+		t.Errorf(testutil.ErrorWantContains, err, errChargingRateUnit)
 	}
 }
 
@@ -247,18 +248,18 @@ func TestReq_Invalid_MultipleErrors(t *testing.T) {
 		ChargingRateUnit: strPtr("X"),
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "multiple invalid fields")
+		t.Errorf(testutil.ErrorWantNil, "multiple invalid fields")
 	}
 
 	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(types.ErrorWantContains, err, errConnectorId)
+		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
 	}
 
 	if !strings.Contains(err.Error(), errDuration) {
-		t.Errorf(types.ErrorWantContains, err, errDuration)
+		t.Errorf(testutil.ErrorWantContains, err, errDuration)
 	}
 
 	if !strings.Contains(err.Error(), errChargingRateUnit) {
-		t.Errorf(types.ErrorWantContains, err, errChargingRateUnit)
+		t.Errorf(testutil.ErrorWantContains, err, errChargingRateUnit)
 	}
 }

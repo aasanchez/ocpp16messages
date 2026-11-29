@@ -17,7 +17,7 @@ func BenchmarkNewSampledValue_AllOptionals(b *testing.B) {
 	measurand := types.MeasurandEnergyActiveImportRegister.String()
 	phase := types.PhaseL1.String()
 	location := types.LocationOutlet.String()
-	unit := types.UnitWh.String()
+	unit := types.UnitOfMeasureWh.String()
 
 	input := types.SampledValueInput{
 		Value:     sampleValue,
@@ -60,10 +60,10 @@ func BenchmarkSetChargingProfileNewChargingProfile_AllOptionals(b *testing.B) {
 	}
 
 	input := types.ChargingProfileInput{
-		ChargingProfileId:      1,
-		TransactionId:          &transactionId,
+		ChargingProfileID:      1,
+		TransactionID:          &transactionId,
 		StackLevel:             0,
-		ChargingProfilePurpose: types.TxProfile.String(),
+		ChargingProfilePurpose: types.ChargingProfilePurposeTxProfile.String(),
 		ChargingProfileKind:    types.ChargingProfileKindRecurring.String(),
 		RecurrencyKind:         &recurrencyKind,
 		ValidFrom:              &validFrom,

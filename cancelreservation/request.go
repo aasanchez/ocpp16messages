@@ -19,7 +19,7 @@ type ReqMessage struct {
 
 // Req creates a CancelReservation.req message from the given input.
 // It validates all fields and returns an error if:
-//   - ReservationId is negative or exceeds uint16 max value (65535)
+//   - ReservationId is negative or exceeds 2147483647
 func Req(input ReqInput) (ReqMessage, error) {
 	reservationId, err := types.NewInteger(input.ReservationId)
 	if err != nil {

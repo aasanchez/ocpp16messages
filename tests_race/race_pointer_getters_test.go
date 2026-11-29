@@ -184,10 +184,10 @@ func TestRace_SetChargingProfileTransactionIdGetterReturnsCopy(t *testing.T) {
 	}
 
 	profile, err := types.NewChargingProfile(types.ChargingProfileInput{
-		ChargingProfileId:      1,
-		TransactionId:          &transactionId,
+		ChargingProfileID:      1,
+		TransactionID:          &transactionId,
 		StackLevel:             0,
-		ChargingProfilePurpose: types.TxProfile.String(),
+		ChargingProfilePurpose: types.ChargingProfilePurposeTxProfile.String(),
 		ChargingProfileKind:    types.ChargingProfileKindAbsolute.String(),
 		RecurrencyKind:         nil,
 		ValidFrom:              nil,
@@ -199,7 +199,7 @@ func TestRace_SetChargingProfileTransactionIdGetterReturnsCopy(t *testing.T) {
 	}
 
 	runConcurrent(t, raceWorkers, raceIterations, func(worker int, iteration int) error {
-		current := profile.TransactionId()
+		current := profile.TransactionID()
 		if current == nil {
 			return fmt.Errorf("TransactionId: expected non-nil")
 		}

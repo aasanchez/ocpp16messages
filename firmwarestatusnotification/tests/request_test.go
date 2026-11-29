@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	fsn "github.com/aasanchez/ocpp16messages/firmwarestatusnotification"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -23,11 +24,11 @@ func TestReq_ValidIdle(t *testing.T) {
 
 	req, err := fsn.Req(fsn.ReqInput{Status: statusIdle})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Status.String() != statusIdle {
-		t.Errorf(types.ErrorMismatch, statusIdle, req.Status.String())
+		t.Errorf(testutil.ErrorMismatch, statusIdle, req.Status.String())
 	}
 }
 
@@ -36,11 +37,11 @@ func TestReq_ValidDownloading(t *testing.T) {
 
 	req, err := fsn.Req(fsn.ReqInput{Status: statusDownloading})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Status.String() != statusDownloading {
-		t.Errorf(types.ErrorMismatch, statusDownloading, req.Status.String())
+		t.Errorf(testutil.ErrorMismatch, statusDownloading, req.Status.String())
 	}
 }
 
@@ -49,11 +50,11 @@ func TestReq_ValidDownloaded(t *testing.T) {
 
 	req, err := fsn.Req(fsn.ReqInput{Status: statusDownloaded})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Status.String() != statusDownloaded {
-		t.Errorf(types.ErrorMismatch, statusDownloaded, req.Status.String())
+		t.Errorf(testutil.ErrorMismatch, statusDownloaded, req.Status.String())
 	}
 }
 
@@ -62,11 +63,11 @@ func TestReq_ValidDownloadFailed(t *testing.T) {
 
 	req, err := fsn.Req(fsn.ReqInput{Status: statusDownloadFailed})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Status.String() != statusDownloadFailed {
-		t.Errorf(types.ErrorMismatch, statusDownloadFailed, req.Status.String())
+		t.Errorf(testutil.ErrorMismatch, statusDownloadFailed, req.Status.String())
 	}
 }
 
@@ -75,11 +76,11 @@ func TestReq_ValidInstalling(t *testing.T) {
 
 	req, err := fsn.Req(fsn.ReqInput{Status: statusInstalling})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Status.String() != statusInstalling {
-		t.Errorf(types.ErrorMismatch, statusInstalling, req.Status.String())
+		t.Errorf(testutil.ErrorMismatch, statusInstalling, req.Status.String())
 	}
 }
 
@@ -88,11 +89,11 @@ func TestReq_ValidInstalled(t *testing.T) {
 
 	req, err := fsn.Req(fsn.ReqInput{Status: statusInstalled})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Status.String() != statusInstalled {
-		t.Errorf(types.ErrorMismatch, statusInstalled, req.Status.String())
+		t.Errorf(testutil.ErrorMismatch, statusInstalled, req.Status.String())
 	}
 }
 
@@ -101,12 +102,12 @@ func TestReq_ValidInstallationFailed(t *testing.T) {
 
 	req, err := fsn.Req(fsn.ReqInput{Status: statusInstallationFailed})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.Status.String() != statusInstallationFailed {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			statusInstallationFailed,
 			req.Status.String(),
 		)
@@ -122,7 +123,7 @@ func TestReq_InvalidStatus(t *testing.T) {
 	}
 
 	if !errors.Is(err, types.ErrInvalidValue) {
-		t.Errorf(types.ErrorWrapping, err, types.ErrInvalidValue)
+		t.Errorf(testutil.ErrorWrapping, err, types.ErrInvalidValue)
 	}
 }
 
@@ -135,7 +136,7 @@ func TestReq_EmptyStatus(t *testing.T) {
 	}
 
 	if !errors.Is(err, types.ErrInvalidValue) {
-		t.Errorf(types.ErrorWrapping, err, types.ErrInvalidValue)
+		t.Errorf(testutil.ErrorWrapping, err, types.ErrInvalidValue)
 	}
 }
 
@@ -148,6 +149,6 @@ func TestReq_LowercaseStatus(t *testing.T) {
 	}
 
 	if !errors.Is(err, types.ErrInvalidValue) {
-		t.Errorf(types.ErrorWrapping, err, types.ErrInvalidValue)
+		t.Errorf(testutil.ErrorWrapping, err, types.ErrInvalidValue)
 	}
 }

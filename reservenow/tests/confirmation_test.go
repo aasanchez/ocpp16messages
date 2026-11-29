@@ -4,6 +4,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	"github.com/aasanchez/ocpp16messages/reservenow"
 	types "github.com/aasanchez/ocpp16types"
 )
@@ -26,12 +27,12 @@ func TestConf_Valid_Accepted(t *testing.T) {
 		Status: testStatusAccepted,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status != types.ReservationStatusAccepted {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.ReservationStatusAccepted,
 			conf.Status,
 		)
@@ -45,12 +46,12 @@ func TestConf_Valid_Faulted(t *testing.T) {
 		Status: testStatusFaulted,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status != types.ReservationStatusFaulted {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.ReservationStatusFaulted,
 			conf.Status,
 		)
@@ -64,12 +65,12 @@ func TestConf_Valid_Occupied(t *testing.T) {
 		Status: testStatusOccupied,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status != types.ReservationStatusOccupied {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.ReservationStatusOccupied,
 			conf.Status,
 		)
@@ -83,12 +84,12 @@ func TestConf_Valid_Rejected(t *testing.T) {
 		Status: testStatusRejected,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status != types.ReservationStatusRejected {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.ReservationStatusRejected,
 			conf.Status,
 		)
@@ -102,12 +103,12 @@ func TestConf_Valid_Unavailable(t *testing.T) {
 		Status: testStatusUnavailable,
 	})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status != types.ReservationStatusUnavailable {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.ReservationStatusUnavailable,
 			conf.Status,
 		)
@@ -121,11 +122,11 @@ func TestConf_InvalidStatus(t *testing.T) {
 		Status: testStatusInvalid,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "invalid status")
+		t.Errorf(testutil.ErrorWantNil, "invalid status")
 	}
 
 	if !errors.Is(err, types.ErrInvalidValue) {
-		t.Errorf(types.ErrorWrapping, err, types.ErrInvalidValue)
+		t.Errorf(testutil.ErrorWrapping, err, types.ErrInvalidValue)
 	}
 }
 
@@ -136,11 +137,11 @@ func TestConf_EmptyStatus(t *testing.T) {
 		Status: testStatusEmpty,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "empty status")
+		t.Errorf(testutil.ErrorWantNil, "empty status")
 	}
 
 	if !errors.Is(err, types.ErrInvalidValue) {
-		t.Errorf(types.ErrorWrapping, err, types.ErrInvalidValue)
+		t.Errorf(testutil.ErrorWrapping, err, types.ErrInvalidValue)
 	}
 }
 
@@ -151,10 +152,10 @@ func TestConf_LowercaseStatus(t *testing.T) {
 		Status: testStatusLowercase,
 	})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "lowercase status")
+		t.Errorf(testutil.ErrorWantNil, "lowercase status")
 	}
 
 	if !errors.Is(err, types.ErrInvalidValue) {
-		t.Errorf(types.ErrorWrapping, err, types.ErrInvalidValue)
+		t.Errorf(testutil.ErrorWrapping, err, types.ErrInvalidValue)
 	}
 }

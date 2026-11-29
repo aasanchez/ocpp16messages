@@ -21,7 +21,7 @@ type ReqMessage struct {
 
 // Req creates a RemoteStopTransaction.req message from the given input.
 // It validates all fields and returns an error if:
-//   - TransactionId is negative or exceeds uint16 max value (65535)
+//   - TransactionId is negative or exceeds 2147483647
 func Req(input ReqInput) (ReqMessage, error) {
 	transactionId, err := types.NewInteger(input.TransactionId)
 	if err != nil {

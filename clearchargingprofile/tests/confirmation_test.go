@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	ccp "github.com/aasanchez/ocpp16messages/clearchargingprofile"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -17,12 +18,12 @@ func TestConf_Valid_Accepted(t *testing.T) {
 
 	conf, err := ccp.Conf(ccp.ConfInput{Status: "Accepted"})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status != types.ClearChargingProfileStatusAccepted {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.ClearChargingProfileStatusAccepted,
 			conf.Status,
 		)
@@ -34,12 +35,12 @@ func TestConf_Valid_Unknown(t *testing.T) {
 
 	conf, err := ccp.Conf(ccp.ConfInput{Status: "Unknown"})
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if conf.Status != types.ClearChargingProfileStatusUnknown {
 		t.Errorf(
-			types.ErrorMismatch,
+			testutil.ErrorMismatch,
 			types.ClearChargingProfileStatusUnknown,
 			conf.Status,
 		)
@@ -51,11 +52,11 @@ func TestConf_EmptyStatus(t *testing.T) {
 
 	_, err := ccp.Conf(ccp.ConfInput{Status: ""})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "empty status")
+		t.Errorf(testutil.ErrorWantNil, "empty status")
 	}
 
 	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(types.ErrorWantContains, err, errStatus)
+		t.Errorf(testutil.ErrorWantContains, err, errStatus)
 	}
 }
 
@@ -64,11 +65,11 @@ func TestConf_InvalidStatus_Invalid(t *testing.T) {
 
 	_, err := ccp.Conf(ccp.ConfInput{Status: "Invalid"})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "invalid status")
+		t.Errorf(testutil.ErrorWantNil, "invalid status")
 	}
 
 	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(types.ErrorWantContains, err, errStatus)
+		t.Errorf(testutil.ErrorWantContains, err, errStatus)
 	}
 }
 
@@ -77,11 +78,11 @@ func TestConf_InvalidStatus_Lowercase(t *testing.T) {
 
 	_, err := ccp.Conf(ccp.ConfInput{Status: "accepted"})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "lowercase status")
+		t.Errorf(testutil.ErrorWantNil, "lowercase status")
 	}
 
 	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(types.ErrorWantContains, err, errStatus)
+		t.Errorf(testutil.ErrorWantContains, err, errStatus)
 	}
 }
 
@@ -91,11 +92,11 @@ func TestConf_InvalidStatus_Rejected(t *testing.T) {
 	_, err := ccp.Conf(ccp.ConfInput{Status: "Rejected"})
 	if err == nil {
 		t.Errorf(
-			types.ErrorWantNil, "Rejected (invalid for ClearChargingProfile)",
+			testutil.ErrorWantNil, "Rejected (invalid for ClearChargingProfile)",
 		)
 	}
 
 	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(types.ErrorWantContains, err, errStatus)
+		t.Errorf(testutil.ErrorWantContains, err, errStatus)
 	}
 }

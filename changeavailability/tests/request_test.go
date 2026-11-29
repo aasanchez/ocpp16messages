@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	ca "github.com/aasanchez/ocpp16messages/changeavailability"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
 	types "github.com/aasanchez/ocpp16types"
 )
 
@@ -17,8 +18,8 @@ const (
 
 	valueZero       = 0
 	valuePositive   = 1
-	valueMaxUint16  = 65535
-	valueExceedsMax = 65536
+	valueMaxInteger = 2147483647
+	valueExceedsMax = 2147483648
 	valueNegative   = -1
 )
 
@@ -29,16 +30,16 @@ func TestReq_Valid_ConnectorZero_Inoperative(t *testing.T) {
 
 	req, err := ca.Req(input)
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.ConnectorId.Value() != valueZero {
-		t.Errorf(types.ErrorMismatchValue, valueZero, req.ConnectorId.Value())
+		t.Errorf(testutil.ErrorMismatchValue, valueZero, req.ConnectorId.Value())
 	}
 
 	if req.Type != types.AvailabilityTypeInoperative {
 		t.Errorf(
-			types.ErrorMismatchValue,
+			testutil.ErrorMismatchValue,
 			types.AvailabilityTypeInoperative,
 			req.Type,
 		)
@@ -52,18 +53,18 @@ func TestReq_Valid_ConnectorOne_Operative(t *testing.T) {
 
 	req, err := ca.Req(input)
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
 	if req.ConnectorId.Value() != valuePositive {
 		t.Errorf(
-			types.ErrorMismatchValue, valuePositive, req.ConnectorId.Value(),
+			testutil.ErrorMismatchValue, valuePositive, req.ConnectorId.Value(),
 		)
 	}
 
 	if req.Type != types.AvailabilityTypeOperative {
 		t.Errorf(
-			types.ErrorMismatchValue,
+			testutil.ErrorMismatchValue,
 			types.AvailabilityTypeOperative,
 			req.Type,
 		)
@@ -73,16 +74,16 @@ func TestReq_Valid_ConnectorOne_Operative(t *testing.T) {
 func TestReq_Valid_MaxConnectorId(t *testing.T) {
 	t.Parallel()
 
-	input := ca.ReqInput{ConnectorId: valueMaxUint16, Type: typeOperative}
+	input := ca.ReqInput{ConnectorId: valueMaxInteger, Type: typeOperative}
 
 	req, err := ca.Req(input)
 	if err != nil {
-		t.Errorf(types.ErrorUnexpectedError, err)
+		t.Errorf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if req.ConnectorId.Value() != valueMaxUint16 {
+	if req.ConnectorId.Value() != valueMaxInteger {
 		t.Errorf(
-			types.ErrorMismatchValue, valueMaxUint16, req.ConnectorId.Value(),
+			testutil.ErrorMismatchValue, valueMaxInteger, req.ConnectorId.Value(),
 		)
 	}
 }
@@ -94,11 +95,11 @@ func TestReq_NegativeConnectorId(t *testing.T) {
 
 	_, err := ca.Req(input)
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "negative connector ID")
+		t.Errorf(testutil.ErrorWantNil, "negative connector ID")
 	}
 
 	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(types.ErrorWantContains, err, errConnectorId)
+		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
 	}
 }
 
@@ -109,11 +110,11 @@ func TestReq_ExceedsMaxConnectorId(t *testing.T) {
 
 	_, err := ca.Req(input)
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "connector ID exceeds max")
+		t.Errorf(testutil.ErrorWantNil, "connector ID exceeds max")
 	}
 
 	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(types.ErrorWantContains, err, errConnectorId)
+		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
 	}
 }
 
@@ -122,11 +123,11 @@ func TestReq_InvalidType_Empty(t *testing.T) {
 
 	_, err := ca.Req(ca.ReqInput{ConnectorId: valuePositive, Type: ""})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "empty type")
+		t.Errorf(testutil.ErrorWantNil, "empty type")
 	}
 
 	if !strings.Contains(err.Error(), errType) {
-		t.Errorf(types.ErrorWantContains, err, errType)
+		t.Errorf(testutil.ErrorWantContains, err, errType)
 	}
 }
 
@@ -135,11 +136,11 @@ func TestReq_InvalidType_Unknown(t *testing.T) {
 
 	_, err := ca.Req(ca.ReqInput{ConnectorId: valuePositive, Type: "Unknown"})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "unknown type")
+		t.Errorf(testutil.ErrorWantNil, "unknown type")
 	}
 
 	if !strings.Contains(err.Error(), errType) {
-		t.Errorf(types.ErrorWantContains, err, errType)
+		t.Errorf(testutil.ErrorWantContains, err, errType)
 	}
 }
 
@@ -148,11 +149,11 @@ func TestReq_InvalidType_Lowercase(t *testing.T) {
 
 	_, err := ca.Req(ca.ReqInput{ConnectorId: valuePositive, Type: "operative"})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "lowercase type")
+		t.Errorf(testutil.ErrorWantNil, "lowercase type")
 	}
 
 	if !strings.Contains(err.Error(), errType) {
-		t.Errorf(types.ErrorWantContains, err, errType)
+		t.Errorf(testutil.ErrorWantContains, err, errType)
 	}
 }
 
@@ -161,14 +162,14 @@ func TestReq_MultipleErrors_NegativeConnectorAndInvalidType(t *testing.T) {
 
 	_, err := ca.Req(ca.ReqInput{ConnectorId: valueNegative, Type: "Unknown"})
 	if err == nil {
-		t.Errorf(types.ErrorWantNil, "multiple invalid fields")
+		t.Errorf(testutil.ErrorWantNil, "multiple invalid fields")
 	}
 
 	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(types.ErrorWantContains, err, errConnectorId)
+		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
 	}
 
 	if !strings.Contains(err.Error(), errType) {
-		t.Errorf(types.ErrorWantContains, err, errType)
+		t.Errorf(testutil.ErrorWantContains, err, errType)
 	}
 }

@@ -62,7 +62,7 @@ func makeAuthorizationInputs(size int) []types.AuthorizationDataInput {
 
 	for index := 0; index < size; index++ {
 		entries = append(entries, types.AuthorizationDataInput{
-			IdTag: "TAG-" + strconv.Itoa(index),
+			IDTag: "TAG-" + strconv.Itoa(index),
 		})
 	}
 

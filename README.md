@@ -57,7 +57,7 @@ The library covers the full OCPP 1.6 message surface, including:
 
     go get github.com/aasanchez/ocpp16messages
 
-**Requirements:** Go 1.25.8 or later (CI and go.mod aligned)
+**Requirements:** Go 1.26 or later (CI and go.mod aligned)
 
 ## Project Structure
 
@@ -65,11 +65,11 @@ The library covers the full OCPP 1.6 message surface, including:
     ├── types/                      # Core OCPP data types (shared across messages)
     │   ├── cistring.go             # CiString20/25/50/255/500 types
     │   ├── datetime.go             # RFC3339 DateTime with UTC normalization
-    │   ├── integer.go              # Validated uint16 Integer type
+    │   ├── integer.go              # Validated Integer type (0-2147483647)
     │   ├── errors.go               # Shared error constants and sentinels
     │   ├── authorizationstatus.go  # AuthorizationStatus enum
-    │   ├── idtoken.go              # IdToken type
-    │   ├── idtaginfo.go            # IdTagInfo type
+    │   ├── idtoken.go              # IDToken type
+    │   ├── idtaginfo.go            # IDTagInfo type
     │   ├── chargingprofilepurposetype.go  # ChargingProfilePurposeType enum
     │   ├── chargingrateunit.go     # ChargingRateUnit enum
     │   ├── chargingschedule.go     # ChargingSchedule type
@@ -142,7 +142,7 @@ The library provides validated OCPP 1.6 data types:
         // Handle parsing error
     }
 
-    // Integer (validated uint16)
+    // Integer (validated, 0-2147483647)
     retryCount, err := types.NewInteger(3)
     if err != nil {
         // Handle conversion/range error
@@ -235,7 +235,7 @@ Notes:
 
 ### Prerequisites
 
-- Go 1.25+
+- Go 1.26+
 - golangci-lint
 - staticcheck
 - gci, gofumpt, golines (formatters)
@@ -396,7 +396,7 @@ The fuzz suite is intentionally "high-scrutiny" (high-signal):
   succeed).
 - **Core validation types**: fuzzers exist for constructors like `NewDateTime`,
   `NewInteger`, all `NewCiString*Type` variants, `NewChargingSchedule` and
-  `NewChargingSchedulePeriod`, `NewIdTagInfo`, `NewSampledValue`, and
+  `NewChargingSchedulePeriod`, `NewIDTagInfo`, `NewSampledValue`, and
   `NewMeterValue` (plus their message-scoped equivalents).
 - **Enum correctness**: strict membership fuzzers validate that every
   `IsValid()` enum across `types/` and all `*/types` subpackages returns true
@@ -440,14 +440,14 @@ Reports are generated in the `reports/` directory:
 | CiString255Type | `types.CiString255Type` | Length <= 255, ASCII printable (32-126) |
 | CiString500Type | `types.CiString500Type` | Length <= 500, ASCII printable (32-126) |
 | dateTime        | `types.DateTime`        | RFC3339, UTC only                       |
-| integer         | `types.Integer`         | uint16 (0-65535)                        |
+| integer         | `types.Integer`         | uint32 (0-2147483647)                   |
 
 #### Authorization Types (`types/`)
 
 | OCPP Type           | Go Type                     | Description                      |
 |---------------------|-----------------------------|----------------------------------|
-| IdToken             | `types.IdToken`             | RFID tag identifier (CiString20) |
-| IdTagInfo           | `types.IdTagInfo`           | Authorization info with status   |
+| IDToken             | `types.IDToken`             | RFID tag identifier (CiString20) |
+| IDTagInfo           | `types.IDTagInfo`           | Authorization info with status   |
 | AuthorizationStatus | `types.AuthorizationStatus` | Accepted, Blocked, Expired, etc  |
 
 #### Charging Profile Types (`types/`)

@@ -113,8 +113,8 @@ func FuzzNewChargingProfile(f *testing.F) {
 		}
 
 		profile, err := types.NewChargingProfile(types.ChargingProfileInput{
-			ChargingProfileId:      chargingProfileId,
-			TransactionId:          transactionIdPtr,
+			ChargingProfileID:      chargingProfileId,
+			TransactionID:          transactionIdPtr,
 			StackLevel:             stackLevel,
 			ChargingProfilePurpose: purpose,
 			ChargingProfileKind:    kind,
@@ -143,14 +143,14 @@ func FuzzNewChargingProfile(f *testing.F) {
 			return
 		}
 
-		if chargingProfileId < 0 || chargingProfileId > math.MaxUint16 {
+		if chargingProfileId < 0 || chargingProfileId > math.MaxInt32 {
 			t.Fatalf(
 				"NewChargingProfile succeeded with chargingProfileId=%d",
 				chargingProfileId,
 			)
 		}
 
-		if got := profile.ChargingProfileId().Value(); got != uint16(chargingProfileId) {
+		if got := profile.ChargingProfileID().Value(); got != uint32(chargingProfileId) {
 			t.Fatalf("ChargingProfileId() = %d, want %d", got, chargingProfileId)
 		}
 
@@ -168,30 +168,30 @@ func FuzzNewChargingProfile(f *testing.F) {
 			)
 		}
 
-		if stackLevel < 0 || stackLevel > math.MaxUint16 {
+		if stackLevel < 0 || stackLevel > math.MaxInt32 {
 			t.Fatalf("NewChargingProfile succeeded with stackLevel=%d", stackLevel)
 		}
 
-		if got := profile.StackLevel().Value(); got != uint16(stackLevel) {
+		if got := profile.StackLevel().Value(); got != uint32(stackLevel) {
 			t.Fatalf("StackLevel() = %d, want %d", got, stackLevel)
 		}
 
 		if hasTransactionId {
-			if profile.TransactionId() == nil {
+			if profile.TransactionID() == nil {
 				t.Fatal("TransactionId() = nil, want non-nil")
 			}
 
-			if transactionId < 0 || transactionId > math.MaxUint16 {
+			if transactionId < 0 || transactionId > math.MaxInt32 {
 				t.Fatalf(
 					"NewChargingProfile succeeded with transactionId=%d",
 					transactionId,
 				)
 			}
 
-			if got := profile.TransactionId().Value(); got != uint16(transactionId) {
+			if got := profile.TransactionID().Value(); got != uint32(transactionId) {
 				t.Fatalf("TransactionId() = %d, want %d", got, transactionId)
 			}
-		} else if profile.TransactionId() != nil {
+		} else if profile.TransactionID() != nil {
 			t.Fatal("TransactionId() != nil, want nil")
 		}
 
