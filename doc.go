@@ -36,9 +36,9 @@
 // bootnotification, changeavailability, changeconfiguration, clearcache,
 // datatransfer, getconfiguration, heartbeat, metervalues,
 // remotestarttransaction, remotestoptransaction, reset, starttransaction,
-// statusnotification, stoptransaction and unlockconnector. The other packages still use the Req and Conf functions with
-// ReqInput and ConfInput structs; they move to NewReq and NewConf before
-// v1.1.0.
+// statusnotification, stoptransaction and unlockconnector. The other
+// packages still use the Req and Conf functions with ReqInput and ConfInput
+// structs; they move to NewReq and NewConf before v1.1.0.
 //
 // Example:
 //
