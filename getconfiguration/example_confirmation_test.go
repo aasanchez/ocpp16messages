@@ -7,15 +7,9 @@ import (
 	types "github.com/aasanchez/ocpp16types"
 )
 
-const (
-	labelConfigKeyCount  = "ConfigKeyCount:"
-	labelUnknownKeyCount = "UnknownKeyCount:"
-	labelKey             = "Key:"
-)
-
-// ExampleConf demonstrates creating a valid GetConfiguration.conf message
-// with a single configuration key.
-func ExampleConf() {
+// ExampleNewConf builds a GetConfiguration.conf message with one known key
+// and one unknown key.
+func ExampleNewConf() {
 	key, err := types.NewCiString50Type("HeartbeatInterval")
 	if err != nil {
 		fmt.Println(err)
@@ -30,182 +24,30 @@ func ExampleConf() {
 		return
 	}
 
-	keyValue := types.NewKeyValue(types.KeyValueFields{
-		Key:      key,
-		Readonly: false,
-		Value:    &value,
-	})
-
-	conf, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: []types.KeyValue{keyValue},
-		UnknownKey:       nil,
-	})
+	unknownKey, err := types.NewCiString50Type("VendorKey")
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	fmt.Println(labelConfigKeyCount, len(conf.ConfigurationKey))
-	fmt.Println(labelKey, conf.ConfigurationKey[0].Key().Value())
-	fmt.Println("Readonly:", conf.ConfigurationKey[0].Readonly())
-	fmt.Println("Value:", conf.ConfigurationKey[0].Value().Value())
+	conf := getconfiguration.NewConf(getconfiguration.ConfFields{
+		ConfigurationKey: []types.KeyValue{
+			types.NewKeyValue(types.KeyValueFields{
+				Key:      key,
+				Readonly: false,
+				Value:    &value,
+			}),
+		},
+		UnknownKey: []types.CiString50Type{unknownKey},
+	})
+
+	for _, keyValue := range conf.ConfigurationKey() {
+		fmt.Println("configurationKey:", keyValue.Key(), *keyValue.Value())
+	}
+
+	fmt.Println("unknownKey:", conf.UnknownKey())
 	// Output:
-	// ConfigKeyCount: 1
-	// Key: HeartbeatInterval
-	// Readonly: false
-	// Value: 300
-}
-
-// ExampleConf_withReadonlyKey demonstrates creating a GetConfiguration.conf
-// message with a read-only configuration key.
-func ExampleConf_withReadonlyKey() {
-	key, err := types.NewCiString50Type("SupportedFeatureProfiles")
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	value, err := types.NewCiString500Type("1.6")
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	keyValue := types.NewKeyValue(types.KeyValueFields{
-		Key:      key,
-		Readonly: true,
-		Value:    &value,
-	})
-
-	conf, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: []types.KeyValue{keyValue},
-		UnknownKey:       nil,
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(labelKey, conf.ConfigurationKey[0].Key().Value())
-	fmt.Println("Readonly:", conf.ConfigurationKey[0].Readonly())
-	// Output:
-	// Key: SupportedFeatureProfiles
-	// Readonly: true
-}
-
-// ExampleConf_withUnknownKeys demonstrates creating a GetConfiguration.conf
-// message with unknown keys.
-func ExampleConf_withUnknownKeys() {
-	conf, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: nil,
-		UnknownKey:       []string{"NonExistentKey", "AnotherUnknown"},
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(labelUnknownKeyCount, len(conf.UnknownKey))
-	fmt.Println("UnknownKey[0]:", conf.UnknownKey[0].Value())
-	// Output:
-	// UnknownKeyCount: 2
-	// UnknownKey[0]: NonExistentKey
-}
-
-// ExampleConf_withKeyNoValue demonstrates creating a GetConfiguration.conf
-// message with a known key that has no value set.
-func ExampleConf_withKeyNoValue() {
-	key, err := types.NewCiString50Type("AuthorizationKey")
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	keyValue := types.NewKeyValue(types.KeyValueFields{
-		Key:      key,
-		Readonly: false,
-		Value:    nil,
-	})
-
-	conf, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: []types.KeyValue{keyValue},
-		UnknownKey:       nil,
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(labelKey, conf.ConfigurationKey[0].Key().Value())
-	fmt.Println("HasValue:", conf.ConfigurationKey[0].Value() != nil)
-	// Output:
-	// Key: AuthorizationKey
-	// HasValue: false
-}
-
-// ExampleConf_complete demonstrates creating a complete GetConfiguration.conf
-// message with both configuration keys and unknown keys.
-func ExampleConf_complete() {
-	key, err := types.NewCiString50Type("HeartbeatInterval")
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	value, err := types.NewCiString500Type("60")
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	keyValue := types.NewKeyValue(types.KeyValueFields{
-		Key:      key,
-		Readonly: false,
-		Value:    &value,
-	})
-
-	conf, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: []types.KeyValue{keyValue},
-		UnknownKey:       []string{"VendorSpecificKey"},
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(labelConfigKeyCount, len(conf.ConfigurationKey))
-	fmt.Println(labelUnknownKeyCount, len(conf.UnknownKey))
-	// Output:
-	// ConfigKeyCount: 1
-	// UnknownKeyCount: 1
-}
-
-// ExampleConf_empty demonstrates creating an empty GetConfiguration.conf
-// message (valid when Charge Point has no configuration).
-func ExampleConf_empty() {
-	conf, err := getconfiguration.Conf(getconfiguration.ConfInput{
-		ConfigurationKey: nil,
-		UnknownKey:       nil,
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(labelConfigKeyCount, len(conf.ConfigurationKey))
-	fmt.Println(labelUnknownKeyCount, len(conf.UnknownKey))
-	// Output:
-	// ConfigKeyCount: 0
-	// UnknownKeyCount: 0
+	// configurationKey: HeartbeatInterval 300
+	// unknownKey: [VendorKey]
 }

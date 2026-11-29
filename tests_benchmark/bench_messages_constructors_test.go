@@ -77,20 +77,18 @@ func BenchmarkGetConfigurationConf_ManyKeys(b *testing.B) {
 		})
 	}
 
-	var unknownKeys []string
-	for i := 0; i < 25; i++ {
-		unknownKeys = append(unknownKeys, "UnknownKey")
+	unknownKeys := make([]types.CiString50Type, 0, 25)
+	for range 25 {
+		unknownKeys = append(unknownKeys, testutil.CiString50("UnknownKey"))
 	}
 
-	input := gconf.ConfInput{
+	fields := gconf.ConfFields{
 		ConfigurationKey: testutil.KeyValues(configurationKeys),
 		UnknownKey:       unknownKeys,
 	}
 
-	for i := 0; i < b.N; i++ {
-		if _, err := gconf.Conf(input); err != nil {
-			b.Fatal(err)
-		}
+	for b.Loop() {
+		_ = gconf.NewConf(fields)
 	}
 }
 

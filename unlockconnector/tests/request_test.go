@@ -1,109 +1,37 @@
 package unlockconnector_test
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	uc "github.com/aasanchez/ocpp16messages/unlockconnector"
+	"github.com/aasanchez/ocpp16messages/unlockconnector"
+	types "github.com/aasanchez/ocpp16types"
 )
 
-const (
-	testConnectorIdValid = 1
-	testConnectorIdTwo   = 2
-	testConnectorIdMax   = 2147483647
-	testConnectorIdZero  = 0
-	testConnectorIdOver  = 2147483648
-	testConnectorIdNeg   = -1
-	errConnectorId       = "connectorId"
-)
+const testConnectorId = 1
 
-func TestReq_Valid(t *testing.T) {
+func TestNewReq(t *testing.T) {
 	t.Parallel()
 
-	req, err := uc.Req(uc.ReqInput{ConnectorId: testConnectorIdValid})
+	req, err := unlockconnector.NewReq(unlockconnector.ReqFields{
+		ConnectorId: testutil.Integer(testConnectorId),
+	})
 	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
+		t.Fatalf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if req.ConnectorId.Value() != int32(testConnectorIdValid) {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			int32(testConnectorIdValid),
-			req.ConnectorId.Value(),
-		)
+	if got := req.ConnectorId().Value(); got != testConnectorId {
+		t.Errorf(testutil.ErrorMismatchValue, testConnectorId, got)
 	}
 }
 
-func TestReq_Valid_ConnectorTwo(t *testing.T) {
+// Section 6.53 requires connectorId > 0, so 0 is rejected.
+func TestNewReq_ZeroConnectorId(t *testing.T) {
 	t.Parallel()
 
-	req, err := uc.Req(uc.ReqInput{ConnectorId: testConnectorIdTwo})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
+	_, err := unlockconnector.NewReq(unlockconnector.ReqFields{
+		ConnectorId: testutil.Integer(0),
+	})
 
-	if req.ConnectorId.Value() != int32(testConnectorIdTwo) {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			int32(testConnectorIdTwo),
-			req.ConnectorId.Value(),
-		)
-	}
-}
-
-func TestReq_Valid_Max(t *testing.T) {
-	t.Parallel()
-
-	req, err := uc.Req(uc.ReqInput{ConnectorId: testConnectorIdMax})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-
-	if req.ConnectorId.Value() != int32(testConnectorIdMax) {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			int32(testConnectorIdMax),
-			req.ConnectorId.Value(),
-		)
-	}
-}
-
-func TestReq_Invalid_ConnectorIdZero(t *testing.T) {
-	t.Parallel()
-
-	_, err := uc.Req(uc.ReqInput{ConnectorId: testConnectorIdZero})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "connectorId zero")
-	}
-
-	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
-	}
-}
-
-func TestReq_Invalid_ConnectorIdNegative(t *testing.T) {
-	t.Parallel()
-
-	_, err := uc.Req(uc.ReqInput{ConnectorId: testConnectorIdNeg})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "negative connectorId")
-	}
-
-	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
-	}
-}
-
-func TestReq_Invalid_ConnectorIdExceedsMax(t *testing.T) {
-	t.Parallel()
-
-	_, err := uc.Req(uc.ReqInput{ConnectorId: testConnectorIdOver})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "connectorId exceeds max")
-	}
-
-	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
-	}
+	testutil.AssertFields(t, err, types.ErrInvalidValue, "connectorId")
 }

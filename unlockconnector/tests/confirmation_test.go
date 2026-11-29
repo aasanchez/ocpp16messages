@@ -1,7 +1,6 @@
 package unlockconnector_test
 
 import (
-	"strings"
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
@@ -9,122 +8,38 @@ import (
 	types "github.com/aasanchez/ocpp16types"
 )
 
-const (
-	errStatus = "status"
-)
-
-func TestConf_Valid_Unlocked(t *testing.T) {
+func TestNewConf(t *testing.T) {
 	t.Parallel()
 
-	conf, err := unlockconnector.Conf(unlockconnector.ConfInput{
-		Status: "Unlocked",
+	got, err := unlockconnector.NewConf(unlockconnector.ConfFields{
+		Status: types.UnlockStatusUnlocked,
 	})
 	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
+		t.Fatalf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if conf.Status != types.UnlockStatusUnlocked {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			types.UnlockStatusUnlocked,
-			conf.Status,
-		)
+	want := types.UnlockStatusUnlocked
+	if got.Status() != want {
+		t.Errorf(testutil.ErrorMismatch, want, got.Status())
 	}
 }
 
-func TestConf_Valid_UnlockFailed(t *testing.T) {
+func TestNewConf_EmptyStatus(t *testing.T) {
 	t.Parallel()
 
-	conf, err := unlockconnector.Conf(unlockconnector.ConfInput{
-		Status: "UnlockFailed",
+	_, err := unlockconnector.NewConf(unlockconnector.ConfFields{
+		Status: "",
 	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
 
-	if conf.Status != types.UnlockStatusUnlockFailed {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			types.UnlockStatusUnlockFailed,
-			conf.Status,
-		)
-	}
+	testutil.AssertFields(t, err, types.ErrEmptyValue, "status")
 }
 
-func TestConf_Valid_NotSupported(t *testing.T) {
+func TestNewConf_InvalidStatus(t *testing.T) {
 	t.Parallel()
 
-	conf, err := unlockconnector.Conf(unlockconnector.ConfInput{
-		Status: "NotSupported",
+	_, err := unlockconnector.NewConf(unlockconnector.ConfFields{
+		Status: "Unknown",
 	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
 
-	if conf.Status != types.UnlockStatusNotSupported {
-		t.Errorf(
-			testutil.ErrorMismatch,
-			types.UnlockStatusNotSupported,
-			conf.Status,
-		)
-	}
-}
-
-func TestConf_EmptyStatus(t *testing.T) {
-	t.Parallel()
-
-	_, err := unlockconnector.Conf(unlockconnector.ConfInput{Status: ""})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "empty status")
-	}
-
-	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(testutil.ErrorWantContains, err, errStatus)
-	}
-}
-
-func TestConf_InvalidStatus_Unknown(t *testing.T) {
-	t.Parallel()
-
-	_, err := unlockconnector.Conf(unlockconnector.ConfInput{Status: "Unknown"})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "unknown status")
-	}
-
-	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(testutil.ErrorWantContains, err, errStatus)
-	}
-}
-
-func TestConf_InvalidStatus_Lowercase(t *testing.T) {
-	t.Parallel()
-
-	_, err := unlockconnector.Conf(unlockconnector.ConfInput{
-		Status: "unlocked",
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "lowercase status")
-	}
-
-	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(testutil.ErrorWantContains, err, errStatus)
-	}
-}
-
-func TestConf_InvalidStatus_Accepted(t *testing.T) {
-	t.Parallel()
-
-	_, err := unlockconnector.Conf(unlockconnector.ConfInput{
-		Status: "Accepted",
-	})
-	if err == nil {
-		t.Errorf(
-			testutil.ErrorWantNil,
-			"Accepted (invalid for UnlockConnector)",
-		)
-	}
-
-	if !strings.Contains(err.Error(), errStatus) {
-		t.Errorf(testutil.ErrorWantContains, err, errStatus)
-	}
+	testutil.AssertFields(t, err, types.ErrInvalidValue, "status")
 }

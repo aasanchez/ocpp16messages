@@ -4,43 +4,35 @@ import (
 	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/changeconfiguration"
+	types "github.com/aasanchez/ocpp16types"
 )
 
-const (
-	keyLabel   = "Key:"
-	valueLabel = "Value:"
-)
-
-// ExampleReq demonstrates creating a valid ChangeConfiguration.req message
-// to change the HeartbeatInterval configuration.
-func ExampleReq() {
-	req, err := changeconfiguration.Req(changeconfiguration.ReqInput{
-		Key:   "HeartbeatInterval",
-		Value: "900",
-	})
+// ExampleNewReq builds a ChangeConfiguration.req message. Build key and
+// value with the constructors of ocpp16types: they check the rules of
+// chapter 7, such as the 50-character limit of CiString50Type.
+func ExampleNewReq() {
+	key, err := types.NewCiString50Type("HeartbeatInterval")
 	if err != nil {
 		fmt.Println(err)
 
 		return
 	}
 
-	fmt.Println(keyLabel, req.Key.Value())
-	fmt.Println(valueLabel, req.Value.Value())
-	// Output:
-	// Key: HeartbeatInterval
-	// Value: 900
-}
-
-// ExampleReq_keyTooLong demonstrates the error returned when
-// the key exceeds 50 characters.
-func ExampleReq_keyTooLong() {
-	_, err := changeconfiguration.Req(changeconfiguration.ReqInput{
-		Key:   "ThisKeyIsWayTooLongAndExceedsTheFiftyCharacterLimit",
-		Value: "900",
-	})
+	value, err := types.NewCiString500Type("300")
 	if err != nil {
-		fmt.Println("Error: key too long")
+		fmt.Println(err)
+
+		return
 	}
+
+	req := changeconfiguration.NewReq(changeconfiguration.ReqFields{
+		Key:   key,
+		Value: value,
+	})
+
+	fmt.Println("key:", req.Key())
+	fmt.Println("value:", req.Value())
 	// Output:
-	// Error: key too long
+	// key: HeartbeatInterval
+	// value: 300
 }

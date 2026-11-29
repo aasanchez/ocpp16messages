@@ -1,218 +1,159 @@
 package remotestarttransaction_test
 
 import (
-	"errors"
-	"strings"
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	rst "github.com/aasanchez/ocpp16messages/remotestarttransaction"
+	"github.com/aasanchez/ocpp16messages/remotestarttransaction"
 	types "github.com/aasanchez/ocpp16types"
 )
 
 const (
-	testValidIdTag        = "RFID-TAG-12345"
-	testConnectorIdOne    = 1
-	testConnectorIdZero   = 0
-	testConnectorIdMax    = 2147483647
-	testConnectorIdOver   = 2147483648
-	testConnectorIdNeg    = -1
-	errIdTag              = "idTag"
-	errConnectorId        = "connectorId"
-	errExceedsMaxLength   = "maximum length of"
-	errNonPrintableASCII  = "only printable ASCII allowed"
-	fieldNameConnectorId  = "ConnectorId"
-	wantConnectorIdNilMsg = "ConnectorId should be nil"
+	testIdTag        = "RFID-ABC123"
+	testConnectorId  = 1
+	testChanged      = 2
+	testProfileId    = 100
+	testLimit        = 32.0
+	purposeTx        = "TxProfile"
+	purposeTxDefault = "TxDefaultProfile"
+	fieldConnectorId = "connectorId"
+	fieldPurposeOfTx = "chargingProfile.chargingProfilePurpose"
+	invalidConnector = 0
+	firstError       = 0
 )
 
-func TestReq_Valid_IdTagOnly(t *testing.T) {
+func profile(purpose string) types.ChargingProfile {
+	return testutil.ChargingProfile(testutil.ChargingProfileInput{
+		ChargingProfileId:      testProfileId,
+		TransactionId:          nil,
+		StackLevel:             0,
+		ChargingProfilePurpose: purpose,
+		ChargingProfileKind:    "Relative",
+		RecurrencyKind:         nil,
+		ValidFrom:              nil,
+		ValidTo:                nil,
+		ChargingSchedule: testutil.ChargingScheduleInput{
+			Duration:         nil,
+			ChargingRateUnit: "A",
+			ChargingSchedulePeriod: []testutil.ChargingSchedulePeriodInput{
+				{StartPeriod: 0, Limit: testLimit, NumberPhases: nil},
+			},
+			MinChargingRate: nil,
+			StartSchedule:   nil,
+		},
+	})
+}
+
+// A change to a pointer the caller passed in, or to a pointer an accessor
+// returned, does not change the message.
+func TestNewReq(t *testing.T) {
 	t.Parallel()
 
-	req, err := rst.Req(rst.ReqInput{
-		IdTag:       testValidIdTag,
-		ConnectorId: nil,
-	})
+	connectorId := testutil.Integer(testConnectorId)
+	chargingProfile := profile(purposeTx)
+	fields := remotestarttransaction.ReqFields{
+		ConnectorId:     &connectorId,
+		IdTag:           testutil.IdToken(testIdTag),
+		ChargingProfile: &chargingProfile,
+	}
+
+	req, err := remotestarttransaction.NewReq(fields)
 	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
+		t.Fatalf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if req.IdTag.Value() != testValidIdTag {
-		t.Errorf(testutil.ErrorMismatch, testValidIdTag, req.IdTag.Value())
+	*fields.ConnectorId = testutil.Integer(testChanged)
+	*req.ConnectorId() = testutil.Integer(testChanged)
+	*fields.ChargingProfile = profile(purposeTxDefault)
+
+	if got := req.ConnectorId().Value(); got != testConnectorId {
+		t.Errorf(testutil.ErrorMismatchValue, testConnectorId, got)
 	}
 
-	if req.ConnectorId != nil {
-		t.Errorf(testutil.ErrorWantNonNil, wantConnectorIdNilMsg)
+	if got := req.IdTag().String(); got != testIdTag {
+		t.Errorf(testutil.ErrorMismatch, testIdTag, got)
+	}
+
+	purpose := req.ChargingProfile().ChargingProfilePurpose()
+	if purpose != types.ChargingProfilePurposeTypeTxProfile {
+		t.Errorf(testutil.ErrorMismatch, purposeTx, purpose)
 	}
 }
 
-func TestReq_Valid_WithConnectorId(t *testing.T) {
+func TestNewReq_Optional(t *testing.T) {
 	t.Parallel()
 
-	connectorId := testConnectorIdOne
-
-	req, err := rst.Req(rst.ReqInput{
-		IdTag:       testValidIdTag,
-		ConnectorId: &connectorId,
+	req, err := remotestarttransaction.NewReq(remotestarttransaction.ReqFields{
+		ConnectorId:     nil,
+		IdTag:           testutil.IdToken(testIdTag),
+		ChargingProfile: nil,
 	})
 	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
+		t.Fatalf(testutil.ErrorUnexpectedError, err)
 	}
 
-	if req.IdTag.Value() != testValidIdTag {
-		t.Errorf(testutil.ErrorMismatch, testValidIdTag, req.IdTag.Value())
-	}
-
-	if req.ConnectorId == nil {
-		t.Errorf(testutil.ErrorWantNonNil, fieldNameConnectorId)
-	}
-
-	if req.ConnectorId.Value() != int32(testConnectorIdOne) {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			int32(testConnectorIdOne),
-			req.ConnectorId.Value(),
-		)
+	if req.ConnectorId() != nil || req.ChargingProfile() != nil {
+		t.Errorf("NewReq() = %+v, want nil optional fields", req)
 	}
 }
 
 // Section 6.33: "connectorId SHALL be > 0".
-func TestReq_Invalid_ConnectorIdZero(t *testing.T) {
+func TestNewReq_ZeroConnectorId(t *testing.T) {
 	t.Parallel()
 
-	connectorId := testConnectorIdZero
+	connectorId := testutil.Integer(invalidConnector)
 
-	_, err := rst.Req(rst.ReqInput{
-		IdTag:       testValidIdTag,
-		ConnectorId: &connectorId,
+	_, err := remotestarttransaction.NewReq(remotestarttransaction.ReqFields{
+		ConnectorId:     &connectorId,
+		IdTag:           testutil.IdToken(testIdTag),
+		ChargingProfile: nil,
 	})
-	if !errors.Is(err, types.ErrInvalidValue) {
-		t.Errorf(testutil.ErrorWrapping, err, types.ErrInvalidValue)
-	}
+
+	testutil.AssertFields(t, err, types.ErrInvalidValue, fieldConnectorId)
 }
 
-func TestReq_Valid_ConnectorIdMax(t *testing.T) {
+// Section 6.33: "ChargingProfilePurpose MUST be set to TxProfile".
+func TestNewReq_ChargingProfilePurpose(t *testing.T) {
 	t.Parallel()
 
-	connectorId := testConnectorIdMax
+	chargingProfile := profile(purposeTxDefault)
 
-	req, err := rst.Req(rst.ReqInput{
-		IdTag:       testValidIdTag,
-		ConnectorId: &connectorId,
+	_, err := remotestarttransaction.NewReq(remotestarttransaction.ReqFields{
+		ConnectorId:     nil,
+		IdTag:           testutil.IdToken(testIdTag),
+		ChargingProfile: &chargingProfile,
 	})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
 
-	if req.ConnectorId == nil {
-		t.Errorf(testutil.ErrorWantNonNil, fieldNameConnectorId)
-	}
-
-	if req.ConnectorId.Value() != int32(testConnectorIdMax) {
-		t.Errorf(
-			testutil.ErrorMismatchValue,
-			int32(testConnectorIdMax),
-			req.ConnectorId.Value(),
-		)
-	}
+	testutil.AssertFields(t, err, types.ErrInvalidValue, fieldPurposeOfTx)
 }
 
-// An empty CiString is a valid value (sections 7.15 to 7.19 and errata
-// v4.0 items 3.58 to 3.62), so the message accepts it.
-func TestReq_EmptyIdTagAccepted(t *testing.T) {
+// A zero ChargingProfile reports the errors of NewChargingProfile only, not
+// the purpose rule as well.
+func TestNewReq_ZeroChargingProfile(t *testing.T) {
 	t.Parallel()
 
-	_, err := rst.Req(rst.ReqInput{IdTag: "", ConnectorId: nil})
-	if err != nil {
-		t.Errorf(testutil.ErrorUnexpectedError, err)
-	}
-}
+	connectorId := testutil.Integer(invalidConnector)
+	chargingProfile := types.ChargingProfile{}
 
-func TestReq_IdTagTooLong(t *testing.T) {
-	t.Parallel()
-
-	// 23 chars, max is 20
-	_, err := rst.Req(rst.ReqInput{
-		IdTag:       "RFID-ABC123456789012345",
-		ConnectorId: nil,
+	_, err := remotestarttransaction.NewReq(remotestarttransaction.ReqFields{
+		ConnectorId:     &connectorId,
+		IdTag:           testutil.IdToken(testIdTag),
+		ChargingProfile: &chargingProfile,
 	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "IdTag too long")
+
+	for _, validationErr := range types.ValidationErrors(err) {
+		if validationErr.Rule == "ChargingProfilePurpose MUST be set to "+
+			purposeTx {
+			t.Errorf("unexpected purpose rule error: %v", validationErr)
+		}
 	}
 
-	if !strings.Contains(err.Error(), errExceedsMaxLength) {
-		t.Errorf(testutil.ErrorWantContains, err, errExceedsMaxLength)
-	}
-}
-
-func TestReq_IdTagInvalidCharacters(t *testing.T) {
-	t.Parallel()
-
-	// Contains null byte
-	_, err := rst.Req(rst.ReqInput{IdTag: "RFID\x00ABC", ConnectorId: nil})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "non-printable chars in idTag")
+	if len(types.ValidationErrors(err)) < testChanged {
+		t.Fatalf(testutil.ErrorWantNil, "a zero ChargingProfile")
 	}
 
-	if !strings.Contains(err.Error(), errNonPrintableASCII) {
-		t.Errorf(testutil.ErrorWantContains, err, errNonPrintableASCII)
-	}
-}
-
-func TestReq_ConnectorIdNegative(t *testing.T) {
-	t.Parallel()
-
-	connectorId := testConnectorIdNeg
-
-	_, err := rst.Req(rst.ReqInput{
-		IdTag:       testValidIdTag,
-		ConnectorId: &connectorId,
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "negative connectorId")
-	}
-
-	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
-	}
-}
-
-func TestReq_ConnectorIdExceedsMax(t *testing.T) {
-	t.Parallel()
-
-	connectorId := testConnectorIdOver
-
-	_, err := rst.Req(rst.ReqInput{
-		IdTag:       testValidIdTag,
-		ConnectorId: &connectorId,
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "connectorId exceeds max")
-	}
-
-	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
-	}
-}
-
-func TestReq_MultipleErrors_InvalidIdTagAndConnectorId(t *testing.T) {
-	t.Parallel()
-
-	connectorId := testConnectorIdNeg
-
-	_, err := rst.Req(rst.ReqInput{
-		IdTag:       testutil.NonPrintable,
-		ConnectorId: &connectorId,
-	})
-	if err == nil {
-		t.Errorf(testutil.ErrorWantNil, "invalid idTag and connectorId")
-	}
-
-	// Should contain both errors
-	if !strings.Contains(err.Error(), errIdTag) {
-		t.Errorf(testutil.ErrorWantContains, err, errIdTag)
-	}
-
-	if !strings.Contains(err.Error(), errConnectorId) {
-		t.Errorf(testutil.ErrorWantContains, err, errConnectorId)
+	got := types.ValidationErrors(err)[firstError].Field
+	if got != fieldConnectorId {
+		t.Errorf(testutil.ErrorMismatch, fieldConnectorId, got)
 	}
 }

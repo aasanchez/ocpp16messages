@@ -1,34 +1,34 @@
 package remotestoptransaction
 
-import (
-	"fmt"
+import types "github.com/aasanchez/ocpp16types"
 
-	types "github.com/aasanchez/ocpp16types"
-)
-
-// ReqInput represents the raw input data for creating a
-// RemoteStopTransaction.req message.
-// The constructor Req validates all fields automatically.
-type ReqInput struct {
-	// Required: The identifier of the transaction to stop.
-	TransactionId int
-}
-
-// ReqMessage represents an OCPP 1.6 RemoteStopTransaction.req message.
-type ReqMessage struct {
+// ReqFields holds the fields of a RemoteStopTransaction.req message (section
+// 6.35). Build each field with its constructor in ocpp16types.
+type ReqFields struct {
+	// TransactionId is transactionId, integer, 1..1. Spec: "Required. The
+	// identifier of the transaction which Charge Point is requested to stop."
 	TransactionId types.Integer
 }
 
-// Req creates a RemoteStopTransaction.req message from the given input.
-// It validates all fields and returns an error if:
-//   - TransactionId is outside the signed 32-bit range
-func Req(input ReqInput) (ReqMessage, error) {
-	transactionId, err := types.NewInteger(input.TransactionId)
-	if err != nil {
-		return ReqMessage{}, fmt.Errorf("transactionId: %w", err)
-	}
+// Req is the OCPP 1.6 RemoteStopTransaction.req message, sent by the Central
+// System to the Charge Point.
+//
+// Fields: transactionId ([types.Integer], 1..1).
+//
+// Spec: OCPP 1.6 Edition 2, section 6.35 RemoteStopTransaction.req.
+type Req struct {
+	transactionId types.Integer
+}
 
-	return ReqMessage{
-		TransactionId: transactionId,
-	}, nil
+// NewReq returns the RemoteStopTransaction.req message with the given
+// fields. Section 6.35 gives transactionId the type integer with no other
+// rule, so NewReq returns no error.
+func NewReq(fields ReqFields) Req {
+	return Req{transactionId: fields.TransactionId}
+}
+
+// TransactionId returns transactionId (section 6.35): "The identifier of the
+// transaction which Charge Point is requested to stop."
+func (r Req) TransactionId() types.Integer {
+	return r.transactionId
 }

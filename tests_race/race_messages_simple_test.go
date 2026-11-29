@@ -7,48 +7,15 @@ import (
 	"testing"
 
 	cc "github.com/aasanchez/ocpp16messages/cancelreservation"
-	cac "github.com/aasanchez/ocpp16messages/changeavailability"
-	cconf "github.com/aasanchez/ocpp16messages/changeconfiguration"
-	clc "github.com/aasanchez/ocpp16messages/clearcache"
 	cpt "github.com/aasanchez/ocpp16messages/clearchargingprofile"
 	dsn "github.com/aasanchez/ocpp16messages/diagnosticsstatusnotification"
 	fn "github.com/aasanchez/ocpp16messages/firmwarestatusnotification"
 	gllv "github.com/aasanchez/ocpp16messages/getlocallistversion"
-	rstt "github.com/aasanchez/ocpp16messages/remotestarttransaction"
-	rstp "github.com/aasanchez/ocpp16messages/remotestoptransaction"
 	rn "github.com/aasanchez/ocpp16messages/reservenow"
-	rst "github.com/aasanchez/ocpp16messages/reset"
 	tm "github.com/aasanchez/ocpp16messages/triggermessage"
-	uc "github.com/aasanchez/ocpp16messages/unlockconnector"
 	uf "github.com/aasanchez/ocpp16messages/updatefirmware"
 	types "github.com/aasanchez/ocpp16types"
 )
-
-func TestRace_ClearCacheReq(t *testing.T) {
-	t.Parallel()
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := clc.Req(clc.ReqInput{})
-		if err != nil {
-			return fmt.Errorf("clearcache.Req: %w", err)
-		}
-		return nil
-	})
-}
-
-func TestRace_ClearCacheConf(t *testing.T) {
-	t.Parallel()
-
-	input := clc.ConfInput{Status: types.ClearCacheStatusAccepted.String()}
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := clc.Conf(input)
-		if err != nil {
-			return fmt.Errorf("clearcache.Conf: %w", err)
-		}
-		return nil
-	})
-}
 
 func TestRace_CancelReservationReq(t *testing.T) {
 	t.Parallel()
@@ -73,34 +40,6 @@ func TestRace_CancelReservationConf(t *testing.T) {
 		_, err := cc.Conf(input)
 		if err != nil {
 			return fmt.Errorf("cancelreservation.Conf: %w", err)
-		}
-		return nil
-	})
-}
-
-func TestRace_RemoteStopTransactionReq(t *testing.T) {
-	t.Parallel()
-
-	input := rstp.ReqInput{TransactionId: 1}
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := rstp.Req(input)
-		if err != nil {
-			return fmt.Errorf("remotestoptransaction.Req: %w", err)
-		}
-		return nil
-	})
-}
-
-func TestRace_RemoteStopTransactionConf(t *testing.T) {
-	t.Parallel()
-
-	input := rstp.ConfInput{Status: "Accepted"}
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := rstp.Conf(input)
-		if err != nil {
-			return fmt.Errorf("remotestoptransaction.Conf: %w", err)
 		}
 		return nil
 	})
@@ -184,34 +123,6 @@ func TestRace_FirmwareStatusNotificationConf(t *testing.T) {
 	})
 }
 
-func TestRace_UnlockConnectorReq(t *testing.T) {
-	t.Parallel()
-
-	input := uc.ReqInput{ConnectorId: 1}
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := uc.Req(input)
-		if err != nil {
-			return fmt.Errorf("unlockconnector.Req: %w", err)
-		}
-		return nil
-	})
-}
-
-func TestRace_UnlockConnectorConf(t *testing.T) {
-	t.Parallel()
-
-	input := uc.ConfInput{Status: "Unlocked"}
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := uc.Conf(input)
-		if err != nil {
-			return fmt.Errorf("unlockconnector.Conf: %w", err)
-		}
-		return nil
-	})
-}
-
 func TestRace_UpdateFirmwareConf(t *testing.T) {
 	t.Parallel()
 
@@ -219,34 +130,6 @@ func TestRace_UpdateFirmwareConf(t *testing.T) {
 		_, err := uf.Conf(uf.ConfInput{})
 		if err != nil {
 			return fmt.Errorf("updatefirmware.Conf: %w", err)
-		}
-		return nil
-	})
-}
-
-func TestRace_ResetReq(t *testing.T) {
-	t.Parallel()
-
-	input := rst.ReqInput{Type: "Soft"}
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := rst.Req(input)
-		if err != nil {
-			return fmt.Errorf("reset.Req: %w", err)
-		}
-		return nil
-	})
-}
-
-func TestRace_ResetConf(t *testing.T) {
-	t.Parallel()
-
-	input := rst.ConfInput{Status: "Accepted"}
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := rst.Conf(input)
-		if err != nil {
-			return fmt.Errorf("reset.Conf: %w", err)
 		}
 		return nil
 	})
@@ -289,76 +172,6 @@ func TestRace_ReserveNowConf(t *testing.T) {
 		_, err := rn.Conf(input)
 		if err != nil {
 			return fmt.Errorf("reservenow.Conf: %w", err)
-		}
-		return nil
-	})
-}
-
-func TestRace_ChangeAvailabilityReq(t *testing.T) {
-	t.Parallel()
-
-	input := cac.ReqInput{ConnectorId: 0, Type: "Operative"}
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := cac.Req(input)
-		if err != nil {
-			return fmt.Errorf("changeavailability.Req: %w", err)
-		}
-		return nil
-	})
-}
-
-func TestRace_ChangeAvailabilityConf(t *testing.T) {
-	t.Parallel()
-
-	input := cac.ConfInput{Status: "Accepted"}
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := cac.Conf(input)
-		if err != nil {
-			return fmt.Errorf("changeavailability.Conf: %w", err)
-		}
-		return nil
-	})
-}
-
-func TestRace_ChangeConfigurationReq(t *testing.T) {
-	t.Parallel()
-
-	input := cconf.ReqInput{Key: "HeartbeatInterval", Value: "60"}
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := cconf.Req(input)
-		if err != nil {
-			return fmt.Errorf("changeconfiguration.Req: %w", err)
-		}
-		return nil
-	})
-}
-
-func TestRace_ChangeConfigurationConf(t *testing.T) {
-	t.Parallel()
-
-	input := cconf.ConfInput{Status: "Accepted"}
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := cconf.Conf(input)
-		if err != nil {
-			return fmt.Errorf("changeconfiguration.Conf: %w", err)
-		}
-		return nil
-	})
-}
-
-func TestRace_RemoteStartTransactionConf(t *testing.T) {
-	t.Parallel()
-
-	input := rstt.ConfInput{Status: "Accepted"}
-
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_, err := rstt.Conf(input)
-		if err != nil {
-			return fmt.Errorf("remotestarttransaction.Conf: %w", err)
 		}
 		return nil
 	})

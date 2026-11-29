@@ -1,54 +1,53 @@
 package unlockconnector
 
 import (
-	"fmt"
-
 	"github.com/aasanchez/ocpp16messages/internal/check"
 	types "github.com/aasanchez/ocpp16types"
 )
 
-// Rules of chapter 6 that this file checks.
 const (
 	// sectionReq is the section of UnlockConnector.req in OCPP 1.6.
 	sectionReq = "6.53"
-	// ruleConnectorId is the spec text of the connectorId rule in section
-	// 6.53.
+	// ruleConnectorId is the spec rule of connectorId (section 6.53).
 	ruleConnectorId = "integer connectorId > 0"
 )
 
-// ReqInput represents the raw input data for creating an UnlockConnector.req
-// message. The constructor Req validates all fields automatically.
-type ReqInput struct {
-	// Required: The identifier of the connector to unlock. Must be > 0.
-	ConnectorId int
-}
-
-// ReqMessage represents an OCPP 1.6 UnlockConnector.req message.
-type ReqMessage struct {
+// ReqFields holds the fields of an UnlockConnector.req message (section
+// 6.53). Build each field with its constructor in ocpp16types.
+type ReqFields struct {
+	// ConnectorId is connectorId, integer connectorId > 0, 1..1. Spec:
+	// "Required. This contains the identifier of the connector to be
+	// unlocked."
 	ConnectorId types.Integer
 }
 
-// Req creates an UnlockConnector.req message from the given input.
-// It validates all fields and returns an error if:
-//   - ConnectorId is outside the signed 32-bit range
-//   - ConnectorId is 0 or negative (section 6.53: "integer connectorId > 0")
+// Req is the OCPP 1.6 UnlockConnector.req message, sent by the Central
+// System to the Charge Point.
 //
-// Note: ConnectorId must be > 0 because connector 0 refers to the Charge Point
-// itself, not a physical connector.
-func Req(input ReqInput) (ReqMessage, error) {
-	connectorId, err := types.NewInteger(input.ConnectorId)
-	if err != nil {
-		return ReqMessage{}, fmt.Errorf("connectorId: %w", err)
-	}
+// Fields: connectorId ([types.Integer], 1..1).
+//
+// Spec: OCPP 1.6 Edition 2, section 6.53 UnlockConnector.req.
+type Req struct {
+	connectorId types.Integer
+}
 
-	err = check.AboveZero(
-		"connectorId", connectorId, ruleConnectorId, sectionReq,
+// NewReq returns the UnlockConnector.req message with the given fields, or a
+// [*types.ValidationError] for the Field "connectorId" that wraps
+// [types.ErrInvalidValue] if connectorId is 0 or less (rule "integer
+// connectorId > 0").
+func NewReq(fields ReqFields) (Req, error) {
+	err := check.AboveZero(
+		"connectorId", fields.ConnectorId, ruleConnectorId, sectionReq,
 	)
 	if err != nil {
-		return ReqMessage{}, err
+		return Req{}, err
 	}
 
-	return ReqMessage{
-		ConnectorId: connectorId,
-	}, nil
+	return Req{connectorId: fields.ConnectorId}, nil
+}
+
+// ConnectorId returns connectorId (section 6.53): "This contains the
+// identifier of the connector to be unlocked."
+func (r Req) ConnectorId() types.Integer {
+	return r.connectorId
 }

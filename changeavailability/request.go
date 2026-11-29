@@ -2,74 +2,77 @@ package changeavailability
 
 import (
 	"errors"
-	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/internal/check"
 	types "github.com/aasanchez/ocpp16types"
 )
 
-// Rules of chapter 6 that this file checks.
 const (
 	// sectionReq is the section of ChangeAvailability.req in OCPP 1.6.
 	sectionReq = "6.7"
-	// ruleConnectorId is the spec text of the connectorId rule in section
-	// 6.7.
+	// ruleConnectorId is the spec rule of connectorId (section 6.7).
 	ruleConnectorId = "integer connectorId >= 0"
 )
 
-// ReqInput represents the raw input data for creating a ChangeAvailability.req
-// message. The constructor Req validates all fields automatically.
-type ReqInput struct {
-	ConnectorId int    // Required: Connector ID (0 = entire Charge Point)
-	Type        string // Required: "Inoperative" or "Operative"
-}
-
-// ReqMessage represents an OCPP 1.6 ChangeAvailability.req message.
-type ReqMessage struct {
+// ReqFields holds the fields of a ChangeAvailability.req message (section
+// 6.7). Build each field with its constructor in ocpp16types.
+type ReqFields struct {
+	// ConnectorId is connectorId, integer connectorId >= 0, 1..1. Spec:
+	// "Required. The id of the connector for which availability needs to
+	// change. Id '0' (zero) is used if the availability of the Charge Point
+	// and all its connectors needs to change."
 	ConnectorId types.Integer
-	Type        types.AvailabilityType
+	// Type is type, AvailabilityType, 1..1. Spec: "Required. This contains
+	// the type of availability change that the Charge Point should perform."
+	Type types.AvailabilityType
 }
 
-// Req creates a ChangeAvailability.req message from the given input.
-// It validates all fields and accumulates all errors, returning them together.
-// Returns an error if:
-//   - ConnectorId is outside the signed 32-bit range
-//   - ConnectorId is negative (section 6.7: "integer connectorId >= 0")
-//   - Type is not a valid AvailabilityType value
-func Req(input ReqInput) (ReqMessage, error) {
-	var errs []error
+// Req is the OCPP 1.6 ChangeAvailability.req message, sent by the Central
+// System to the Charge Point.
+//
+// Fields: connectorId ([types.Integer], 1..1) and type
+// ([types.AvailabilityType], 1..1).
+//
+// Spec: OCPP 1.6 Edition 2, section 6.7 ChangeAvailability.req.
+type Req struct {
+	connectorId      types.Integer
+	availabilityType types.AvailabilityType
+}
 
-	connectorId, errs := validateConnectorId(input.ConnectorId, errs)
-
-	availabilityType := types.AvailabilityType(input.Type)
-	if !availabilityType.IsValid() {
-		errs = append(errs, fmt.Errorf("type: %w", types.ErrInvalidValue))
+// NewReq returns the ChangeAvailability.req message with the given fields.
+// It returns an error, a join of [*types.ValidationError] values, if:
+//   - connectorId is less than 0 (rule "integer connectorId >= 0"). The
+//     error wraps [types.ErrInvalidValue].
+//   - type is empty (the error wraps [types.ErrEmptyValue]) or not a value
+//     of AvailabilityType (the error wraps [types.ErrInvalidValue]).
+func NewReq(fields ReqFields) (Req, error) {
+	err := errors.Join(
+		check.AtLeastZero(
+			"connectorId", fields.ConnectorId, ruleConnectorId, sectionReq,
+		),
+		check.RequiredEnum(
+			"type", "AvailabilityType", fields.Type, sectionReq, "7.4",
+		),
+	)
+	if err != nil {
+		return Req{}, err
 	}
 
-	if errs != nil {
-		return ReqMessage{}, errors.Join(errs...)
-	}
-
-	return ReqMessage{
-		ConnectorId: connectorId,
-		Type:        availabilityType,
+	return Req{
+		connectorId:      fields.ConnectorId,
+		availabilityType: fields.Type,
 	}, nil
 }
 
-// validateConnectorId checks the connectorId field: an integer in the signed
-// 32-bit range, and the chapter 6 rule "integer connectorId >= 0".
-func validateConnectorId(value int, errs []error) (types.Integer, []error) {
-	connectorId, err := types.NewInteger(value)
-	if err != nil {
-		return types.Integer{}, append(errs, fmt.Errorf("connectorId: %w", err))
-	}
+// ConnectorId returns connectorId (section 6.7): "The id of the connector
+// for which availability needs to change. Id '0' (zero) is used if the
+// availability of the Charge Point and all its connectors needs to change."
+func (r Req) ConnectorId() types.Integer {
+	return r.connectorId
+}
 
-	err = check.AtLeastZero(
-		"connectorId", connectorId, ruleConnectorId, sectionReq,
-	)
-	if err != nil {
-		return types.Integer{}, append(errs, err)
-	}
-
-	return connectorId, errs
+// Type returns type (section 6.7): "This contains the type of availability
+// change that the Charge Point should perform."
+func (r Req) Type() types.AvailabilityType {
+	return r.availabilityType
 }

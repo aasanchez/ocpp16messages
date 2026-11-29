@@ -1,34 +1,49 @@
 package changeavailability
 
 import (
-	"fmt"
-
+	"github.com/aasanchez/ocpp16messages/internal/check"
 	types "github.com/aasanchez/ocpp16types"
 )
 
-// ConfInput represents the raw input data for creating a
-// ChangeAvailability.conf message.
-// The constructor Conf validates all fields automatically.
-type ConfInput struct {
-	// Required: AvailabilityStatus value
-	// ("Accepted", "Rejected", or "Scheduled")
-	Status string
-}
+// sectionConf is the section of ChangeAvailability.conf in OCPP 1.6.
+const sectionConf = "6.8"
 
-// ConfMessage represents an OCPP 1.6 ChangeAvailability.conf message.
-type ConfMessage struct {
+// ConfFields holds the fields of a ChangeAvailability.conf message (section
+// 6.8).
+type ConfFields struct {
+	// Status is status, AvailabilityStatus, 1..1. Spec: "Required. This
+	// indicates whether the Charge Point is able to perform the availability
+	// change."
 	Status types.AvailabilityStatus
 }
 
-// Conf creates a ChangeAvailability.conf message from the given input.
-// It validates all fields and returns an error if:
-//   - Status is not a valid AvailabilityStatus value
-func Conf(input ConfInput) (ConfMessage, error) {
-	status := types.AvailabilityStatus(input.Status)
+// Conf is the OCPP 1.6 ChangeAvailability.conf message, sent by the Charge
+// Point to the Central System in response to a ChangeAvailability.req message.
+//
+// Fields: status ([types.AvailabilityStatus], 1..1).
+//
+// Spec: OCPP 1.6 Edition 2, section 6.8 ChangeAvailability.conf.
+type Conf struct {
+	status types.AvailabilityStatus
+}
 
-	if !status.IsValid() {
-		return ConfMessage{}, fmt.Errorf("status: %w", types.ErrInvalidValue)
+// NewConf returns the ChangeAvailability.conf message with the given fields,
+// or a [*types.ValidationError] for the Field "status" if status is empty (it
+// wraps [types.ErrEmptyValue]) or not a value of AvailabilityStatus (it wraps
+// [types.ErrInvalidValue]).
+func NewConf(fields ConfFields) (Conf, error) {
+	err := check.RequiredEnum(
+		"status", "AvailabilityStatus", fields.Status, sectionConf, "7.3",
+	)
+	if err != nil {
+		return Conf{}, err
 	}
 
-	return ConfMessage{Status: status}, nil
+	return Conf{status: fields.Status}, nil
+}
+
+// Status returns status (section 6.8): "This indicates whether the Charge
+// Point is able to perform the availability change."
+func (c Conf) Status() types.AvailabilityStatus {
+	return c.status
 }

@@ -25,4 +25,16 @@
 // by a [KeyName]MaxLength configuration key indicating the maximum number
 // of items allowed. If not present, a safe default of one (1) item SHOULD
 // be assumed.
+//
+// # Messages
+//
+// Each message is an immutable value: its fields are unexported, and each
+// field has an accessor with the spec name. An optional field is a pointer,
+// and nil means that the message does not have the field. The constructors
+// copy pointers and slices, and the accessors return copies.
+//
+// Build ChangeConfiguration.req with [NewReq] and [ReqFields]. Section 6.9
+// adds no rule to key and value, so NewReq returns no error. Build
+// ChangeConfiguration.conf with [NewConf] and [ConfFields]. NewConf returns an
+// error if status is not a value of ConfigurationStatus (section 7.22).
 package changeconfiguration

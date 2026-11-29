@@ -1,76 +1,55 @@
 package getconfiguration
 
 import (
-	"errors"
-	"fmt"
-
+	"github.com/aasanchez/ocpp16messages/internal/clone"
 	types "github.com/aasanchez/ocpp16types"
 )
 
-// ConfInput represents the raw input data for creating a GetConfiguration.conf
-// message. The constructor Conf validates all fields automatically.
-type ConfInput struct {
-	// Optional: List of known configuration keys with their values. Build
-	// each entry with types.NewKeyValue.
+// ConfFields holds the fields of a GetConfiguration.conf message (section
+// 6.24). Build each field with its constructor in ocpp16types.
+type ConfFields struct {
+	// ConfigurationKey is configurationKey, KeyValue, 0..*. Spec: "Optional.
+	// List of requested or known keys"
 	ConfigurationKey []types.KeyValue
-	// Optional: List of requested keys that are unknown to the Charge Point
-	UnknownKey []string
+	// UnknownKey is unknownKey, CiString50Type, 0..*. Spec: "Optional.
+	// Requested keys that are unknown"
+	UnknownKey []types.CiString50Type
 }
 
-// ConfMessage represents an OCPP 1.6 GetConfiguration.conf message.
-type ConfMessage struct {
-	ConfigurationKey []types.KeyValue
-	UnknownKey       []types.CiString50Type
+// Conf is the OCPP 1.6 GetConfiguration.conf message, sent by the Charge
+// Point to the Central System in response to a GetConfiguration.req
+// message.
+//
+// Fields: configurationKey ([types.KeyValue], 0..*) and unknownKey
+// ([types.CiString50Type], 0..*).
+//
+// Spec: OCPP 1.6 Edition 2, section 6.24 GetConfiguration.conf.
+type Conf struct {
+	configurationKey []types.KeyValue
+	unknownKey       []types.CiString50Type
 }
 
-// Conf creates a GetConfiguration.conf message from the given input.
-// It validates all fields and accumulates all errors, returning them together.
-// Returns an error if:
-//   - Any UnknownKey exceeds 50 characters or contains characters that are
-//     not printable ASCII
-func Conf(input ConfInput) (ConfMessage, error) {
-	configKeys := copyConfigurationKeys(input.ConfigurationKey)
-
-	unknownKeys, errs := confValidateUnknownKeys(input.UnknownKey)
-
-	if len(errs) > errCountZero {
-		return ConfMessage{}, errors.Join(errs...)
+// NewConf returns the GetConfiguration.conf message with the given fields.
+// Section 6.24 adds no rule to the rules of KeyValue and CiString50Type
+// (sections 7.29 and 7.17), so NewConf returns no error. NewConf copies both
+// lists: a nil list stays nil, and an empty list stays empty.
+func NewConf(fields ConfFields) Conf {
+	return Conf{
+		configurationKey: clone.Slice(fields.ConfigurationKey),
+		unknownKey:       clone.Slice(fields.UnknownKey),
 	}
-
-	return ConfMessage{
-		ConfigurationKey: configKeys,
-		UnknownKey:       unknownKeys,
-	}, nil
 }
 
-// copyConfigurationKeys returns a copy of the optional configuration keys
-// list, so a later change to the input slice does not change the message.
-func copyConfigurationKeys(keys []types.KeyValue) []types.KeyValue {
-	if len(keys) == errCountZero {
-		return nil
-	}
-
-	return append([]types.KeyValue(nil), keys...)
+// ConfigurationKey returns a copy of configurationKey (section 6.24): "List
+// of requested or known keys" A change to the returned slice does not change
+// the message.
+func (c Conf) ConfigurationKey() []types.KeyValue {
+	return clone.Slice(c.configurationKey)
 }
 
-// confValidateUnknownKeys validates the optional unknown keys list.
-func confValidateUnknownKeys(keys []string) ([]types.CiString50Type, []error) {
-	if len(keys) == errCountZero {
-		return nil, nil
-	}
-
-	var errs []error
-
-	var validKeys []types.CiString50Type
-
-	for i, keyStr := range keys {
-		key, err := types.NewCiString50Type(keyStr)
-		if err != nil {
-			errs = append(errs, fmt.Errorf("unknownKey[%d]: %w", i, err))
-		} else {
-			validKeys = append(validKeys, key)
-		}
-	}
-
-	return validKeys, errs
+// UnknownKey returns a copy of unknownKey (section 6.24): "Requested keys
+// that are unknown" A change to the returned slice does not change the
+// message.
+func (c Conf) UnknownKey() []types.CiString50Type {
+	return clone.Slice(c.unknownKey)
 }

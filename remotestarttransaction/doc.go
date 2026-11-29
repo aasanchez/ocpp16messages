@@ -32,4 +32,18 @@
 //     connector. A Charge Point MAY reject requests without a connectorId.
 //   - ChargingProfile: Optional. If provided and supported, SHALL be applied
 //     with purpose set to TxProfile. Unsupported profiles SHOULD be ignored.
+//
+// # Messages
+//
+// Each message is an immutable value: its fields are unexported, and each
+// field has an accessor with the spec name. An optional field is a pointer,
+// and nil means that the message does not have the field. The constructors
+// copy pointers and slices, and the accessors return copies.
+//
+// Build RemoteStartTransaction.req with [NewReq] and [ReqFields]. NewReq
+// returns an error if connectorId is present and not more than 0, or if
+// chargingProfile is present and its chargingProfilePurpose is not TxProfile
+// (section 6.33). Build RemoteStartTransaction.conf with [NewConf] and
+// [ConfFields]. NewConf returns an error if status is not a value of
+// RemoteStartStopStatus (section 7.39).
 package remotestarttransaction

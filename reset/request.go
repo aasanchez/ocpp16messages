@@ -1,32 +1,47 @@
 package reset
 
 import (
-	"fmt"
-
+	"github.com/aasanchez/ocpp16messages/internal/check"
 	types "github.com/aasanchez/ocpp16types"
 )
 
-// ReqInput represents the raw input data for creating a Reset.req message.
-// The constructor Req validates all fields automatically.
-type ReqInput struct {
-	// Required: The type of reset to perform ("Hard" or "Soft")
-	Type string
-}
+// sectionReq is the section of Reset.req in OCPP 1.6.
+const sectionReq = "6.39"
 
-// ReqMessage represents an OCPP 1.6 Reset.req message.
-type ReqMessage struct {
+// ReqFields holds the fields of a Reset.req message (section 6.39).
+type ReqFields struct {
+	// Type is type, ResetType, 1..1. Spec: "Required. This contains the type
+	// of reset that the Charge Point should perform."
 	Type types.ResetType
 }
 
-// Req creates a Reset.req message from the given input.
-// It validates all fields and returns an error if:
-//   - Type is not a valid ResetType value
-func Req(input ReqInput) (ReqMessage, error) {
-	resetType := types.ResetType(input.Type)
+// Req is the OCPP 1.6 Reset.req message, sent by the Central System to the
+// Charge Point.
+//
+// Fields: type ([types.ResetType], 1..1).
+//
+// Spec: OCPP 1.6 Edition 2, section 6.39 Reset.req.
+type Req struct {
+	resetType types.ResetType
+}
 
-	if !resetType.IsValid() {
-		return ReqMessage{}, fmt.Errorf("type: %w", types.ErrInvalidValue)
+// NewReq returns the Reset.req message with the given fields, or a
+// [*types.ValidationError] for the Field "type" if type is empty (it wraps
+// [types.ErrEmptyValue]) or not a value of ResetType (it wraps
+// [types.ErrInvalidValue]).
+func NewReq(fields ReqFields) (Req, error) {
+	err := check.RequiredEnum(
+		"type", "ResetType", fields.Type, sectionReq, "7.42",
+	)
+	if err != nil {
+		return Req{}, err
 	}
 
-	return ReqMessage{Type: resetType}, nil
+	return Req{resetType: fields.Type}, nil
+}
+
+// Type returns type (section 6.39): "This contains the type of reset that the
+// Charge Point should perform."
+func (r Req) Type() types.ResetType {
+	return r.resetType
 }

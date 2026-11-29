@@ -43,9 +43,11 @@ release that breaks the v1.0.3 API.
   `types.ErrEmptyValue` or `types.ErrInvalidValue`, and
   `types.ValidationErrors` to read the field path of each error, for example
   `idTagInfo.status`.
-- The messages of the Core profile sent by the Charge Point (Authorize,
-  BootNotification, DataTransfer, Heartbeat, MeterValues, StartTransaction,
-  StatusNotification and StopTransaction) have a new API:
+- The 16 messages of the Core profile (Authorize, BootNotification,
+  ChangeAvailability, ChangeConfiguration, ClearCache, DataTransfer,
+  GetConfiguration, Heartbeat, MeterValues, RemoteStartTransaction,
+  RemoteStopTransaction, Reset, StartTransaction, StatusNotification,
+  StopTransaction and UnlockConnector) have a new API:
   - `Req(ReqInput)` and `Conf(ConfInput)` are replaced by `NewReq(ReqFields)`
     and `NewConf(ConfFields)`. The types `ReqMessage` and `ConfMessage` are
     replaced by `Req` and `Conf`.
@@ -56,13 +58,23 @@ release that breaks the v1.0.3 API.
     slices, and the accessors return copies.
   - A constructor returns an error only when chapter 6 gives the message a
     rule to check. `authorize.NewReq`, `bootnotification.NewReq`,
-    `datatransfer.NewReq` and `heartbeat.NewConf` return no error.
+    `changeconfiguration.NewReq`, `datatransfer.NewReq`,
+    `getconfiguration.NewReq`, `getconfiguration.NewConf`,
+    `heartbeat.NewConf` and `remotestoptransaction.NewReq` return no error.
   - A message without fields has a constructor without arguments:
-    `heartbeat.NewReq()`, `metervalues.NewConf()` and
+    `clearcache.NewReq()`, `heartbeat.NewReq()`, `metervalues.NewConf()` and
     `statusnotification.NewConf()`.
 
   Migrate: build each field with its constructor in `ocpp16types`, call
   `NewReq` or `NewConf`, and read the fields with the accessors.
+
+### Features
+
+- RemoteStartTransaction.req has the optional field `chargingProfile`
+  (section 6.33), which v1.0.3 did not have. `NewReq` checks the spec rule
+  "ChargingProfilePurpose MUST be set to TxProfile": another purpose returns
+  an error for the Field `chargingProfile.chargingProfilePurpose` that wraps
+  `types.ErrInvalidValue`.
 
 ### Bug Fixes
 
@@ -73,9 +85,9 @@ release that breaks the v1.0.3 API.
   TriggerMessage.req (6.51) and UnlockConnector.req (6.53).
 - The error paths of MeterValues.req and SendLocalList.req use the spec field
   names, for example `connectorId`, not `ConnectorId`.
-- The messages of the Charge Point Core profile check every rule of chapter
-  6: a required enumeration (BootNotification.conf, DataTransfer.conf and
-  StatusNotification.req `errorCode` and `status`), the optional
+- The messages of the Core profile check every rule of chapter 6: a
+  required enumeration (for example BootNotification.conf `status`,
+  StatusNotification.req `errorCode` and Reset.req `type`), the optional
   StopTransaction.req `reason`, a required list (MeterValues.req
   `meterValue`), and a class value that its `ocpp16types` constructor did not
   build, such as `types.IdTagInfo{}` or `types.MeterValue{}`. An empty
@@ -90,12 +102,13 @@ release that breaks the v1.0.3 API.
   removed. The types are tested in `ocpp16types`, and JSON belongs to the
   OCPP-J library.
 - Coverage counts only the library code, not `internal/testutil`.
-- The fuzz, race and benchmark suites of the eight Charge Point Core
-  messages are rewritten for the new API. The fuzz targets that only fuzzed
+- The fuzz, race and benchmark suites of the 16 Core profile messages are
+  rewritten for the new API. The fuzz targets that only fuzzed
   the rules of `ocpp16types` are removed; the new targets fuzz the rules of
   chapter 6. `tests_benchmark/bench_worstcase_test.go` is removed. The
-  StartTransaction.req benchmark of `analysis_benchmak` builds its fields
-  with the constructors of `ocpp16types`.
+  StartTransaction.req and GetConfiguration.req benchmarks of
+  `analysis_benchmak` build their fields with the constructors of
+  `ocpp16types`.
 
 ### Build System
 

@@ -151,9 +151,12 @@ The constructors copy the pointers and slices of the fields, and the
 accessors return copies, so a change by the caller does not change the
 message.
 
-This API is in the packages `authorize`, `bootnotification`, `datatransfer`,
-`heartbeat`, `metervalues`, `starttransaction`, `statusnotification` and
-`stoptransaction`. The other packages still use `Req()`/`Conf()` with
+This API is in the 16 packages of the Core profile: `authorize`,
+`bootnotification`, `changeavailability`, `changeconfiguration`,
+`clearcache`, `datatransfer`, `getconfiguration`, `heartbeat`,
+`metervalues`, `remotestarttransaction`, `remotestoptransaction`, `reset`,
+`starttransaction`, `statusnotification`, `stoptransaction` and
+`unlockconnector`. The other packages still use `Req()`/`Conf()` with
 `ReqInput`/`ConfInput` structs. They move to `NewReq`/`NewConf` before
 v1.1.0.
 
@@ -406,6 +409,7 @@ rules that chapter 6 states for a message field:
 | ChangeAvailability.req      | connectorId | integer connectorId >= 0 (6.7)   |
 | MeterValues.req             | connectorId | integer connectorId >= 0 (6.31)  |
 | RemoteStartTransaction.req  | connectorId | connectorId SHALL be > 0 (6.33)  |
+| RemoteStartTransaction.req  | chargingProfile | ChargingProfilePurpose MUST be set to TxProfile (6.33) |
 | ReserveNow.req              | connectorId | integer connectorId >= 0 (6.37)  |
 | StartTransaction.req        | connectorId | integer connectorId > 0 (6.45)   |
 | StatusNotification.req      | connectorId | integer connectorId >= 0 (6.47)  |

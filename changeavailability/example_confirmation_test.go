@@ -4,15 +4,14 @@ import (
 	"fmt"
 
 	"github.com/aasanchez/ocpp16messages/changeavailability"
+	types "github.com/aasanchez/ocpp16types"
 )
 
-const statusLabel = "Status:"
-
-// ExampleConf demonstrates creating a valid ChangeAvailability.conf message
-// with an Accepted status.
-func ExampleConf() {
-	conf, err := changeavailability.Conf(changeavailability.ConfInput{
-		Status: "Accepted",
+// ExampleNewConf builds a ChangeAvailability.conf message with status
+// Accepted.
+func ExampleNewConf() {
+	conf, err := changeavailability.NewConf(changeavailability.ConfFields{
+		Status: types.AvailabilityStatusAccepted,
 	})
 	if err != nil {
 		fmt.Println(err)
@@ -20,67 +19,22 @@ func ExampleConf() {
 		return
 	}
 
-	fmt.Println(statusLabel, conf.Status.String())
+	fmt.Println("status:", conf.Status())
 	// Output:
-	// Status: Accepted
+	// status: Accepted
 }
 
-// ExampleConf_rejected demonstrates creating a ChangeAvailability.conf message
-// with a Rejected status.
-func ExampleConf_rejected() {
-	conf, err := changeavailability.Conf(changeavailability.ConfInput{
-		Status: "Rejected",
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(statusLabel, conf.Status.String())
-	// Output:
-	// Status: Rejected
-}
-
-// ExampleConf_scheduled demonstrates creating a ChangeAvailability.conf message
-// with a Scheduled status (when a transaction is in progress).
-func ExampleConf_scheduled() {
-	conf, err := changeavailability.Conf(changeavailability.ConfInput{
-		Status: "Scheduled",
-	})
-	if err != nil {
-		fmt.Println(err)
-
-		return
-	}
-
-	fmt.Println(statusLabel, conf.Status.String())
-	// Output:
-	// Status: Scheduled
-}
-
-// ExampleConf_invalidStatus demonstrates the error returned when
-// an invalid status is provided.
-func ExampleConf_invalidStatus() {
-	_, err := changeavailability.Conf(changeavailability.ConfInput{
+// ExampleNewConf_invalidStatus shows the error for a status that is not a
+// value of AvailabilityStatus. Use [types.ParseAvailabilityStatus] to turn
+// text into an AvailabilityStatus.
+func ExampleNewConf_invalidStatus() {
+	_, err := changeavailability.NewConf(changeavailability.ConfFields{
 		Status: "Unknown",
 	})
-	if err != nil {
-		fmt.Println("Error: invalid status")
-	}
-	// Output:
-	// Error: invalid status
-}
 
-// ExampleConf_emptyStatus demonstrates the error returned when
-// an empty status is provided.
-func ExampleConf_emptyStatus() {
-	_, err := changeavailability.Conf(changeavailability.ConfInput{
-		Status: "",
-	})
-	if err != nil {
-		fmt.Println("Error: invalid status")
+	for _, validationErr := range types.ValidationErrors(err) {
+		fmt.Println(validationErr.Field, validationErr.Section)
 	}
 	// Output:
-	// Error: invalid status
+	// status 7.3
 }
