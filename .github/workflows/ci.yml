@@ -267,7 +267,6 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PR_TITLE: ${{ github.event.pull_request.title }}
           PUSH_BEFORE: ${{ github.event.before }}
           MODULE: github.com/aasanchez/ocpp16messages
         run: |
@@ -279,10 +278,8 @@ jobs:
           # latest tag is the last fallback.
           zero_sha="0000000000000000000000000000000000000000"
           base=""
-          title=""
           if [[ "${EVENT_NAME}" == "pull_request" ]]; then
             base="$(git merge-base "${PR_BASE_SHA}" HEAD)"
-            title="${PR_TITLE}"
           elif [[ -n "${PUSH_BEFORE}" && "${PUSH_BEFORE}" != "${zero_sha}" ]] \
             && git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
             base="${PUSH_BEFORE}"
@@ -321,16 +318,17 @@ jobs:
           fi
 
           # A change that declares itself breaking passes with a notice. It
-          # does so in the Conventional Commits form: "type!:" in the pull
-          # request title or in a commit subject, or a "BREAKING CHANGE:"
-          # footer in a commit message.
+          # does so in a commit message, in the Conventional Commits form:
+          # "type!:" in the subject or a "BREAKING CHANGE:" footer. The pull
+          # request title is not read, because editing it does not rerun
+          # this check.
           breaking_subject='^[a-z]+(\([^)]*\))?!: '
           declared=false
           while IFS= read -r subject; do
             if [[ "${subject}" =~ ${breaking_subject} ]]; then
               declared=true
             fi
-          done < <(printf '%s\n' "${title}"; git log --format='%s' "${base}..HEAD")
+          done < <(git log --format='%s' "${base}..HEAD")
           if git log --format='%B' "${base}..HEAD" | grep -q '^BREAKING CHANGE: '; then
             declared=true
           fi
