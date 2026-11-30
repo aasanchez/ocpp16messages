@@ -94,206 +94,29 @@ jobs:
       - name: Run example tests
         run: go test -mod=readonly -run '^Example' -v ./...
 
-  # lint:
-  #   name: Lint
-  #   if: github.event_name != 'pull_request'
-  #   runs-on: ubuntu-latest
-  #   permissions:
-  #     contents: read
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@v7.0.1
-  #
-  #     - name: Set up Go
-  #       uses: actions/setup-go@v7.1.0
-  #       with:
-  #         go-version: 1.26.1
-  #         cache: false
-  #
-  #     - name: Create reports directory
-  #       run: mkdir -p reports
-  #
-  #     - name: Install lint tools
-  #       run: |
-  #         go install honnef.co/go/tools/cmd/staticcheck@latest
-  #         go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.11.4
-  #
-  #     - name: Run lint
-  #       run: make lint
-  #
-  #     - name: Upload reports
-  #       if: always()
-  #       uses: actions/upload-artifact@v7.0.2
-  #       with:
-  #         name: lint-artifacts-${{ github.run_number }}
-  #         path: reports/**
-  #         if-no-files-found: ignore
-  #
-  # race:
-  #   name: Race detector
-  #   if: github.event_name != 'pull_request'
-  #   runs-on: ubuntu-latest
-  #   permissions:
-  #     contents: read
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@v7.0.1
-  #
-  #     - name: Set up Go
-  #       uses: actions/setup-go@v7.1.0
-  #       with:
-  #         go-version: 1.26.1
-  #         cache: false
-  #
-  #     - name: Run race detector
-  #       run: make test-race
-  #
-  # fuzz:
-  #   name: Fuzz tests
-  #   if: github.event_name != 'pull_request'
-  #   runs-on: ubuntu-latest
-  #   permissions:
-  #     contents: read
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@v7.0.1
-  #
-  #     - name: Set up Go
-  #       uses: actions/setup-go@v7.1.0
-  #       with:
-  #         go-version: 1.26.1
-  #         cache: false
-  #
-  #     - name: Run fuzz tests
-  #       run: FUZZPROCS=4 make test-fuzz
-  #
-  # bench:
-  #   name: Benchmarks
-  #   if: github.event_name != 'pull_request'
-  #   runs-on: ubuntu-latest
-  #   permissions:
-  #     contents: read
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@v7.0.1
-  #
-  #     - name: Set up Go
-  #       uses: actions/setup-go@v7.1.0
-  #       with:
-  #         go-version: 1.26.1
-  #         cache: false
-  #
-  #     - name: Run benchmarks
-  #       run: make test-bench
-  #
-  # govulncheck:
-  #   name: govulncheck + module verify
-  #   if: github.event_name != 'pull_request'
-  #   runs-on: ubuntu-latest
-  #   permissions:
-  #     contents: read
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@v7.0.1
-  #
-  #     - name: Set up Go
-  #       uses: actions/setup-go@v7.1.0
-  #       with:
-  #         go-version-file: go.mod
-  #         cache: false
-  #
-  #     - name: Download and verify modules
-  #       run: go mod download && go mod verify
-  #
-  #     - name: Install govulncheck
-  #       run: go install golang.org/x/vuln/cmd/govulncheck@latest
-  #
-  #     - name: Run govulncheck
-  #       run: govulncheck -test ./...
-  #
-  # analyze:
-  #   name: CodeQL analysis (Go)
-  #   if: github.event_name != 'pull_request'
-  #   runs-on: ubuntu-latest
-  #   permissions:
-  #     contents: read
-  #     security-events: write
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@v7.0.1
-  #
-  #     - name: Initialize CodeQL
-  #       uses: github/codeql-action/init@c10b8064de6f491fea524254123dbe5e09572f13 # v4.35.1
-  #       with:
-  #         languages: go
-  #
-  #     - name: Autobuild
-  #       uses: github/codeql-action/autobuild@c10b8064de6f491fea524254123dbe5e09572f13 # v4.35.1
-  #
-  #     - name: Run CodeQL analysis
-  #       uses: github/codeql-action/analyze@c10b8064de6f491fea524254123dbe5e09572f13 # v4.35.1
-  #       with:
-  #         category: "/language:go"
-  #
-  # scorecard:
-  #   name: OpenSSF Scorecard
-  #   if: github.event_name != 'pull_request'
-  #   runs-on: ubuntu-latest
-  #   permissions:
-  #     contents: read
-  #     security-events: write
-  #     id-token: write
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@v7.0.1
-  #       with:
-  #         persist-credentials: false
-  #
-  #     - name: Run scorecard
-  #       uses: ossf/scorecard-action@v2.4.3
-  #       with:
-  #         repo_token: ${{ secrets.SCORECARD_TOKEN || secrets.GITHUB_TOKEN }}
-  #         results_file: results.sarif
-  #         results_format: sarif
-  #         publish_results: true
-  #
-  #     - name: Upload SARIF artifact
-  #       if: always()
-  #       uses: actions/upload-artifact@v7.0.2
-  #       with:
-  #         name: scorecard-results-${{ github.run_number }}
-  #         path: results.sarif
-  #         retention-days: 5
-  #
-  #     - name: Upload SARIF to code scanning
-  #       uses: github/codeql-action/upload-sarif@c10b8064de6f491fea524254123dbe5e09572f13 # v4.35.1
-  #       with:
-  #         sarif_file: results.sarif
-  #
-  # goreportcard:
-  #   name: Go Report Card
-  #   if: github.event_name != 'pull_request'
-  #   runs-on: ubuntu-latest
-  #   permissions:
-  #     contents: read
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@v7.0.1
-  #       with:
-  #         persist-credentials: false
-  #
-  #     - name: Refresh Go Report Card
-  #       uses: creekorful/goreportcard-action@v1.0
-  #
-  # dependency-review:
-  #   name: Dependency review
-  #   runs-on: ubuntu-latest
-  #   permissions:
-  #     contents: read
-  #     pull-requests: read
-  #   steps:
-  #     - name: Checkout repository
-  #       uses: actions/checkout@v7.0.1
-  #
-  #     - name: Review dependencies
-  #       uses: actions/dependency-review-action@v4.9.0
+  # The race, fuzz and bench suites are too slow for every pull request.
+  # They run here, as in ocpp16types.
+  suites:
+    name: Race + Fuzz + Bench
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Run race detector
+        run: make test-race
+
+      - name: Run fuzzers (short)
+        run: FUZZPROCS=4 make test-fuzz
+
+      - name: Run benchmarks (smoke)
+        run: make test-bench

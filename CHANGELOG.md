@@ -8,6 +8,16 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### Build System
+
+- The Weekly workflow also runs the race, fuzz and benchmark suites, as in
+  `ocpp16types`. The commented-out jobs are removed.
+- New workflows, the same as in `ocpp16types`: Weekly Security
+  (`govulncheck` and `go mod verify` on pull requests, on `main` and every
+  Sunday), Dependency Review on pull requests, and Go Report Card on tags.
+- Codecov requires 100% coverage for the project and for each patch, not 10%.
+- Dependabot checks Go modules and actions every Monday at 12:00 UTC.
+
 ## [1.1.0] - 2026-11-30
 
 ### ⚠ BREAKING CHANGES
