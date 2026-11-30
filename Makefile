@@ -41,7 +41,8 @@ test-all: lint test test-example test-fuzz test-bench test-race ## Run lint and 
 
 test-fuzz: ## Run each fuzzer in ./tests_fuzz for FUZZTIME (fuzz build tag).
 	@echo "\n--- \033[1;32mRun fuzzers\033[0m ---"
-	@FUZZES=$$(go test -tags=fuzz -list Fuzz ./tests_fuzz | grep '^Fuzz'); \
+	@LIST=$$(go test -tags=fuzz -list Fuzz ./tests_fuzz) || { echo "$$LIST"; exit 1; }; \
+	FUZZES=$$(echo "$$LIST" | grep '^Fuzz'); \
 	if [ -z "$$FUZZES" ]; then \
 		echo "No fuzz tests found"; \
 	else \
