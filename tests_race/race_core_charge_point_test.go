@@ -4,6 +4,7 @@ package race
 
 import (
 	"fmt"
+	"strconv"
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/authorize"
@@ -27,7 +28,7 @@ const raceTimestamp = "2025-01-02T15:00:00Z"
 func TestRace_DataTransferReq(t *testing.T) {
 	t.Parallel()
 
-	data := "payload"
+	data := samplePayload
 	fields := datatransfer.ReqFields{
 		VendorId:  testutil.CiString255("Vendor-1"),
 		MessageId: nil,
@@ -35,15 +36,18 @@ func TestRace_DataTransferReq(t *testing.T) {
 	}
 	req := datatransfer.NewReq(fields)
 
-	runConcurrent(t, raceWorkers, raceIterations, func(worker, iteration int) error {
-		if worker == 0 {
+	runConcurrent(t, func(worker, iteration int) error {
+		if worker == writerWorker {
 			*fields.Data = fmt.Sprintf("payload-%d", iteration)
 
 			return nil
 		}
 
-		if *req.Data() != "payload" {
-			return fmt.Errorf("Data() = %q, want payload", *req.Data())
+		if *req.Data() != samplePayload {
+			return fmt.Errorf(
+				"%w: Data() = %q, want payload",
+				errChanged, *req.Data(),
+			)
 		}
 
 		return nil
@@ -53,7 +57,7 @@ func TestRace_DataTransferReq(t *testing.T) {
 func TestRace_DataTransferConf(t *testing.T) {
 	t.Parallel()
 
-	data := "payload"
+	data := samplePayload
 	fields := datatransfer.ConfFields{
 		Status: types.DataTransferStatusAccepted,
 		Data:   &data,
@@ -64,8 +68,8 @@ func TestRace_DataTransferConf(t *testing.T) {
 		t.Fatalf("datatransfer.NewConf: %v", err)
 	}
 
-	runConcurrent(t, raceWorkers, raceIterations, func(worker, iteration int) error {
-		if worker == 0 {
+	runConcurrent(t, func(worker, iteration int) error {
+		if worker == writerWorker {
 			*fields.Data = fmt.Sprintf("payload-%d", iteration)
 
 			return nil
@@ -81,10 +85,10 @@ func TestRace_MeterValuesReq(t *testing.T) {
 	t.Parallel()
 
 	fields := metervalues.ReqFields{
-		ConnectorId:   testutil.Integer(1),
+		ConnectorId:   testutil.Integer(sampleId),
 		TransactionId: nil,
 		MeterValue: []types.MeterValue{
-			testutil.SimpleMeterValue(raceTimestamp, "1"),
+			testutil.SimpleMeterValue(raceTimestamp, sampleMeterValue),
 		},
 	}
 
@@ -95,15 +99,16 @@ func TestRace_MeterValuesReq(t *testing.T) {
 
 	changed := testutil.SimpleMeterValue(raceTimestamp, "2")
 
-	runConcurrent(t, raceWorkers, raceIterations, func(worker, _ int) error {
-		if worker == 0 {
-			fields.MeterValue[0] = changed
+	runConcurrent(t, func(worker, _ int) error {
+		if worker == writerWorker {
+			fields.MeterValue[firstIndex] = changed
 
 			return nil
 		}
 
-		if got := req.MeterValue()[0].SampledValue()[0].Value(); got != "1" {
-			return fmt.Errorf("meterValue = %q, want 1", got)
+		got := req.MeterValue()[firstIndex].SampledValue()[firstIndex].Value()
+		if got != "1" {
+			return fmt.Errorf("%w: meterValue = %q, want 1", errChanged, got)
 		}
 
 		return nil
@@ -116,12 +121,12 @@ func TestRace_StopTransactionReq(t *testing.T) {
 	reason := types.ReasonLocal
 	fields := stoptransaction.ReqFields{
 		IdTag:         nil,
-		MeterStop:     testutil.Integer(1),
+		MeterStop:     testutil.Integer(sampleId),
 		Timestamp:     testutil.DateTime(raceTimestamp),
-		TransactionId: testutil.Integer(1),
+		TransactionId: testutil.Integer(sampleId),
 		Reason:        &reason,
 		TransactionData: []types.MeterValue{
-			testutil.SimpleMeterValue(raceTimestamp, "1"),
+			testutil.SimpleMeterValue(raceTimestamp, sampleMeterValue),
 		},
 	}
 
@@ -132,16 +137,19 @@ func TestRace_StopTransactionReq(t *testing.T) {
 
 	changed := testutil.SimpleMeterValue(raceTimestamp, "2")
 
-	runConcurrent(t, raceWorkers, raceIterations, func(worker, _ int) error {
-		if worker == 0 {
-			fields.TransactionData[0] = changed
+	runConcurrent(t, func(worker, _ int) error {
+		if worker == writerWorker {
+			fields.TransactionData[firstIndex] = changed
 			*fields.Reason = types.ReasonOther
 
 			return nil
 		}
 
 		if *req.Reason() != types.ReasonLocal {
-			return fmt.Errorf("Reason() = %q, want Local", *req.Reason())
+			return fmt.Errorf(
+				"%w: Reason() = %q, want Local",
+				errChanged, *req.Reason(),
+			)
 		}
 
 		_ = req.TransactionData()
@@ -154,7 +162,7 @@ func TestRace_StopTransactionConf(t *testing.T) {
 	t.Parallel()
 
 	info := testutil.IdTagInfo(testutil.IdTagInfoInput{
-		Status:      "Accepted",
+		Status:      acceptedStatus,
 		ExpiryDate:  nil,
 		ParentIdTag: nil,
 	})
@@ -171,15 +179,19 @@ func TestRace_StopTransactionConf(t *testing.T) {
 		ParentIdTag: nil,
 	})
 
-	runConcurrent(t, raceWorkers, raceIterations, func(worker, _ int) error {
-		if worker == 0 {
+	runConcurrent(t, func(worker, _ int) error {
+		if worker == writerWorker {
 			*fields.IdTagInfo = blocked
 
 			return nil
 		}
 
 		if conf.IdTagInfo().Status() != types.AuthorizationStatusAccepted {
-			return fmt.Errorf("status = %q, want Accepted", conf.IdTagInfo().Status())
+			return fmt.Errorf(
+				"%w: status = %q, want Accepted",
+				errChanged,
+				conf.IdTagInfo().Status(),
+			)
 		}
 
 		return nil
@@ -191,7 +203,7 @@ func TestRace_StatusNotificationReq(t *testing.T) {
 
 	info := testutil.CiString50("info")
 	fields := statusnotification.ReqFields{
-		ConnectorId:     testutil.Integer(0),
+		ConnectorId:     testutil.Integer(sampleZero),
 		ErrorCode:       types.ChargePointErrorCodeNoError,
 		Info:            &info,
 		Status:          types.ChargePointStatusAvailable,
@@ -205,9 +217,9 @@ func TestRace_StatusNotificationReq(t *testing.T) {
 		t.Fatalf("statusnotification.NewReq: %v", err)
 	}
 
-	runConcurrent(t, raceWorkers, raceIterations, func(worker, iteration int) error {
-		if worker == 0 {
-			*fields.Info = testutil.CiString50(fmt.Sprint(iteration))
+	runConcurrent(t, func(worker, iteration int) error {
+		if worker == writerWorker {
+			*fields.Info = testutil.CiString50(strconv.Itoa(iteration))
 
 			return nil
 		}
@@ -235,9 +247,10 @@ func TestRace_BootNotificationReq(t *testing.T) {
 	}
 	req := bootnotification.NewReq(fields)
 
-	runConcurrent(t, raceWorkers, raceIterations, func(worker, iteration int) error {
-		if worker == 0 {
-			*fields.FirmwareVersion = testutil.CiString50(fmt.Sprint(iteration))
+	runConcurrent(t, func(worker, iteration int) error {
+		if worker == writerWorker {
+			value := strconv.Itoa(iteration)
+			*fields.FirmwareVersion = testutil.CiString50(value)
 
 			return nil
 		}
@@ -251,11 +264,11 @@ func TestRace_BootNotificationReq(t *testing.T) {
 func TestRace_StartTransactionReq(t *testing.T) {
 	t.Parallel()
 
-	reservationId := testutil.Integer(1)
+	reservationId := testutil.Integer(sampleId)
 	fields := starttransaction.ReqFields{
-		ConnectorId:   testutil.Integer(1),
-		IdTag:         testutil.IdToken("TAG-1"),
-		MeterStart:    testutil.Integer(0),
+		ConnectorId:   testutil.Integer(sampleId),
+		IdTag:         testutil.IdToken(sampleIdTag),
+		MeterStart:    testutil.Integer(sampleZero),
 		ReservationId: &reservationId,
 		Timestamp:     testutil.DateTime(raceTimestamp),
 	}
@@ -265,15 +278,18 @@ func TestRace_StartTransactionReq(t *testing.T) {
 		t.Fatalf("starttransaction.NewReq: %v", err)
 	}
 
-	runConcurrent(t, raceWorkers, raceIterations, func(worker, iteration int) error {
-		if worker == 0 {
+	runConcurrent(t, func(worker, iteration int) error {
+		if worker == writerWorker {
 			*fields.ReservationId = testutil.Integer(iteration)
 
 			return nil
 		}
 
-		if req.ReservationId().Value() != 1 {
-			return fmt.Errorf("ReservationId() = %v, want 1", req.ReservationId())
+		if req.ReservationId().Value() != sampleId {
+			return fmt.Errorf(
+				"%w: ReservationId() = %v, want 1",
+				errChanged, req.ReservationId(),
+			)
 		}
 
 		return nil
@@ -286,13 +302,15 @@ func TestRace_ValueMessages(t *testing.T) {
 	t.Parallel()
 
 	info := testutil.IdTagInfo(testutil.IdTagInfoInput{
-		Status:      "Accepted",
+		Status:      acceptedStatus,
 		ExpiryDate:  nil,
 		ParentIdTag: nil,
 	})
 
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
-		_ = authorize.NewReq(authorize.ReqFields{IdTag: testutil.IdToken("TAG-1")})
+	runConcurrent(t, func(_, _ int) error {
+		_ = authorize.NewReq(authorize.ReqFields{
+			IdTag: testutil.IdToken(sampleIdTag),
+		})
 		_ = heartbeat.NewReq()
 		_ = heartbeat.NewConf(heartbeat.ConfFields{
 			CurrentTime: testutil.DateTime(raceTimestamp),
@@ -307,7 +325,7 @@ func TestRace_ValueMessages(t *testing.T) {
 
 		_, err = starttransaction.NewConf(starttransaction.ConfFields{
 			IdTagInfo:     info,
-			TransactionId: testutil.Integer(1),
+			TransactionId: testutil.Integer(sampleId),
 		})
 		if err != nil {
 			return fmt.Errorf("starttransaction.NewConf: %w", err)
@@ -315,7 +333,7 @@ func TestRace_ValueMessages(t *testing.T) {
 
 		_, err = bootnotification.NewConf(bootnotification.ConfFields{
 			CurrentTime: testutil.DateTime(raceTimestamp),
-			Interval:    testutil.Integer(1),
+			Interval:    testutil.Integer(sampleId),
 			Status:      types.RegistrationStatusAccepted,
 		})
 		if err != nil {

@@ -17,6 +17,14 @@ with the section names of Conventional Changelog. The project follows
   Sunday), Dependency Review on pull requests, and Go Report Card on tags.
 - Codecov requires 100% coverage for the project and for each patch, not 10%.
 - Dependabot checks Go modules and actions every Monday at 12:00 UTC.
+- golangci-lint also lints the race, fuzz and bench suites
+  (`--build-tags=race,fuzz,bench`), in CI and in `make lint`. The 261
+  findings in those suites are fixed: named constants, `b.Loop` in the
+  analysis benchmarks, `sync.WaitGroup.Go` in the race helper, static
+  errors, and shorter functions.
+- The staticcheck job is removed: golangci-lint already runs staticcheck.
+- `make lint` fails when golangci-lint reports a finding, and runs `go vet`
+  with the build tags and with `GOARCH=386`, as CI does.
 
 ## [1.1.0] - 2026-11-30
 

@@ -30,7 +30,8 @@ func BenchmarkAuthorizeConf(b *testing.B) {
 	}
 
 	for b.Loop() {
-		if _, err := authorize.NewConf(fields); err != nil {
+		_, err := authorize.NewConf(fields)
+		if err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -41,12 +42,13 @@ func BenchmarkBootNotificationConf(b *testing.B) {
 
 	fields := bootnotification.ConfFields{
 		CurrentTime: testutil.DateTime(sampleTimestamp),
-		Interval:    testutil.Integer(300),
+		Interval:    testutil.Integer(sampleInterval),
 		Status:      types.RegistrationStatusAccepted,
 	}
 
 	for b.Loop() {
-		if _, err := bootnotification.NewConf(fields); err != nil {
+		_, err := bootnotification.NewConf(fields)
+		if err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -60,7 +62,7 @@ func BenchmarkStatusNotificationReq_AllOptionals(b *testing.B) {
 	vendorId := testutil.CiString255("vendor")
 	vendorErrorCode := testutil.CiString50("E1")
 	fields := statusnotification.ReqFields{
-		ConnectorId:     testutil.Integer(1),
+		ConnectorId:     testutil.Integer(sampleId),
 		ErrorCode:       types.ChargePointErrorCodeOtherError,
 		Info:            &info,
 		Status:          types.ChargePointStatusFaulted,
@@ -70,7 +72,8 @@ func BenchmarkStatusNotificationReq_AllOptionals(b *testing.B) {
 	}
 
 	for b.Loop() {
-		if _, err := statusnotification.NewReq(fields); err != nil {
+		_, err := statusnotification.NewReq(fields)
+		if err != nil {
 			b.Fatal(err)
 		}
 	}
@@ -87,7 +90,15 @@ func BenchmarkStopTransactionReq_LargeTransactionData(b *testing.B) {
 
 	sampledValues := make([]testutil.SampledValueInput, sampledValuesCount)
 	for index := range sampledValues {
-		sampledValues[index] = testutil.SampledValueInput{Value: sampleValue}
+		sampledValues[index] = testutil.SampledValueInput{
+			Value:     sampleValue,
+			Context:   nil,
+			Format:    nil,
+			Measurand: nil,
+			Phase:     nil,
+			Location:  nil,
+			Unit:      nil,
+		}
 	}
 
 	transactionData := make([]testutil.MeterValueInput, meterValuesCount)
@@ -100,15 +111,16 @@ func BenchmarkStopTransactionReq_LargeTransactionData(b *testing.B) {
 
 	fields := stoptransaction.ReqFields{
 		IdTag:           nil,
-		MeterStop:       testutil.Integer(100),
+		MeterStop:       testutil.Integer(sampleMeterStop),
 		Timestamp:       testutil.DateTime(sampleTimestamp),
-		TransactionId:   testutil.Integer(1),
+		TransactionId:   testutil.Integer(sampleId),
 		Reason:          nil,
 		TransactionData: testutil.MeterValues(transactionData),
 	}
 
 	for b.Loop() {
-		if _, err := stoptransaction.NewReq(fields); err != nil {
+		_, err := stoptransaction.NewReq(fields)
+		if err != nil {
 			b.Fatal(err)
 		}
 	}

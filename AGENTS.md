@@ -23,8 +23,8 @@ and `.conf` message and the rules of their fields, for example
 - Go 1.26 or later (the minimum in `go.mod`).
 - `make` and `git`.
 - For `make lint`: [golangci-lint](https://golangci-lint.run/) v2.15.0 (the
-  version that CI pins) and
-  [staticcheck](https://staticcheck.dev/).
+  version that CI pins). It runs staticcheck, so staticcheck needs no install
+  of its own.
 - For `make format`: [gci](https://github.com/daixiang0/gci) and
   [ripgrep](https://github.com/BurntSushi/ripgrep) (`rg`).
 
@@ -37,7 +37,7 @@ and `.conf` message and the rules of their fields, for example
 | `make test-race` | All tests with the race detector (build tag `race`) |
 | `make test-fuzz` | Fuzzers in `./tests_fuzz` (build tag `fuzz`) |
 | `make test-bench` | Benchmarks in `./tests_benchmark` (build tag `bench`) |
-| `make lint` | golangci-lint, go vet and staticcheck |
+| `make lint` | golangci-lint and go vet, with the race, fuzz and bench build tags; go vet also with `GOARCH=386`. It fails on any finding |
 | `make format` | Format the code |
 
 ## Rules

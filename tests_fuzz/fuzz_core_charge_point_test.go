@@ -20,7 +20,23 @@ import (
 // connectorId rules and the enumeration fields. The rules of the field types
 // are fuzzed in ocpp16types.
 
-const fuzzTimestamp = "2025-01-02T15:00:00Z"
+const (
+	fuzzTimestamp = "2025-01-02T15:00:00Z"
+
+	// seedZero and seedOne are seed values of the integer arguments.
+	seedNegative = -1
+	seedZero     = 0
+	seedOne      = 1
+	// minConnectorId is connectorId 0: the whole Charge Point (section 6).
+	minConnectorId = 0
+	// noListVersion and emptyListVersion are the listVersion values that
+	// SendLocalList.req cannot carry (errata v4.0 item 3.52).
+	noListVersion    = -1
+	emptyListVersion = 0
+	// firstEntry and secondEntry index the two list entries of a target.
+	firstEntry  = 0
+	secondEntry = 1
+)
 
 // wantEnumErr fails the test unless err is nil exactly when valid is true,
 // and wraps ErrEmptyValue for an empty value and ErrInvalidValue otherwise.
@@ -35,6 +51,8 @@ func wantEnumErr(t *testing.T, err error, value string, valid bool) {
 		t.Fatalf("value %q: error = %v, want ErrEmptyValue", value, err)
 	case value != "" && !errors.Is(err, types.ErrInvalidValue):
 		t.Fatalf("value %q: error = %v, want ErrInvalidValue", value, err)
+	default:
+		// err wraps the expected sentinel.
 	}
 }
 
@@ -88,9 +106,9 @@ func FuzzDataTransferConf(f *testing.F) {
 }
 
 func FuzzMeterValuesReq(f *testing.F) {
-	f.Add(0)
-	f.Add(-1)
-	f.Add(1)
+	f.Add(seedZero)
+	f.Add(seedNegative)
+	f.Add(seedOne)
 
 	f.Fuzz(func(t *testing.T, connectorId int) {
 		_, err := metervalues.NewReq(metervalues.ReqFields{
@@ -101,16 +119,16 @@ func FuzzMeterValuesReq(f *testing.F) {
 			},
 		})
 
-		if (err == nil) != (connectorId >= 0) {
+		if (err == nil) != (connectorId >= minConnectorId) {
 			t.Fatalf("connectorId %d: error = %v", connectorId, err)
 		}
 	})
 }
 
 func FuzzStartTransactionReq(f *testing.F) {
-	f.Add(0)
-	f.Add(-1)
-	f.Add(1)
+	f.Add(seedZero)
+	f.Add(seedNegative)
+	f.Add(seedOne)
 
 	f.Fuzz(func(t *testing.T, connectorId int) {
 		_, err := starttransaction.NewReq(starttransaction.ReqFields{
@@ -121,17 +139,17 @@ func FuzzStartTransactionReq(f *testing.F) {
 			Timestamp:     testutil.DateTime(fuzzTimestamp),
 		})
 
-		if (err == nil) != (connectorId > 0) {
+		if (err == nil) != (connectorId > minConnectorId) {
 			t.Fatalf("connectorId %d: error = %v", connectorId, err)
 		}
 	})
 }
 
 func FuzzStatusNotificationReq(f *testing.F) {
-	f.Add(0, "NoError", "Available")
-	f.Add(-1, "NoError", "Available")
-	f.Add(1, "", "Charging")
-	f.Add(1, "OtherError", "charging")
+	f.Add(seedZero, "NoError", "Available")
+	f.Add(seedNegative, "NoError", "Available")
+	f.Add(seedOne, "", "Charging")
+	f.Add(seedOne, "OtherError", "charging")
 
 	f.Fuzz(func(t *testing.T, connectorId int, errorCode, status string) {
 		_, err := statusnotification.NewReq(statusnotification.ReqFields{
@@ -144,7 +162,7 @@ func FuzzStatusNotificationReq(f *testing.F) {
 			VendorErrorCode: nil,
 		})
 
-		valid := connectorId >= 0 &&
+		valid := connectorId >= minConnectorId &&
 			types.ChargePointErrorCode(errorCode).IsValid() &&
 			types.ChargePointStatus(status).IsValid()
 		if (err == nil) != valid {
@@ -164,6 +182,7 @@ func FuzzStopTransactionReq(f *testing.F) {
 
 	f.Fuzz(func(t *testing.T, hasReason bool, reason string) {
 		var reasonPtr *types.Reason
+
 		if hasReason {
 			value := types.Reason(reason)
 			reasonPtr = &value
@@ -178,6 +197,8 @@ func FuzzStopTransactionReq(f *testing.F) {
 			TransactionData: nil,
 		})
 
-		wantEnumErr(t, err, reason, !hasReason || types.Reason(reason).IsValid())
+		wantEnumErr(
+			t, err, reason, !hasReason || types.Reason(reason).IsValid(),
+		)
 	})
 }

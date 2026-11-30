@@ -5,6 +5,7 @@ package race
 import (
 	"errors"
 	"fmt"
+	"strconv"
 	"testing"
 
 	"github.com/aasanchez/ocpp16messages/cancelreservation"
@@ -33,7 +34,7 @@ func chargingSchedule() types.ChargingSchedule {
 		Duration:         nil,
 		ChargingRateUnit: "A",
 		ChargingSchedulePeriod: []testutil.ChargingSchedulePeriodInput{
-			{StartPeriod: 0, Limit: 16.0, NumberPhases: nil},
+			{StartPeriod: sampleZero, Limit: sampleLimit, NumberPhases: nil},
 		},
 		MinChargingRate: nil,
 		StartSchedule:   nil,
@@ -43,7 +44,7 @@ func chargingSchedule() types.ChargingSchedule {
 func TestRace_TriggerMessageReq(t *testing.T) {
 	t.Parallel()
 
-	connectorId := testutil.Integer(1)
+	connectorId := testutil.Integer(sampleId)
 	fields := triggermessage.ReqFields{
 		RequestedMessage: types.MessageTriggerHeartbeat,
 		ConnectorId:      &connectorId,
@@ -54,15 +55,15 @@ func TestRace_TriggerMessageReq(t *testing.T) {
 		t.Fatalf("triggermessage.NewReq: %v", err)
 	}
 
-	runConcurrent(t, raceWorkers, raceIterations, func(worker, iteration int) error {
-		if worker == 0 {
+	runConcurrent(t, func(worker, iteration int) error {
+		if worker == writerWorker {
 			*fields.ConnectorId = testutil.Integer(iteration)
 
 			return nil
 		}
 
-		if got := req.ConnectorId().Value(); got != 1 {
-			return fmt.Errorf("ConnectorId() = %d, want 1", got)
+		if got := req.ConnectorId().Value(); got != sampleId {
+			return fmt.Errorf("%w: ConnectorId() = %d, want 1", errChanged, got)
 		}
 
 		return nil
@@ -74,11 +75,11 @@ func TestRace_ReserveNowReq(t *testing.T) {
 
 	parentIdTag := testutil.IdToken("PARENT-1")
 	fields := reservenow.ReqFields{
-		ConnectorId:   testutil.Integer(1),
+		ConnectorId:   testutil.Integer(sampleId),
 		ExpiryDate:    testutil.DateTime(testTimestamp),
-		IdTag:         testutil.IdToken("TAG-1"),
+		IdTag:         testutil.IdToken(sampleIdTag),
 		ParentIdTag:   &parentIdTag,
-		ReservationId: testutil.Integer(1),
+		ReservationId: testutil.Integer(sampleId),
 	}
 
 	req, err := reservenow.NewReq(fields)
@@ -86,15 +87,18 @@ func TestRace_ReserveNowReq(t *testing.T) {
 		t.Fatalf("reservenow.NewReq: %v", err)
 	}
 
-	runConcurrent(t, raceWorkers, raceIterations, func(worker, iteration int) error {
-		if worker == 0 {
-			*fields.ParentIdTag = testutil.IdToken(fmt.Sprint(iteration))
+	runConcurrent(t, func(worker, iteration int) error {
+		if worker == writerWorker {
+			*fields.ParentIdTag = testutil.IdToken(strconv.Itoa(iteration))
 
 			return nil
 		}
 
 		if got := req.ParentIdTag().String(); got != "PARENT-1" {
-			return fmt.Errorf("ParentIdTag() = %q, want PARENT-1", got)
+			return fmt.Errorf(
+				"%w: ParentIdTag() = %q, want PARENT-1",
+				errChanged, got,
+			)
 		}
 
 		return nil
@@ -104,7 +108,7 @@ func TestRace_ReserveNowReq(t *testing.T) {
 func TestRace_UpdateFirmwareReq(t *testing.T) {
 	t.Parallel()
 
-	retries := testutil.Integer(3)
+	retries := testutil.Integer(sampleRetries)
 	fields := updatefirmware.ReqFields{
 		Location:      "https://example.com/firmware.bin",
 		Retries:       &retries,
@@ -113,15 +117,15 @@ func TestRace_UpdateFirmwareReq(t *testing.T) {
 	}
 	req := updatefirmware.NewReq(fields)
 
-	runConcurrent(t, raceWorkers, raceIterations, func(worker, iteration int) error {
-		if worker == 0 {
+	runConcurrent(t, func(worker, iteration int) error {
+		if worker == writerWorker {
 			*fields.Retries = testutil.Integer(iteration)
 
 			return nil
 		}
 
-		if got := req.Retries().Value(); got != 3 {
-			return fmt.Errorf("Retries() = %d, want 3", got)
+		if got := req.Retries().Value(); got != sampleRetries {
+			return fmt.Errorf("%w: Retries() = %d, want 3", errChanged, got)
 		}
 
 		return nil
@@ -141,15 +145,18 @@ func TestRace_GetDiagnosticsReq(t *testing.T) {
 	}
 	req := getdiagnostics.NewReq(fields)
 
-	runConcurrent(t, raceWorkers, raceIterations, func(worker, _ int) error {
-		if worker == 0 {
+	runConcurrent(t, func(worker, _ int) error {
+		if worker == writerWorker {
 			*fields.StartTime = types.DateTime{}
 
 			return nil
 		}
 
 		if got := req.StartTime().String(); got != testTimestamp {
-			return fmt.Errorf("StartTime() = %q, want %s", got, testTimestamp)
+			return fmt.Errorf(
+				"%w: StartTime() = %q, want %s",
+				errChanged, got, testTimestamp,
+			)
 		}
 
 		return nil
@@ -172,8 +179,8 @@ func TestRace_GetCompositeScheduleConf(t *testing.T) {
 		t.Fatalf("getcompositeschedule.NewConf: %v", err)
 	}
 
-	runConcurrent(t, raceWorkers, raceIterations, func(worker, _ int) error {
-		if worker == 0 {
+	runConcurrent(t, func(worker, _ int) error {
+		if worker == writerWorker {
 			*fields.ChargingSchedule = types.ChargingSchedule{}
 
 			return nil
@@ -181,7 +188,10 @@ func TestRace_GetCompositeScheduleConf(t *testing.T) {
 
 		unit := conf.ChargingSchedule().ChargingRateUnit()
 		if unit != types.ChargingRateUnitTypeA {
-			return fmt.Errorf("ChargingRateUnit() = %q, want A", unit)
+			return fmt.Errorf(
+				"%w: ChargingRateUnit() = %q, want A",
+				errChanged, unit,
+			)
 		}
 
 		return nil
@@ -204,8 +214,8 @@ func TestRace_ClearChargingProfileReq(t *testing.T) {
 		t.Fatalf("clearchargingprofile.NewReq: %v", err)
 	}
 
-	runConcurrent(t, raceWorkers, raceIterations, func(worker, _ int) error {
-		if worker == 0 {
+	runConcurrent(t, func(worker, _ int) error {
+		if worker == writerWorker {
 			*fields.ChargingProfilePurpose = types.
 				ChargingProfilePurposeTypeTxDefaultProfile
 
@@ -214,7 +224,10 @@ func TestRace_ClearChargingProfileReq(t *testing.T) {
 
 		got := *req.ChargingProfilePurpose()
 		if got != types.ChargingProfilePurposeTypeTxProfile {
-			return fmt.Errorf("ChargingProfilePurpose() = %q", got)
+			return fmt.Errorf(
+				"%w: ChargingProfilePurpose() = %q",
+				errChanged, got,
+			)
 		}
 
 		return nil
@@ -225,15 +238,15 @@ func TestRace_SendLocalListReq(t *testing.T) {
 	t.Parallel()
 
 	info := &testutil.IdTagInfoInput{
-		Status:      "Accepted",
+		Status:      acceptedStatus,
 		ExpiryDate:  nil,
 		ParentIdTag: nil,
 	}
 	fields := sendlocallist.ReqFields{
-		ListVersion: testutil.Integer(1),
+		ListVersion: testutil.Integer(sampleId),
 		LocalAuthorizationList: testutil.AuthorizationDataList(
 			[]testutil.AuthorizationDataInput{
-				{IdTag: "TAG-1", IdTagInfo: info},
+				{IdTag: sampleIdTag, IdTagInfo: info},
 			},
 		),
 		UpdateType: types.UpdateTypeFull,
@@ -244,16 +257,17 @@ func TestRace_SendLocalListReq(t *testing.T) {
 		t.Fatalf("sendlocallist.NewReq: %v", err)
 	}
 
-	runConcurrent(t, raceWorkers, raceIterations, func(worker, _ int) error {
-		if worker == 0 {
-			fields.LocalAuthorizationList[0] = types.AuthorizationData{}
+	runConcurrent(t, func(worker, _ int) error {
+		if worker == writerWorker {
+			list := fields.LocalAuthorizationList
+			list[firstIndex] = types.AuthorizationData{}
 
 			return nil
 		}
 
-		got := req.LocalAuthorizationList()[0].IdTag().String()
-		if got != "TAG-1" {
-			return fmt.Errorf("IdTag() = %q, want TAG-1", got)
+		got := req.LocalAuthorizationList()[firstIndex].IdTag().String()
+		if got != sampleIdTag {
+			return fmt.Errorf("%w: IdTag() = %q, want TAG-1", errChanged, got)
 		}
 
 		return nil
@@ -264,9 +278,9 @@ func TestRace_SetChargingProfileReq(t *testing.T) {
 	t.Parallel()
 
 	profile := testutil.ChargingProfile(testutil.ChargingProfileInput{
-		ChargingProfileId:      1,
+		ChargingProfileId:      sampleId,
 		TransactionId:          nil,
-		StackLevel:             0,
+		StackLevel:             sampleZero,
 		ChargingProfilePurpose: "ChargePointMaxProfile",
 		ChargingProfileKind:    "Absolute",
 		RecurrencyKind:         nil,
@@ -276,16 +290,20 @@ func TestRace_SetChargingProfileReq(t *testing.T) {
 			Duration:         nil,
 			ChargingRateUnit: "A",
 			ChargingSchedulePeriod: []testutil.ChargingSchedulePeriodInput{
-				{StartPeriod: 0, Limit: 16.0, NumberPhases: nil},
+				{
+					StartPeriod:  sampleZero,
+					Limit:        sampleLimit,
+					NumberPhases: nil,
+				},
 			},
 			MinChargingRate: nil,
 			StartSchedule:   nil,
 		},
 	})
 
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
+	runConcurrent(t, func(_, _ int) error {
 		req, err := scp.NewReq(scp.ReqFields{
-			ConnectorId:        testutil.Integer(0),
+			ConnectorId:        testutil.Integer(sampleZero),
 			CsChargingProfiles: profile,
 		})
 		if err != nil {
@@ -304,12 +322,14 @@ func TestRace_SetChargingProfileReq(t *testing.T) {
 func TestRace_OtherProfilesValueMessages(t *testing.T) {
 	t.Parallel()
 
-	runConcurrent(t, raceWorkers, raceIterations, func(_, _ int) error {
+	runConcurrent(t, func(_, _ int) error {
 		_ = cancelreservation.NewReq(cancelreservation.ReqFields{
-			ReservationId: testutil.Integer(1),
+			ReservationId: testutil.Integer(sampleId),
 		})
 		_ = gllv.NewReq()
-		_ = gllv.NewConf(gllv.ConfFields{ListVersion: testutil.Integer(0)})
+		_ = gllv.NewConf(gllv.ConfFields{
+			ListVersion: testutil.Integer(sampleZero),
+		})
 		_ = dsn.NewConf()
 		_ = fsn.NewConf()
 		_ = updatefirmware.NewConf()
@@ -339,8 +359,8 @@ func TestRace_OtherProfilesValueMessages(t *testing.T) {
 			Status: types.TriggerMessageStatusAccepted,
 		})
 		_, errSchedule := gcs.NewReq(gcs.ReqFields{
-			ConnectorId:      testutil.Integer(1),
-			Duration:         testutil.Integer(3600),
+			ConnectorId:      testutil.Integer(sampleId),
+			Duration:         testutil.Integer(sampleDuration),
 			ChargingRateUnit: nil,
 		})
 

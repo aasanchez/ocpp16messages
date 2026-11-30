@@ -51,10 +51,10 @@ test-race: ## Run full test suite with the race detector enabled (race tag optio
 ##@ Code Style and Static Analysis
 lint: ## Run static analysis, vetting, and linting using golangci-lint and other tools.
 	@golangci-lint cache clean || true
-	@golangci-lint --config golangci.yml run ./... || true
-	@go vet ./... > reports/govet.json
-	@staticcheck ./... > reports/staticcheck
-	@cat reports/golangci-lint.txt
+	@golangci-lint --config golangci.yml run --build-tags=race,fuzz,bench ./...; \
+	status=$$?; cat reports/golangci-lint.txt; exit $$status
+	@go vet -tags=race,fuzz,bench ./... > reports/govet.json
+	@GOARCH=386 go vet -tags=fuzz,bench ./... >> reports/govet.json
 
 format: ## Format Go code to maintain consistent styling across the codebase.
 	@rg --files -g '*.go' | xargs gci write

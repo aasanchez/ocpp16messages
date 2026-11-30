@@ -24,6 +24,21 @@ const (
 	scaleOneThousand = 1000
 
 	maxUint16 = 65535
+
+	// minInteger is the lowest value the primitive validator accepts.
+	minInteger = 0
+	// asciiFirstPrintable and asciiLastPrintable bound the printable ASCII
+	// characters of a CiString (section 2.2).
+	asciiFirstPrintable = 32
+	asciiLastPrintable  = 126
+	// utcOffset is the zone offset of a UTC timestamp, in seconds.
+	utcOffset = 0
+	// listVersionReserved is a listVersion that SendLocalList.req cannot
+	// carry (errata v4.0 item 3.52).
+	listVersionReserved = 0
+	// configurationKeyVariants is how many distinct keys
+	// makeConfigurationKeys builds.
+	configurationKeyVariants = 10
 )
 
 var (
@@ -56,30 +71,33 @@ type primitiveGetConfigurationReq struct {
 	Key []string
 }
 
-func makePrimitiveAuthorizationInputs(size int) []primitiveAuthorizationDataInput {
-	entries := make([]primitiveAuthorizationDataInput, 0, size)
+func makePrimitiveAuthorizationInputs(
+	size int,
+) []primitiveAuthorizationDataInput {
+	entries := make([]primitiveAuthorizationDataInput, size)
 
-	for index := 0; index < size; index++ {
-		entries = append(entries, primitiveAuthorizationDataInput{
+	for index := range size {
+		entries[index] = primitiveAuthorizationDataInput{
 			IdTag: "TAG-" + strconv.Itoa(index),
-		})
+		}
 	}
 
 	return entries
 }
 
 func makeConfigurationKeys(size int) []string {
-	keys := make([]string, 0, size)
+	keys := make([]string, size)
 
-	for index := 0; index < size; index++ {
-		keys = append(keys, "HeartbeatInterval"+strconv.Itoa(index%10))
+	for index := range size {
+		keys[index] = "HeartbeatInterval" +
+			strconv.Itoa(index%configurationKeyVariants)
 	}
 
 	return keys
 }
 
 func validatePrimitiveIntegerRange(value int) error {
-	if value < 0 || value > maxUint16 {
+	if value < minInteger || value > maxUint16 {
 		return errPrimitiveInvalidRange
 	}
 
@@ -95,9 +113,9 @@ func validatePrimitiveCiString20(value string) error {
 		return errPrimitiveTooLong
 	}
 
-	for index := 0; index < len(value); index++ {
+	for index := range len(value) {
 		char := value[index]
-		if char < 32 || char > 126 {
+		if char < asciiFirstPrintable || char > asciiLastPrintable {
 			return errPrimitiveBadASCII
 		}
 	}
@@ -114,9 +132,9 @@ func validatePrimitiveCiString50(value string) error {
 		return errPrimitiveTooLong
 	}
 
-	for index := 0; index < len(value); index++ {
+	for index := range len(value) {
 		char := value[index]
-		if char < 32 || char > 126 {
+		if char < asciiFirstPrintable || char > asciiLastPrintable {
 			return errPrimitiveBadASCII
 		}
 	}
@@ -135,7 +153,7 @@ func validatePrimitiveTimestampUTC(value string) error {
 	}
 
 	_, offset := timestamp.Zone()
-	if offset != 0 {
+	if offset != utcOffset {
 		return fmt.Errorf(
 			"%w: expected UTC offset, got %s",
 			types.ErrInvalidValue,
@@ -146,34 +164,44 @@ func validatePrimitiveTimestampUTC(value string) error {
 	return nil
 }
 
-func validatePrimitiveStartTransactionReq(input primitiveStartTransactionReq) error {
-	if err := validatePrimitiveIntegerRange(input.ConnectorId); err != nil {
+func validatePrimitiveStartTransactionReq(
+	input primitiveStartTransactionReq,
+) error {
+	err := validatePrimitiveIntegerRange(input.ConnectorId)
+	if err != nil {
 		return fmt.Errorf("connectorId: %w", err)
 	}
 
-	if err := validatePrimitiveCiString20(input.IdTag); err != nil {
+	err = validatePrimitiveCiString20(input.IdTag)
+	if err != nil {
 		return fmt.Errorf("idTag: %w", err)
 	}
 
-	if err := validatePrimitiveIntegerRange(input.MeterStart); err != nil {
+	err = validatePrimitiveIntegerRange(input.MeterStart)
+	if err != nil {
 		return fmt.Errorf("meterStart: %w", err)
 	}
 
-	if err := validatePrimitiveTimestampUTC(input.Timestamp); err != nil {
+	err = validatePrimitiveTimestampUTC(input.Timestamp)
+	if err != nil {
 		return fmt.Errorf("timestamp: %w", err)
 	}
 
-	if input.ReservationId != nil {
-		if err := validatePrimitiveIntegerRange(*input.ReservationId); err != nil {
-			return fmt.Errorf("reservationId: %w", err)
-		}
+	if input.ReservationId == nil {
+		return nil
+	}
+
+	err = validatePrimitiveIntegerRange(*input.ReservationId)
+	if err != nil {
+		return fmt.Errorf("reservationId: %w", err)
 	}
 
 	return nil
 }
 
 func validatePrimitiveSendLocalListReq(input primitiveSendLocalListReq) error {
-	if err := validatePrimitiveIntegerRange(input.ListVersion); err != nil {
+	err := validatePrimitiveIntegerRange(input.ListVersion)
+	if err != nil {
 		return fmt.Errorf("listVersion: %w", err)
 	}
 
@@ -182,14 +210,21 @@ func validatePrimitiveSendLocalListReq(input primitiveSendLocalListReq) error {
 		return fmt.Errorf("updateType: %w", types.ErrInvalidValue)
 	}
 
-	if input.ListVersion == 0 {
+	if input.ListVersion == listVersionReserved {
 		return fmt.Errorf("listVersion: %w", types.ErrInvalidValue)
 	}
 
-	seen := make(map[string]struct{}, len(input.LocalAuthorizationList))
+	return validatePrimitiveIdTags(input.LocalAuthorizationList)
+}
 
-	for index, entry := range input.LocalAuthorizationList {
-		if err := validatePrimitiveCiString20(entry.IdTag); err != nil {
+// validatePrimitiveIdTags checks each idTag and that no two idTags are the
+// same without case.
+func validatePrimitiveIdTags(list []primitiveAuthorizationDataInput) error {
+	seen := make(map[string]struct{}, len(list))
+
+	for index, entry := range list {
+		err := validatePrimitiveCiString20(entry.IdTag)
+		if err != nil {
 			return fmt.Errorf("localAuthorizationList[%d]: %w", index, err)
 		}
 
@@ -206,16 +241,25 @@ func validatePrimitiveSendLocalListReq(input primitiveSendLocalListReq) error {
 	return nil
 }
 
-func validatePrimitiveGetConfigurationReq(input primitiveGetConfigurationReq) error {
-	if len(input.Key) == 0 {
-		return nil
-	}
-
+func validatePrimitiveGetConfigurationReq(
+	input primitiveGetConfigurationReq,
+) error {
 	for index, key := range input.Key {
-		if err := validatePrimitiveCiString50(key); err != nil {
+		err := validatePrimitiveCiString50(key)
+		if err != nil {
 			return fmt.Errorf("key[%d]: %w", index, err)
 		}
 	}
 
 	return nil
+}
+
+// keep returns value. It is not inlined, so a benchmark that calls it inside
+// b.Loop copies value on every iteration, as storing a message does, and the
+// copy is not removed by the compiler.
+//
+//nolint:ireturn // T is the concrete type of the benchmark input.
+//go:noinline
+func keep[T any](value T) T {
+	return value
 }
