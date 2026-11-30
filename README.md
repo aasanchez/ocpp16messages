@@ -32,7 +32,7 @@ Charge Point, Central System.
 
 - **Type Safety** - `NewReq`/`NewConf` constructors take typed values. The
   OCPP 1.6 types (chapter 7) come from
-  [`ocpp16types`](https://github.com/aasanchez/ocpp16types) v1.0.0
+  [`ocpp16types`](https://github.com/aasanchez/ocpp16types) v1.0.1
 - **OCPP 1.6 Compliance** - Strict adherence to protocol specification
 - **OCPP Naming** - Uses `Req`/`Conf` and the spec field names to match OCPP
   terminology (Authorize.req, Authorize.conf, idTagInfo)
