@@ -15,6 +15,7 @@ const (
 	exampleValue         = "12500"
 	outputError          = "Error:"
 	outputConnectorId    = "ConnectorId:"
+	firstItem            = 0
 )
 
 // ExampleNewReq builds a MeterValues.req message with
@@ -73,7 +74,8 @@ func ExampleNewReq() {
 
 	fmt.Println(outputConnectorId, req.ConnectorId().Value())
 	fmt.Println("MeterValue count:", len(req.MeterValue()))
-	fmt.Println("Value:", req.MeterValue()[0].SampledValue()[0].Value())
+	got := req.MeterValue()[firstItem].SampledValue()[firstItem]
+	fmt.Println("Value:", got.Value())
 	// Output:
 	// ConnectorId: 1
 	// MeterValue count: 1

@@ -9,11 +9,14 @@ import (
 )
 
 const (
-	testIdTag     = "RFID-ABC123"
-	testTimestamp = "2025-01-15T10:30:00Z"
-	testValue     = "50000"
-	testChanged   = "changed"
-	first         = 0
+	testIdTag         = "RFID-ABC123"
+	testTimestamp     = "2025-01-15T10:30:00Z"
+	testValue         = "50000"
+	testChanged       = "changed"
+	first             = 0
+	negative          = -1
+	testMeterStop     = 0
+	testTransactionId = 1
 )
 
 func reqFields() stoptransaction.ReqFields {
@@ -22,9 +25,9 @@ func reqFields() stoptransaction.ReqFields {
 
 	return stoptransaction.ReqFields{
 		IdTag:         &idTag,
-		MeterStop:     testutil.Integer(-1),
+		MeterStop:     testutil.Integer(negative),
 		Timestamp:     testutil.DateTime(testTimestamp),
-		TransactionId: testutil.Integer(-1),
+		TransactionId: testutil.Integer(negative),
 		Reason:        &reason,
 		TransactionData: []types.MeterValue{
 			testutil.SimpleMeterValue(testTimestamp, testValue),
@@ -44,7 +47,7 @@ func TestNewReq(t *testing.T) {
 		req.IdTag().String(), req.MeterStop().String(),
 		req.Timestamp().String(), req.TransactionId().String(),
 		string(*req.Reason()),
-		req.TransactionData()[0].SampledValue()[0].Value(),
+		req.TransactionData()[first].SampledValue()[first].Value(),
 	}
 	want := []string{testIdTag, "-1", testTimestamp, "-1", "Local", testValue}
 
@@ -60,9 +63,9 @@ func TestNewReq_RequiredOnly(t *testing.T) {
 
 	req, err := stoptransaction.NewReq(stoptransaction.ReqFields{
 		IdTag:           nil,
-		MeterStop:       testutil.Integer(0),
+		MeterStop:       testutil.Integer(testMeterStop),
 		Timestamp:       testutil.DateTime(testTimestamp),
-		TransactionId:   testutil.Integer(1),
+		TransactionId:   testutil.Integer(testTransactionId),
 		Reason:          nil,
 		TransactionData: nil,
 	})

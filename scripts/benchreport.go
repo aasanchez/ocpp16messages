@@ -27,6 +27,8 @@ const (
 	oneInt          = 1
 	twoInt          = 2
 	regexSubmatches = 5
+	bytesSubmatch   = 3
+	allocsSubmatch  = 4
 	floatBitSize    = 64
 	yAxisTicks      = 6
 
@@ -98,7 +100,13 @@ const (
 		"  <text x=\"%.0f\" y=\"%.0f\" font-size=\"21\" " +
 		"text-anchor=\"middle\" font-family=\"" + svgFontFamily + "\">%s" +
 		"</text>\n"
-	svgRoot = "" +
+	// svgText12 opens a 12-point text element at x and y.
+	svgText12 = "  <text x=\"%.2f\" y=\"%.2f\" font-size=\"12\" "
+	// svgMiddleGrey centers a text element and colors it grey.
+	svgMiddleGrey = "text-anchor=\"middle\" fill=\"#333\" "
+	// svgFontText sets the font of a text element and closes it.
+	svgFontText = "font-family=\"%s\">%s</text>\n"
+	svgRoot     = "" +
 		"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%.0f\" " +
 		"height=\"%.0f\" viewBox=\"0 0 %.0f %.0f\">\n"
 )
@@ -353,12 +361,12 @@ func parseMetricMatch(match []string) (metric, bool) {
 		return zeroMetric(), false
 	}
 
-	bytesOp, parsed := parseFloatValue(match[3])
+	bytesOp, parsed := parseFloatValue(match[bytesSubmatch])
 	if !parsed {
 		return zeroMetric(), false
 	}
 
-	allocsOp, parsed := parseFloatValue(match[4])
+	allocsOp, parsed := parseFloatValue(match[allocsSubmatch])
 	if !parsed {
 		return zeroMetric(), false
 	}
@@ -844,8 +852,8 @@ func drawLineXAxis(
 		)
 		_, _ = fmt.Fprintf(
 			writer,
-			"  <text x=\"%.2f\" y=\"%.2f\" font-size=\"12\" "+
-				"text-anchor=\"middle\" fill=\"#333\" "+
+			svgText12+
+				svgMiddleGrey+
 				"font-family=\"%s\">%d</text>\n",
 			xValue,
 			layout.Top+layout.PlotHeight+xTickLabelOffset,
@@ -868,9 +876,9 @@ func drawBarXAxis(
 			groupWidth/twoFloat
 		_, _ = fmt.Fprintf(
 			writer,
-			"  <text x=\"%.2f\" y=\"%.2f\" font-size=\"12\" "+
-				"text-anchor=\"middle\" fill=\"#333\" "+
-				"font-family=\"%s\">%s</text>\n",
+			svgText12+
+				svgMiddleGrey+
+				svgFontText,
 			xValue,
 			layout.Top+layout.PlotHeight+xTickLabelOffset,
 			svgFontFamily,
@@ -921,7 +929,7 @@ func writeYAxisTick(
 ) {
 	_, _ = fmt.Fprintf(
 		writer,
-		"  <text x=\"%.2f\" y=\"%.2f\" font-size=\"12\" "+
+		svgText12+
 			"text-anchor=\"end\" fill=\"#333\" font-family=\"%s\">"+
 			format+"</text>\n",
 		xValue,
@@ -957,9 +965,9 @@ func writeYAxisTitle(
 	_, _ = fmt.Fprintf(
 		writer,
 		"  <text x=\"28\" y=\"%.2f\" font-size=\"13\" "+
-			"text-anchor=\"middle\" fill=\"#333\" "+
+			svgMiddleGrey+
 			"transform=\"rotate(-90 28 %.2f)\" "+
-			"font-family=\"%s\">%s</text>\n",
+			svgFontText,
 		centerY,
 		centerY,
 		svgFontFamily,
@@ -1116,7 +1124,7 @@ func drawLegend(
 		_, _ = fmt.Fprintf(
 			writer,
 			"  <text x=\"%.2f\" y=\"%.2f\" font-size=\"12\" fill=\"#333\" "+
-				"font-family=\"%s\">%s</text>\n",
+				svgFontText,
 			startX+legendTextOffset,
 			legendY+gridOffsetY,
 			svgFontFamily,

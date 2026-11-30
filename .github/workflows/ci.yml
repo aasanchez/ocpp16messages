@@ -1,12 +1,21 @@
 name: CI
 
+# A push to a pull request branch runs once, as a pull_request event. main
+# runs on push, so every merged commit gets a result.
 on:
   push:
+    branches:
+      - main
   pull_request:
+    branches:
+      - main
 
+# One run per pull request or branch. A new push to a pull request cancels
+# the run that is still in progress for the older commit. Runs on main are
+# never cancelled.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions: {}
 
@@ -18,12 +27,12 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Go
-        uses: actions/setup-go@v7.1.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: 1.26.1
+          go-version-file: go.mod
           cache: false
 
       - name: Download and verify modules
@@ -35,20 +44,28 @@ jobs:
           git diff --exit-code -- go.mod go.sum
 
   test:
-    name: Test
+    name: Test (${{ matrix.go-version }})
     runs-on: ubuntu-latest
     permissions:
       contents: read
     env:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # oldstable runs the minimum Go version of go.mod, read from the
+        # file, so it stays the minimum when new Go releases ship. stable is
+        # the latest release.
+        go-version: [oldstable, stable]
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Go
-        uses: actions/setup-go@v7.1.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: 1.26.1
+          go-version: ${{ matrix.go-version == 'stable' && 'stable' || '' }}
+          go-version-file: ${{ matrix.go-version == 'oldstable' && 'go.mod' || '' }}
           cache: false
 
       - name: Create reports directory
@@ -71,21 +88,21 @@ jobs:
 
       - name: Upload test artifacts
         if: always()
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: test-artifacts-${{ github.run_number }}
+          name: test-artifacts-${{ matrix.go-version }}-${{ github.run_number }}
           path: reports
           retention-days: 7
 
       - name: Warn if Codecov token is missing
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && env.CODECOV_TOKEN == '' }}
+        if: ${{ matrix.go-version == 'stable' && github.event_name == 'push' && github.ref == 'refs/heads/main' && env.CODECOV_TOKEN == '' }}
         run: |
           echo "::warning::CODECOV_TOKEN is not set; Codecov uploads are skipped for protected branches."
           echo "::warning::Add CODECOV_TOKEN in GitHub repo secrets to enable Codecov gating."
 
       - name: Upload to Codecov
-        if: ${{ env.CODECOV_TOKEN != '' }}
-        uses: codecov/codecov-action@v7.1.1
+        if: ${{ matrix.go-version == 'stable' && env.CODECOV_TOKEN != '' }}
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: reports/coverage.out
           fail_ci_if_error: true
@@ -98,12 +115,12 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Go
-        uses: actions/setup-go@v7.1.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: 1.26.1
+          go-version-file: go.mod
           cache: false
 
       - name: Run race detector
@@ -116,21 +133,23 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Go
-        uses: actions/setup-go@v7.1.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: 1.26.1
+          go-version-file: go.mod
           cache: false
 
       - name: Create reports directory
         run: mkdir -p reports
 
       - name: Run golangci-lint
-        uses: golangci/golangci-lint-action@v9.3.0
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
-          version: v2.11.4
+          # Pinned, so a new release cannot break CI on a push that changed
+          # nothing. Update it on purpose.
+          version: v2.15.0
           args: --config golangci.yml --timeout=5m ./...
 
       - name: Annotate lint findings
@@ -147,7 +166,7 @@ jobs:
 
       - name: Upload lint artifacts
         if: always()
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: golangci-lint-artifacts-${{ github.run_number }}
           include-hidden-files: true
@@ -160,19 +179,19 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Go
-        uses: actions/setup-go@v7.1.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: 1.26.1
+          go-version-file: go.mod
           cache: false
 
       - name: Create reports directory
         run: mkdir -p reports
 
       - name: Install staticcheck
-        run: go install honnef.co/go/tools/cmd/staticcheck@latest
+        run: go install honnef.co/go/tools/cmd/staticcheck@v0.8.2 # 2026.2.2
 
       - name: Run staticcheck
         run: |
@@ -181,7 +200,7 @@ jobs:
 
       - name: Upload staticcheck artifacts
         if: always()
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: staticcheck-artifacts-${{ github.run_number }}
           include-hidden-files: true
@@ -194,25 +213,37 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Go
-        uses: actions/setup-go@v7.1.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: 1.26.1
+          go-version-file: go.mod
           cache: false
 
       - name: Create reports directory
         run: mkdir -p reports
 
+      # The race, fuzz and bench build tags add ./tests_race, ./tests_fuzz,
+      # ./tests_benchmark and ./analysis_benchmark, so every push compiles
+      # them. They run only in the Weekly workflow.
       - name: Run go vet
         run: |
           set -o pipefail
-          go vet ./... 2>&1 | tee reports/vet.txt | bash scripts/annotate-go-diagnostics.sh error
+          go vet -tags=race,fuzz,bench ./... 2>&1 | tee reports/vet.txt | bash scripts/annotate-go-diagnostics.sh error
+
+      # int has 32 bits on 386, so this step catches code that does not
+      # compile there, such as an int constant above math.MaxInt32. The race
+      # tag is left out: it is also the tag of the race detector, which 386
+      # does not support.
+      - name: Run go vet for 32-bit (GOARCH=386)
+        run: |
+          set -o pipefail
+          GOARCH=386 go vet -tags=fuzz,bench ./... 2>&1 | tee reports/vet-386.txt | bash scripts/annotate-go-diagnostics.sh error
 
       - name: Upload vet artifacts
         if: always()
-        uses: actions/upload-artifact@v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: govet-artifacts-${{ github.run_number }}
           include-hidden-files: true
@@ -225,12 +256,12 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Go
-        uses: actions/setup-go@v7.1.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: 1.26.1
+          go-version-file: go.mod
           cache: false
 
       - name: List packages
@@ -246,21 +277,21 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Set up Go
-        uses: actions/setup-go@v7.1.0
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: 1.26.1
+          go-version-file: go.mod
           cache: false
 
       - name: Create reports directory
         run: mkdir -p reports
 
       - name: Install apidiff
-        run: go install golang.org/x/exp/cmd/apidiff@latest
+        run: go install golang.org/x/exp/cmd/apidiff@v0.0.0-20261128033645-f63ec7c7eed0
 
       - name: Compare against the base commit
         shell: bash

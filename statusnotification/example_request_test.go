@@ -7,6 +7,10 @@ import (
 	types "github.com/aasanchez/ocpp16types"
 )
 
+// exampleNegativeConnectorId breaks the rule "integer connectorId >= 0"
+// (section 6.47).
+const exampleNegativeConnectorId = -1
+
 // ExampleNewReq builds a StatusNotification.req message that reports
 // connector 1 as available.
 func ExampleNewReq() {
@@ -46,7 +50,7 @@ func ExampleNewReq() {
 // ExampleNewReq_errors shows that NewReq reports every failure at once. Each
 // error is a [*types.ValidationError] with the path of its field.
 func ExampleNewReq_errors() {
-	connectorId, err := types.NewInteger(-1)
+	connectorId, err := types.NewInteger(exampleNegativeConnectorId)
 	if err != nil {
 		fmt.Println(err)
 

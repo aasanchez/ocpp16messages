@@ -9,9 +9,10 @@ import (
 )
 
 const (
-	testConnectorId   = 1
-	testScheduleStart = "2025-01-02T15:00:00Z"
-	testLimit         = 16.0
+	testConnectorId     = 1
+	testScheduleStart   = "2025-01-02T15:00:00Z"
+	testLimit           = 16.0
+	scheduleStartPeriod = 0
 )
 
 func schedule() types.ChargingSchedule {
@@ -19,7 +20,11 @@ func schedule() types.ChargingSchedule {
 		Duration:         nil,
 		ChargingRateUnit: "A",
 		ChargingSchedulePeriod: []testutil.ChargingSchedulePeriodInput{
-			{StartPeriod: 0, Limit: testLimit, NumberPhases: nil},
+			{
+				StartPeriod:  scheduleStartPeriod,
+				Limit:        testLimit,
+				NumberPhases: nil,
+			},
 		},
 		MinChargingRate: nil,
 		StartSchedule:   nil,

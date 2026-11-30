@@ -132,12 +132,24 @@ release that breaks the v1.0.3 API.
 
 ### Build System
 
+- CI follows the setup of `ocpp16types`: every action is pinned to a commit
+  SHA; golangci-lint is v2.15.0 and staticcheck and apidiff have fixed
+  versions; the tests run on oldstable (the minimum of `go.mod`) and stable
+  Go; `go vet` compiles the race, fuzz and bench build tags, and also runs
+  with `GOARCH=386`. CI runs on pull requests to `main` and pushes to
+  `main`, not twice for each pull request push. The Weekly workflow runs on
+  `main` and on schedule, not on every branch push.
+- golangci-lint: the deprecated `exhaustruct` and `gomodguard` linters are
+  replaced by `exhaustruct_v5` and `gomodguard_v2`.
 - golangci-lint: `wrapcheck` does not ask to wrap the errors of
   `ocpp16types` and `internal/check`, because they carry their own field
   path; `revive` does not ask to check the error of `fmt` print calls.
 
 ### Documentation
 
+- The README, CONTRIBUTING.md and AGENTS.md describe what CI runs. They
+  no longer say that CI runs the fuzzers, the benchmarks or `benchstat`,
+  because no workflow does. The Go badge reads its version from `go.mod`.
 - `CHANGELOG.md` is back, and `AGENTS.md` lists the tools, commands and rules
   of the project for people and coding agents.
 - The README, the package docs and the examples describe the

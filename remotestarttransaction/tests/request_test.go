@@ -20,13 +20,15 @@ const (
 	fieldPurposeOfTx = "chargingProfile.chargingProfilePurpose"
 	invalidConnector = 0
 	firstError       = 0
+	testStackLevel   = 0
+	testStartPeriod  = 0
 )
 
 func profile(purpose string) types.ChargingProfile {
 	return testutil.ChargingProfile(testutil.ChargingProfileInput{
 		ChargingProfileId:      testProfileId,
 		TransactionId:          nil,
-		StackLevel:             0,
+		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: purpose,
 		ChargingProfileKind:    "Relative",
 		RecurrencyKind:         nil,
@@ -36,7 +38,11 @@ func profile(purpose string) types.ChargingProfile {
 			Duration:         nil,
 			ChargingRateUnit: "A",
 			ChargingSchedulePeriod: []testutil.ChargingSchedulePeriodInput{
-				{StartPeriod: 0, Limit: testLimit, NumberPhases: nil},
+				{
+					StartPeriod:  testStartPeriod,
+					Limit:        testLimit,
+					NumberPhases: nil,
+				},
 			},
 			MinChargingRate: nil,
 			StartSchedule:   nil,

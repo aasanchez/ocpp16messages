@@ -4,7 +4,7 @@
 [![Go Report Card](https://goreportcard.com/badge/github.com/aasanchez/ocpp16messages)](https://goreportcard.com/report/github.com/aasanchez/ocpp16messages)
 [![codecov](https://codecov.io/gh/aasanchez/ocpp16messages/graph/badge.svg?token=1I9VVL7DWO)](https://codecov.io/gh/aasanchez/ocpp16messages)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/aasanchez/ocpp16messages/badge)](https://securityscorecards.dev/viewer/?uri=github.com/aasanchez/ocpp16messages)
-[![Supported Go versions](https://img.shields.io/badge/Go-1.26-00ADD8?logo=go)](#versioning-and-support)
+[![Go version](https://img.shields.io/github/go-mod/go-version/aasanchez/ocpp16messages?logo=go)](#versioning-and-support)
 [![CLA assistant](https://cla-assistant.io/readme/badge/aasanchez/ocpp16messages)](https://cla-assistant.io/aasanchez/ocpp16messages)
 
 A type-safe Go implementation of the Open Charge Point Protocol (OCPP) 1.6
@@ -212,7 +212,7 @@ Notes:
 ### Prerequisites
 
 - Go 1.26+
-- golangci-lint
+- golangci-lint v2.15.0 (the version that CI pins)
 - staticcheck
 - gci, gofumpt, golines (formatters)
 
@@ -255,7 +255,8 @@ This repository uses a layered test strategy:
   `./tests_benchmark` with build tag `bench` (`make test-bench`).
 
 Opt-in suites are not part of default `go test ./...` by design; they are
-heavier and run on a weekly schedule in CI (and on-demand locally).
+heavier. CI runs the race suite on every pull request and compiles the fuzz
+and benchmark suites with `go vet`. Run the fuzzers and benchmarks locally.
 
 ### Performance discipline
 
@@ -268,8 +269,7 @@ Local workflow:
     go install golang.org/x/perf/cmd/benchstat@latest
     benchstat old.txt new.txt
 
-On releases (tag pushes), CI generates a `benchstat` comparison against the
-previous tag and attaches it to the GitHub release assets.
+CI does not run the benchmarks. Compare two runs locally with `benchstat`.
 
 ### Common Commands (including opt-in suites)
 
@@ -375,10 +375,19 @@ For local development, `.vscode/settings.json` configures `gopls` to include
 `-tags=fuzz,race,bench` so the `./tests_fuzz`, `./tests_race`, and
 `./tests_benchmark` test packages are indexed in the editor.
 
-### Weekly CI (opt-in suites)
+### CI
 
-- Weekly workflow runs `make test-all`, `make test-race`, `make test-fuzz`,
-  and `make test-bench` to guard the opt-in suites.
+- The CI workflow runs on every pull request to `main` and on every push to
+  `main`. It checks the module, runs the tests with the minimum Go version
+  of `go.mod` (oldstable) and the latest Go release (stable), runs the race
+  suite, golangci-lint, staticcheck, `go vet` (also for 32-bit `GOARCH=386`),
+  the examples and the API diff.
+- The Weekly workflow runs the unit and example tests on Linux, macOS and
+  Windows, with oldstable and stable Go. It runs on `main`, every Sunday at
+  06:00 UTC and on demand.
+- Every action is pinned to a commit SHA, and golangci-lint (v2.15.0),
+  staticcheck and apidiff are pinned to fixed versions, so a new release
+  cannot break CI on a push that changed nothing.
 
 ### Test Coverage
 
