@@ -9,8 +9,9 @@ import (
 )
 
 const (
-	testCurrentTime = "2025-01-02T15:00:00Z"
-	testInterval    = 300
+	testCurrentTime  = "2025-01-02T15:00:00Z"
+	testInterval     = 300
+	negativeInterval = -1
 )
 
 func TestNewConf(t *testing.T) {
@@ -44,7 +45,7 @@ func TestNewConf_NegativeInterval(t *testing.T) {
 
 	_, err := bootnotification.NewConf(bootnotification.ConfFields{
 		CurrentTime: testutil.DateTime(testCurrentTime),
-		Interval:    testutil.Integer(-1),
+		Interval:    testutil.Integer(negativeInterval),
 		Status:      types.RegistrationStatusRejected,
 	})
 	if err != nil {

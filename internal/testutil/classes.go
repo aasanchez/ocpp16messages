@@ -22,9 +22,13 @@ const (
 	CiString500Max = 500
 )
 
-// float64Bits is the bit size that strconv.FormatFloat uses for a float64.
 const (
+	// float64Bits is the bit size that strconv.FormatFloat uses for a
+	// float64.
 	float64Bits = 64
+	// shortestPrecision makes strconv.FormatFloat use the fewest digits
+	// that give back the same float64.
+	shortestPrecision = -1
 )
 
 // The structs below hold the raw values of a chapter 7 class, as text and
@@ -134,7 +138,9 @@ func optionalInteger(input *int) (*types.Integer, error) {
 
 // decimal builds a Decimal from a float64, through its shortest text form.
 func decimal(value float64) (types.Decimal, error) {
-	return types.NewDecimal(strconv.FormatFloat(value, 'f', -1, float64Bits))
+	return types.NewDecimal(
+		strconv.FormatFloat(value, 'f', shortestPrecision, float64Bits),
+	)
 }
 
 // buildIdToken builds an IdToken from text.

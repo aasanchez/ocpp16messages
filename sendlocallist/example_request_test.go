@@ -10,6 +10,7 @@ import (
 const (
 	exampleListVersion        = 2
 	exampleInvalidListVersion = 0
+	exampleFirstItem          = 0
 )
 
 // exampleEntry builds an AuthorizationData that accepts idTag.
@@ -64,7 +65,8 @@ func ExampleNewReq() {
 
 	fmt.Println("listVersion:", req.ListVersion())
 	fmt.Println("updateType:", req.UpdateType())
-	fmt.Println("idTag:", req.LocalAuthorizationList()[0].IdTag())
+	authorizationData := req.LocalAuthorizationList()[exampleFirstItem]
+	fmt.Println("idTag:", authorizationData.IdTag())
 	// Output:
 	// listVersion: 2
 	// updateType: Full

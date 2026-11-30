@@ -16,6 +16,7 @@ const (
 	testChanged       = "200"
 	negative          = -1
 	first             = 0
+	wholeChargePoint  = 0
 )
 
 func meterValues() []types.MeterValue {
@@ -46,7 +47,7 @@ func TestNewReq(t *testing.T) {
 		t.Errorf(testutil.ErrorMismatchValue, testTransactionId, got)
 	}
 
-	got := req.MeterValue()[0].SampledValue()[0].Value()
+	got := req.MeterValue()[first].SampledValue()[first].Value()
 	if got != testValue {
 		t.Errorf(testutil.ErrorMismatch, testValue, got)
 	}
@@ -60,7 +61,7 @@ func TestNewReq_Bounds(t *testing.T) {
 	transactionId := testutil.Integer(negative)
 
 	req, err := metervalues.NewReq(metervalues.ReqFields{
-		ConnectorId:   testutil.Integer(0),
+		ConnectorId:   testutil.Integer(wholeChargePoint),
 		TransactionId: &transactionId,
 		MeterValue:    meterValues(),
 	})
@@ -137,7 +138,7 @@ func TestNewReq_Immutable(t *testing.T) {
 	values[first] = changed
 	req.MeterValue()[first] = changed
 
-	got := req.MeterValue()[0].SampledValue()[0].Value()
+	got := req.MeterValue()[first].SampledValue()[first].Value()
 	if got != testValue {
 		t.Errorf(testutil.ErrorMismatch, testValue, got)
 	}

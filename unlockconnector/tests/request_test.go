@@ -8,7 +8,10 @@ import (
 	types "github.com/aasanchez/ocpp16types"
 )
 
-const testConnectorId = 1
+const (
+	testConnectorId  = 1
+	wholeChargePoint = 0
+)
 
 func TestNewReq(t *testing.T) {
 	t.Parallel()
@@ -30,7 +33,7 @@ func TestNewReq_ZeroConnectorId(t *testing.T) {
 	t.Parallel()
 
 	_, err := unlockconnector.NewReq(unlockconnector.ReqFields{
-		ConnectorId: testutil.Integer(0),
+		ConnectorId: testutil.Integer(wholeChargePoint),
 	})
 
 	testutil.AssertFields(t, err, types.ErrInvalidValue, "connectorId")

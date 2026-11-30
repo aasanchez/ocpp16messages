@@ -9,16 +9,18 @@ import (
 )
 
 const (
-	overallLimit  = 0
-	testProfileId = 100
-	testLimit     = 32.0
+	overallLimit    = 0
+	testProfileId   = 100
+	testLimit       = 32.0
+	testStackLevel  = 0
+	testStartPeriod = 0
 )
 
 func profile() types.ChargingProfile {
 	return testutil.ChargingProfile(testutil.ChargingProfileInput{
 		ChargingProfileId:      testProfileId,
 		TransactionId:          nil,
-		StackLevel:             0,
+		StackLevel:             testStackLevel,
 		ChargingProfilePurpose: "ChargePointMaxProfile",
 		ChargingProfileKind:    "Absolute",
 		RecurrencyKind:         nil,
@@ -28,7 +30,11 @@ func profile() types.ChargingProfile {
 			Duration:         nil,
 			ChargingRateUnit: "W",
 			ChargingSchedulePeriod: []testutil.ChargingSchedulePeriodInput{
-				{StartPeriod: 0, Limit: testLimit, NumberPhases: nil},
+				{
+					StartPeriod:  testStartPeriod,
+					Limit:        testLimit,
+					NumberPhases: nil,
+				},
 			},
 			MinChargingRate: nil,
 			StartSchedule:   nil,

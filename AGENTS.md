@@ -22,7 +22,8 @@ and `.conf` message and the rules of their fields, for example
 
 - Go 1.26 or later (the minimum in `go.mod`).
 - `make` and `git`.
-- For `make lint`: [golangci-lint](https://golangci-lint.run/) v2 and
+- For `make lint`: [golangci-lint](https://golangci-lint.run/) v2.15.0 (the
+  version that CI pins) and
   [staticcheck](https://staticcheck.dev/).
 - For `make format`: [gci](https://github.com/daixiang0/gci) and
   [ripgrep](https://github.com/BurntSushi/ripgrep) (`rg`).
