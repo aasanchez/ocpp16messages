@@ -25,6 +25,12 @@ with the section names of Conventional Changelog. The project follows
 - The staticcheck job is removed: golangci-lint already runs staticcheck.
 - `make lint` fails when golangci-lint reports a finding, and runs `go vet`
   with the build tags and with `GOARCH=386`, as CI does.
+- `golangci.yml` is now the same file as in `ocpp16types`; only the module
+  names under `depguard` and `wrapcheck` differ. New in this repository:
+  `golines` wraps at 80 columns, `strings.Builder.WriteString` needs no
+  error check, the zero value of an `ocpp16types` type can be a test input,
+  and the `// Output:` lines and test style of example files are excluded
+  from the line-length, constant and function-length rules.
 
 ## [1.1.0] - 2026-11-30
 
