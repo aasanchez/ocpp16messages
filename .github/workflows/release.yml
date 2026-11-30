@@ -29,7 +29,7 @@ jobs:
       - name: Verify tag is signed
         run: |
           tag="${GITHUB_REF_NAME}"
-          if ! git cat-file -p "$tag" | rg -q "BEGIN PGP SIGNATURE"; then
+          if ! git cat-file -p "$tag" | grep -q "BEGIN PGP SIGNATURE"; then
             echo "Tag '$tag' is not signed."
             echo "Create signed tags via: git tag -s $tag -m \"...\""
             exit 1

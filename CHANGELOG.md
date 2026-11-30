@@ -8,11 +8,13 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-11-30
+
 ### ⚠ BREAKING CHANGES
 
-These changes are on `main` since v1.0.3. The module path stays
-`github.com/aasanchez/ocpp16messages`, so the next release is a v1 minor
-release that breaks the v1.0.3 API.
+This release breaks the v1.0.3 API. The module path stays
+`github.com/aasanchez/ocpp16messages`, without a `/v2` suffix, so the
+version is a v1 minor release.
 
 - The `types` package is removed. The OCPP 1.6 chapter 7 types now come from
   the module `github.com/aasanchez/ocpp16types`. Migrate: import
@@ -144,6 +146,8 @@ release that breaks the v1.0.3 API.
 - golangci-lint: `wrapcheck` does not ask to wrap the errors of
   `ocpp16types` and `internal/check`, because they carry their own field
   path; `revive` does not ask to check the error of `fmt` print calls.
+- The Release workflow checks the tag signature with `grep`, not `rg`,
+  because the GitHub runner image does not include ripgrep.
 
 ### Documentation
 
@@ -224,7 +228,8 @@ release that breaks the v1.0.3 API.
 [1.0.1]: https://github.com/aasanchez/ocpp16messages/releases/tag/v1.0.1
 [1.0.2]: https://github.com/aasanchez/ocpp16messages/releases/tag/v1.0.2
 [1.0.3]: https://github.com/aasanchez/ocpp16messages/releases/tag/v1.0.3
-[Unreleased]: https://github.com/aasanchez/ocpp16messages/compare/v1.0.3...HEAD
+[1.1.0]: https://github.com/aasanchez/ocpp16messages/compare/v1.0.3...v1.1.0
+[Unreleased]: https://github.com/aasanchez/ocpp16messages/compare/v1.1.0...HEAD
 
 ## [v0.11.0]
 

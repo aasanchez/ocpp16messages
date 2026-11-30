@@ -18,11 +18,11 @@ with strict validation, following Go best practices and the official OCPP 1.6
 specification. It is designed as a foundation for building OCPP-compliant
 charging station management systems and charge point implementations.
 
-**Status:** Stable - v1.0.0 (28/28 OCPP 1.6 JSON messages implemented)
+**Status:** Stable - v1.1.0 (28/28 OCPP 1.6 JSON messages implemented)
 
-    - API follows SemVer; see [CHANGELOG](CHANGELOG.md) for release notes.
-    - Public API is frozen for all v1.x releases; breaking changes will bump
-        MAJOR.
+    - Versions follow SemVer, with one exception: v1.1.0 breaks the v1.0.3
+        API, because the module path has no `/v2` suffix.
+    - The [CHANGELOG](CHANGELOG.md) lists each change and how to migrate.
 
 **Search terms**: OCPP 1.6, Open Charge Point Protocol, EVSE, CSMS, charge
 station backend, Authorize.req, BootNotification, MeterValues, RemoteStart,
@@ -84,7 +84,7 @@ The OCPP 1.6 types, such as `CiString20Type`, `DateTime`, `Integer`,
 ## Versioning and support
 
 - Semantic Versioning. The module path stays
-  `github.com/aasanchez/ocpp16messages`, so the next release is v1.1.0. It
+  `github.com/aasanchez/ocpp16messages`, without a `/v2` suffix. v1.1.0
   breaks the API of v1.0.3; see [CHANGELOG](CHANGELOG.md).
 - Supported Go versions: 1.26 or later (aligned with go.mod and CI).
 
