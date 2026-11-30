@@ -239,6 +239,10 @@ jobs:
       - name: Run example tests
         run: go test -mod=readonly -run '^Example' ./...
 
+      # markdownlint-cli runs with npx, at the version that the Makefile pins.
+      - name: Lint Markdown
+        run: make lint-md
+
   apidiff:
     name: API diff
     runs-on: ubuntu-latest
@@ -340,6 +344,20 @@ jobs:
 
           echo "::error::Incompatible public API changes vs ${base}. Mark the change as breaking (type!:) or keep the API compatible."
           exit 1
+
+      # List the exported API changes since the latest release and suggest
+      # the next version. This step reports only and never fails the job.
+      - name: Report changes since the latest release
+        if: always()
+        continue-on-error: true
+        run: |
+          make --no-print-directory release-check | tee reports/release-check.txt
+          {
+            echo "## Changes since the latest release"
+            echo '```'
+            cat reports/release-check.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
   required:
     name: Required checks

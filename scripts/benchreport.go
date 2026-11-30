@@ -116,27 +116,29 @@ const (
 	reportIntro = "" +
 		"This report is generated from benchmarks in `analysis_benchmark` " +
 		"and charts in `docs/img/`."
+	// Each line of the report fits in 80 columns, as markdownlint
+	// (MD013 in .markdownlint.json) requires.
 	reportAnalysisA = "" +
 		"1. `PrimitiveDirect` is the fastest baseline because it skips " +
 		"validation."
 	reportAnalysisB = "" +
 		"2. Against a fair baseline (`PrimitiveValidated`), custom types " +
-		"add bounded overhead but keep all OCPP validation centralized."
+		"add\n   bounded overhead but keep all OCPP validation centralized."
 	reportAnalysisC = "" +
 		"3. As input size grows, custom and validated primitive lines " +
-		"trend similarly (same O(n) shape), which means scaling behavior " +
-		"is predictable."
+		"trend\n   similarly (same O(n) shape), which means scaling " +
+		"behavior is predictable."
 	reportAnalysisD = "" +
-		"4. Allocation charts show where object wrapping adds memory cost; " +
-		"this is measurable but small compared to typical network/JSON " +
-		"costs in end-to-end OCPP flows."
+		"4. Allocation charts show where object wrapping adds memory " +
+		"cost; this is\n   measurable but small compared to typical " +
+		"network/JSON costs in end-to-end\n   OCPP flows."
 	reportConclusionA = "" +
 		"Using first-class datatypes is a speed vs safety tradeoff. If " +
-		"you want maximum raw microbenchmark speed, direct primitives win."
+		"you want\nmaximum raw microbenchmark speed, direct primitives win."
 	reportConclusionB = "" +
 		"If you want stronger correctness guarantees, clearer APIs, and " +
-		"less repeated validation logic, custom datatypes provide a " +
-		"practical and predictable cost profile."
+		"less repeated\nvalidation logic, custom datatypes provide a " +
+		"practical and predictable cost\nprofile."
 	reportBlankLine = ""
 )
 

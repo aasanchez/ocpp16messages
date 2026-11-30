@@ -6,5 +6,8 @@
     "code_blocks": false,
     "heading_line_length": 80,
     "stern": false
+  },
+  "MD024": {
+    "siblings_only": true
   }
 }
