@@ -10,21 +10,21 @@
   <line x1="95.00" y1="450.00" x2="930.00" y2="450.00" stroke="#eee"/>
   <text x="87.00" y="454.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">0.00</text>
   <line x1="95.00" y1="387.50" x2="930.00" y2="387.50" stroke="#eee"/>
-  <text x="87.00" y="391.50" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">0.73</text>
+  <text x="87.00" y="391.50" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">0.70</text>
   <line x1="95.00" y1="325.00" x2="930.00" y2="325.00" stroke="#eee"/>
-  <text x="87.00" y="329.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">1.46</text>
+  <text x="87.00" y="329.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">1.41</text>
   <line x1="95.00" y1="262.50" x2="930.00" y2="262.50" stroke="#eee"/>
-  <text x="87.00" y="266.50" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">2.19</text>
+  <text x="87.00" y="266.50" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">2.11</text>
   <line x1="95.00" y1="200.00" x2="930.00" y2="200.00" stroke="#eee"/>
-  <text x="87.00" y="204.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">2.92</text>
+  <text x="87.00" y="204.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">2.81</text>
   <line x1="95.00" y1="137.50" x2="930.00" y2="137.50" stroke="#eee"/>
-  <text x="87.00" y="141.50" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">3.65</text>
+  <text x="87.00" y="141.50" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">3.52</text>
   <line x1="95.00" y1="75.00" x2="930.00" y2="75.00" stroke="#eee"/>
-  <text x="87.00" y="79.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">4.38</text>
+  <text x="87.00" y="79.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">4.22</text>
   <text x="28" y="262.50" font-size="13" text-anchor="middle" fill="#333" transform="rotate(-90 28 262.50)" font-family="Helvetica,Arial,sans-serif">ratio</text>
-  <rect x="136.75" y="145.32" width="194.83" height="304.68" fill="#6c5ce7"/>
-  <rect x="415.08" y="332.33" width="194.83" height="117.67" fill="#6c5ce7"/>
-  <rect x="693.42" y="109.09" width="194.83" height="340.91" fill="#6c5ce7"/>
+  <rect x="136.75" y="109.09" width="194.83" height="340.91" fill="#6c5ce7"/>
+  <rect x="415.08" y="350.71" width="194.83" height="99.29" fill="#6c5ce7"/>
+  <rect x="693.42" y="130.73" width="194.83" height="319.27" fill="#6c5ce7"/>
   <line x1="640.00" y1="86.00" x2="670.00" y2="86.00" stroke="#6c5ce7" stroke-width="3"/>
   <circle cx="655.00" cy="86.00" r="4" fill="#6c5ce7"/>
   <text x="680.00" y="90.00" font-size="12" fill="#333" font-family="Helvetica,Arial,sans-serif">ratio</text>

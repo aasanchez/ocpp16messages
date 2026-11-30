@@ -8,21 +8,21 @@
   <line x1="95.00" y1="450.00" x2="930.00" y2="450.00" stroke="#eee"/>
   <text x="87.00" y="454.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">0.00</text>
   <line x1="95.00" y1="387.50" x2="930.00" y2="387.50" stroke="#eee"/>
-  <text x="87.00" y="391.50" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">42.83</text>
+  <text x="87.00" y="391.50" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">34.85</text>
   <line x1="95.00" y1="325.00" x2="930.00" y2="325.00" stroke="#eee"/>
-  <text x="87.00" y="329.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">85.65</text>
+  <text x="87.00" y="329.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">69.70</text>
   <line x1="95.00" y1="262.50" x2="930.00" y2="262.50" stroke="#eee"/>
-  <text x="87.00" y="266.50" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">128.48</text>
+  <text x="87.00" y="266.50" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">104.56</text>
   <line x1="95.00" y1="200.00" x2="930.00" y2="200.00" stroke="#eee"/>
-  <text x="87.00" y="204.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">171.31</text>
+  <text x="87.00" y="204.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">139.41</text>
   <line x1="95.00" y1="137.50" x2="930.00" y2="137.50" stroke="#eee"/>
-  <text x="87.00" y="141.50" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">214.13</text>
+  <text x="87.00" y="141.50" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">174.26</text>
   <line x1="95.00" y1="75.00" x2="930.00" y2="75.00" stroke="#eee"/>
-  <text x="87.00" y="79.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">256.96</text>
+  <text x="87.00" y="79.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">209.11</text>
   <text x="28" y="262.50" font-size="13" text-anchor="middle" fill="#333" transform="rotate(-90 28 262.50)" font-family="Helvetica,Arial,sans-serif">ns/op</text>
   <rect x="220.25" y="109.09" width="194.83" height="340.91" fill="#d1495b"/>
-  <rect x="415.08" y="448.85" width="194.83" height="1.15" fill="#2a9d8f"/>
-  <rect x="609.92" y="354.15" width="194.83" height="95.85" fill="#1f77b4"/>
+  <rect x="415.08" y="448.57" width="194.83" height="1.43" fill="#2a9d8f"/>
+  <rect x="609.92" y="361.18" width="194.83" height="88.82" fill="#1f77b4"/>
   <line x1="640.00" y1="86.00" x2="670.00" y2="86.00" stroke="#d1495b" stroke-width="3"/>
   <circle cx="655.00" cy="86.00" r="4" fill="#d1495b"/>
   <text x="680.00" y="90.00" font-size="12" fill="#333" font-family="Helvetica,Arial,sans-serif">Custom</text>
