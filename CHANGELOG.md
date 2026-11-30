@@ -10,6 +10,11 @@ with the section names of Conventional Changelog. The project follows
 
 ### Build System
 
+- The `Makefile` is the same file as in `ocpp16types`: the module path
+  comes from `go.mod`. `make test` no longer wipes the Go caches (it uses
+  `-count=1`); `make test-coverage` and `make pkgsite` no longer open Google
+  Chrome; new targets `make api-diff` and `make release-check`;
+  `make test-bench` saves `reports/bench.txt` with `-benchmem`.
 - The Release workflow checks the tag signature with `git tag -v` and the
   GPG keys of the repository owner on GitHub, not by looking for the
   signature marker in the tag text. `scripts/release-notes.sh` prints the

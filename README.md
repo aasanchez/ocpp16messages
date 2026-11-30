@@ -279,7 +279,7 @@ CI does not run the benchmarks. Compare two runs locally with `benchstat`.
     make test                   # Unit tests with coverage
     make test-coverage          # Generate HTML coverage report
     make test-example           # Run example tests (documentation tests)
-    make test-all               # Run all test types
+    make test-all               # Run lint and every test suite
     make test-race              # Run race detector with -race (opt-in)
     make test-fuzz              # Run fuzzers in ./tests_fuzz (short budget, opt-in)
     make test-bench             # Run benchmarks in ./tests_benchmark (opt-in)
@@ -287,6 +287,10 @@ CI does not run the benchmarks. Compare two runs locally with `benchstat`.
     # Code quality
     make lint                   # Run golangci-lint and go vet, on every suite
     make format                 # Format code (gci, gofumpt, golines, gofmt)
+
+    # API changes
+    make api-diff               # Compare the exported API with origin/main
+    make release-check          # Compare with the latest release, suggest the next version
 
     # Documentation
     make pkgsite                # Start local documentation server at http://localhost:8080
