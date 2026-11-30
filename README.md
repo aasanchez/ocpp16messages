@@ -1,11 +1,11 @@
-# OCPP 1.6 Messages for Go
+# ocpp16messages
 
+[![CI](https://github.com/aasanchez/ocpp16messages/actions/workflows/ci.yml/badge.svg)](https://github.com/aasanchez/ocpp16messages/actions/workflows/ci.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/aasanchez/ocpp16messages.svg)](https://pkg.go.dev/github.com/aasanchez/ocpp16messages)
 [![Go Report Card](https://goreportcard.com/badge/github.com/aasanchez/ocpp16messages)](https://goreportcard.com/report/github.com/aasanchez/ocpp16messages)
-[![codecov](https://codecov.io/gh/aasanchez/ocpp16messages/graph/badge.svg?token=1I9VVL7DWO)](https://codecov.io/gh/aasanchez/ocpp16messages)
-[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/aasanchez/ocpp16messages/badge)](https://securityscorecards.dev/viewer/?uri=github.com/aasanchez/ocpp16messages)
-[![Go version](https://img.shields.io/github/go-mod/go-version/aasanchez/ocpp16messages?logo=go)](#versioning-and-support)
-[![CLA assistant](https://cla-assistant.io/readme/badge/aasanchez/ocpp16messages)](https://cla-assistant.io/aasanchez/ocpp16messages)
+[![codecov](https://codecov.io/gh/aasanchez/ocpp16messages/branch/main/graph/badge.svg)](https://codecov.io/gh/aasanchez/ocpp16messages)
+[![Go version](https://img.shields.io/github/go-mod/go-version/aasanchez/ocpp16messages?logo=go)](#requirements)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 A type-safe Go implementation of the Open Charge Point Protocol (OCPP) 1.6
 message set, with validated request/response structures for EV charge points
@@ -13,20 +13,22 @@ message set, with validated request/response structures for EV charge points
 
 ## Overview
 
-This library implements OCPP (Open Charge Point Protocol) 1.6 message types
-with strict validation, following Go best practices and the official OCPP 1.6
-specification. It is designed as a foundation for building OCPP-compliant
-charging station management systems and charge point implementations.
+`ocpp16messages` holds the messages of chapter 6 (Messages) of OCPP 1.6: one
+package for each of the 28 operations, with its `.req` and `.conf` message
+and the rules that chapter 6 states for their fields. The fields use the
+types of [`ocpp16types`](https://github.com/aasanchez/ocpp16types).
 
-**Status:** Stable - v1.1.0 (28/28 OCPP 1.6 JSON messages implemented)
+The OCPP 1.6 libraries split the spec by part. A rule belongs only to the
+library of the part that states it:
 
-    - Versions follow SemVer, with one exception: v1.1.0 breaks the v1.0.3
-        API, because the module path has no `/v2` suffix.
-    - The [CHANGELOG](CHANGELOG.md) lists each change and how to migrate.
+| Library | Part of OCPP 1.6 Edition 2 |
+|---|---|
+| [`ocpp16types`](https://github.com/aasanchez/ocpp16types) | Chapter 7, Types, and their rules |
+| [`ocpp16messages`](https://github.com/aasanchez/ocpp16messages) | Chapter 6, Messages, and the rules of their fields |
+| OCPP-J 1.6 library (not yet published) | JSON encoding, schemas and `CallError` |
 
-**Search terms**: OCPP 1.6, Open Charge Point Protocol, EVSE, CSMS, charge
-station backend, Authorize.req, BootNotification, MeterValues, RemoteStart,
-Charge Point, Central System.
+Every library follows OCPP 1.6 Edition 2 with errata v4.0. Where the
+libraries and the spec disagree, the spec wins: open an issue.
 
 ### Key Features
 
@@ -43,50 +45,27 @@ Charge Point, Central System.
 - **Zero Panics** - All errors returned, never panicked
 - **Well Documented** - Full godoc coverage and examples
 
-### Implemented OCPP 1.6 operations
+**Search terms**: OCPP 1.6, Open Charge Point Protocol, EVSE, CSMS, charge
+station backend, Authorize.req, BootNotification, MeterValues, RemoteStart,
+Charge Point, Central System.
 
-The library covers the full OCPP 1.6 message surface, including:
+## Requirements
 
-- Authorize.req / .conf, BootNotification.req / .conf, Heartbeat.req / .conf
-- StartTransaction.req / .conf, StopTransaction.req / .conf, StatusNotification
-- MeterValues, ClearChargingProfile, SetChargingProfile, TriggerMessage
-- RemoteStartTransaction, RemoteStopTransaction, ChangeAvailability,
-  ChangeConfiguration, GetConfiguration, DataTransfer
-- ReserveNow, CancelReservation, UnlockConnector, Reset, UpdateFirmware,
-  GetDiagnostics, DiagnosticsStatusNotification, FirmwareStatusNotification
-- SendLocalList, GetLocalListVersion, GetCompositeSchedule
+- Go **1.26** or later (the minimum in `go.mod`; CI also tests the latest
+  Go release).
 
 ## Installation
 
-    go get github.com/aasanchez/ocpp16messages
+```bash
+go get github.com/aasanchez/ocpp16messages
+```
 
-**Requirements:** Go 1.26 or later (CI and go.mod aligned)
+## Versioning
 
-## Project Structure
-
-    .
-    ├── authorize/ … updatefirmware/   # One package per OCPP 1.6 operation
-    │   ├── request.go                 # Req, ReqFields and NewReq for <Operation>.req
-    │   ├── confirmation.go            # Conf, ConfFields and NewConf for <Operation>.conf
-    │   ├── doc.go                     # Package documentation
-    │   └── tests/                     # Public API tests (black-box)
-    ├── internal/check/                # Error helpers for chapter 6 rules
-    ├── internal/clone/                # Copies of pointers and slices
-    ├── internal/testutil/             # Test fixtures (not part of the API)
-    ├── tests_fuzz/                    # Fuzzers (build tag fuzz)
-    ├── tests_race/                    # Race tests (build tag race)
-    └── tests_benchmark/               # Benchmarks (build tag bench)
-
-The OCPP 1.6 types, such as `CiString20Type`, `DateTime`, `Integer`,
-`IdTagInfo`, `MeterValue`, `ChargingProfile` and every enumeration, live in
-[`ocpp16types`](https://pkg.go.dev/github.com/aasanchez/ocpp16types).
-
-## Versioning and support
-
-- Semantic Versioning. The module path stays
-  `github.com/aasanchez/ocpp16messages`, without a `/v2` suffix. v1.1.0
-  breaks the API of v1.0.3; see [CHANGELOG](CHANGELOG.md).
-- Supported Go versions: 1.26 or later (aligned with go.mod and CI).
+The exported API follows [Semantic Versioning](https://semver.org/), with one
+exception: the module path stays `github.com/aasanchez/ocpp16messages`,
+without a `/v2` suffix. v1.1.0 breaks the API of v1.0.3, and
+[CHANGELOG.md](CHANGELOG.md) says how to upgrade.
 
 ## Usage
 
@@ -95,27 +74,29 @@ The OCPP 1.6 types, such as `CiString20Type`, `DateTime`, `Integer`,
 The OCPP 1.6 types come from `ocpp16types`. Each constructor checks the rules
 of its type and returns an error if the value breaks one:
 
-    import types "github.com/aasanchez/ocpp16types"
+```go
+import types "github.com/aasanchez/ocpp16types"
 
-    // CiString types: printable ASCII, at most the maximum length.
-    // An empty CiString is valid.
-    idTag, err := types.NewCiString20Type("RFID-ABC123")
-    if err != nil {
-        // The value is longer than 20 characters or is not printable ASCII.
-    }
+// CiString types: printable ASCII, at most the maximum length.
+// An empty CiString is valid.
+idTag, err := types.NewCiString20Type("RFID-ABC123")
+if err != nil {
+    // The value is longer than 20 characters or is not printable ASCII.
+}
 
-    // DateTime: RFC 3339. Any time zone offset is accepted; the value is
-    // stored in UTC.
-    timestamp, err := types.NewDateTime("2025-01-02T17:04:05+02:00")
-    if err != nil {
-        // The value is not an RFC 3339 date-time.
-    }
+// DateTime: RFC 3339. Any time zone offset is accepted; the value is
+// stored in UTC.
+timestamp, err := types.NewDateTime("2025-01-02T17:04:05+02:00")
+if err != nil {
+    // The value is not an RFC 3339 date-time.
+}
 
-    // Integer: a signed 32-bit value.
-    retryCount, err := types.NewInteger(3)
-    if err != nil {
-        // The value is outside the signed 32-bit range.
-    }
+// Integer: a signed 32-bit value.
+retryCount, err := types.NewInteger(3)
+if err != nil {
+    // The value is outside the signed 32-bit range.
+}
+```
 
 ### Message Types
 
@@ -125,21 +106,23 @@ a `ReqFields` or `ConfFields` struct that holds the typed values of
 does not have the field. Read each field with its accessor, named as in the
 spec:
 
-    import (
-        "github.com/aasanchez/ocpp16messages/authorize"
-        types "github.com/aasanchez/ocpp16types"
-    )
+```go
+import (
+    "github.com/aasanchez/ocpp16messages/authorize"
+    types "github.com/aasanchez/ocpp16types"
+)
 
-    idTag, err := types.NewCiString20Type("RFID-ABC123")
-    if err != nil {
-        // The value is longer than 20 characters or is not printable ASCII.
-    }
+idTag, err := types.NewCiString20Type("RFID-ABC123")
+if err != nil {
+    // The value is longer than 20 characters or is not printable ASCII.
+}
 
-    // Section 6.1 adds no rule to idTag, so NewReq returns no error.
-    req := authorize.NewReq(authorize.ReqFields{
-        IdTag: types.NewIdToken(idTag),
-    })
-    fmt.Println(req.IdTag()) // "RFID-ABC123"
+// Section 6.1 adds no rule to idTag, so NewReq returns no error.
+req := authorize.NewReq(authorize.ReqFields{
+    IdTag: types.NewIdToken(idTag),
+})
+fmt.Println(req.IdTag()) // "RFID-ABC123"
+```
 
 A constructor returns an error only when chapter 6 gives the message a rule
 to check: a required enumeration, a required list (1..*), a connectorId rule,
@@ -172,30 +155,32 @@ value/message was not constructed.
 
 Detect the common failure modes via `errors.Is`:
 
-    import (
-        "errors"
-        "fmt"
+```go
+import (
+    "errors"
+    "fmt"
 
-        "github.com/aasanchez/ocpp16messages/bootnotification"
-        types "github.com/aasanchez/ocpp16types"
-    )
+    "github.com/aasanchez/ocpp16messages/bootnotification"
+    types "github.com/aasanchez/ocpp16types"
+)
 
-    conf, err := bootnotification.NewConf(bootnotification.ConfFields{
-        CurrentTime: currentTime,
-        Interval:    interval,
-        Status:      "Unknown", // not a RegistrationStatus value
-    })
-    if err != nil {
-        switch {
-        case errors.Is(err, types.ErrEmptyValue):
-            fmt.Println("missing required field")
-        case errors.Is(err, types.ErrInvalidValue):
-            fmt.Println("invalid value (enum, connectorId rule, etc.)")
-        default:
-            fmt.Println("unexpected error:", err)
-        }
+conf, err := bootnotification.NewConf(bootnotification.ConfFields{
+    CurrentTime: currentTime,
+    Interval:    interval,
+    Status:      "Unknown", // not a RegistrationStatus value
+})
+if err != nil {
+    switch {
+    case errors.Is(err, types.ErrEmptyValue):
+        fmt.Println("missing required field")
+    case errors.Is(err, types.ErrInvalidValue):
+        fmt.Println("invalid value (enum, connectorId rule, etc.)")
+    default:
+        fmt.Println("unexpected error:", err)
     }
-    _ = conf
+}
+_ = conf
+```
 
 Notes:
 
@@ -207,207 +192,40 @@ Notes:
   `Field` holds the path of the field in the message, for example
   `idTagInfo.status` or `csChargingProfiles.chargingSchedule.chargingRateUnit`.
 
-## Development
-
-### Prerequisites
-
-- Go 1.26+
-- golangci-lint v2.15.0 (the version that CI pins; it runs staticcheck)
-- gci, gofumpt, golines (formatters)
-
-### Private modules (GOPRIVATE / GONOSUMDB)
-
-If you work in an environment with private forks or private module dependencies,
-configure the Go toolchain so it does not use the public checksum database for
-those module paths:
-
-    export GOPRIVATE=github.com/<your-org>/*
-    export GONOSUMDB=$GOPRIVATE
-    export GONOPROXY=$GOPRIVATE
-
 ### FAQ
 
-- **Does `NewDateTime` accept `+02:00` timestamps?**
-  - Yes. OCPP 1.6 section 3.15 says receivers must handle time zone offsets.
-    `DateTime` accepts any offset and stores the value in UTC.
-- **Nil vs empty slices: what's the difference?**
-  - Nil means "field omitted"; empty means "field present but empty". Message
-    constructors preserve this distinction.
-- **Are messages immutable?**
-  - Yes. Their fields are unexported, the constructors copy pointers and
-    slices, and the accessors return copies. A message is safe to share
-    between goroutines.
+**Does `NewDateTime` accept `+02:00` timestamps?** Yes. OCPP 1.6 section
+3.15 says receivers must handle time zone offsets. `DateTime` accepts any
+offset and stores the value in UTC.
 
-### Testing philosophy
+**Nil or empty slice: what is the difference?** Nil means that the message
+does not have the field; empty means that the field is present and empty.
+The constructors keep this difference.
 
-This repository uses a layered test strategy:
+**Are messages immutable?** Yes. Their fields are unexported, the
+constructors copy pointers and slices, and the accessors return copies. A
+message is safe to share between goroutines.
 
-- **Unit tests (default)**: fast, deterministic, run on every CI push/PR via
-  `go test ./...` and `make test`.
-- **Example tests (default)**: executable docs that demonstrate intended usage
-  (`go test -run '^Example' ./...` and `make test-example`).
-- **Fuzz tests (opt-in)**: invariants and validation hardening under
-  `./tests_fuzz` with build tag `fuzz` (`make test-fuzz`).
-- **Race tests (opt-in)**: immutability/aliasing and concurrency guarantees
-  under `./tests_race` with build tag `race` (`make test-race`).
-- **Benchmarks (opt-in)**: performance regression guards under
-  `./tests_benchmark` with build tag `bench` (`make test-bench`).
+## Design Principles
 
-Opt-in suites are not part of default `go test ./...` by design; they are
-heavier. CI runs the race suite on every pull request and compiles the fuzz
-and benchmark suites with `go vet`. Run the fuzzers and benchmarks locally.
+1. **OCPP Naming** - Messages use `Req`/`Conf` and the spec field names to
+   match OCPP terminology
+2. **Constructor Validation** - A constructor returns an error only for a rule
+   that chapter 6 states
+3. **Fields Struct Pattern** - Typed values of `ocpp16types` passed via
+   `ReqFields`/`ConfFields` structs
+4. **Immutability** - Messages use unexported fields, accessors and copies
+5. **Error Accumulation** - Constructors report all validation errors at once
+   using `errors.Join()`
+6. **Error Wrapping** - Context preserved via `fmt.Errorf` with `%w`
+7. **No Panics** - Library never panics; all errors returned
+8. **Thread Safety** - Designed for safe concurrent use
+9. **Go Conventions** - Follows [Effective Go](https://go.dev/doc/effective_go)
+   guidelines
 
-### Performance discipline
+## Spec Coverage
 
-Benchmarks are opt-in and intended to catch regressions in high-value
-constructors and worst-case payloads.
-
-Local workflow:
-
-    make test-bench
-    go install golang.org/x/perf/cmd/benchstat@latest
-    benchstat old.txt new.txt
-
-CI does not run the benchmarks. Compare two runs locally with `benchstat`.
-
-### Common Commands (including opt-in suites)
-
-    # Install dependencies
-    go mod tidy
-
-    # Run tests
-    make test                   # Unit tests with coverage
-    make test-coverage          # Generate HTML coverage report
-    make test-example           # Run example tests (documentation tests)
-    make test-all               # Run lint and every test suite
-    make test-race              # Run race detector with -race (opt-in)
-    make test-fuzz              # Run fuzzers in ./tests_fuzz (short budget, opt-in)
-    make test-bench             # Run benchmarks in ./tests_benchmark (opt-in)
-
-    # Code quality
-    make lint                   # Run golangci-lint and go vet, on every suite
-    make format                 # Format code (gci, gofumpt, golines, gofmt)
-
-    # API changes
-    make api-diff               # Compare the exported API with origin/main
-    make release-check          # Compare with the latest release, suggest the next version
-
-    # Documentation
-    make pkgsite                # Start local documentation server at http://localhost:8080
-
-### Concurrency rules (and required race tests)
-
-This library is designed for safe concurrent use when values are treated as
-immutable. To keep this guarantee strong over time, any new public API or
-constructor changes must follow these rules.
-
-#### Immutability / aliasing rules
-
-- Never store pointers to caller-owned variables in returned values.
-  - Example: if an input field is `*string`, copy `*input` into a new local
-    variable and store a pointer to the copy.
-- Never expose internal slices directly.
-  - If a getter returns a slice, return a copy of the slice header/data.
-  - If a constructor stores a slice, allocate a new slice and copy elements.
-- Never expose internal pointers directly.
-  - If a getter returns a `*T`, return a pointer to a copy of `T`.
-
-These patterns prevent accidental mutation of internal state and eliminate
-real race hazards (e.g., aliasing an input pointer, then the caller mutating
-that variable concurrently with reads of the returned message/type).
-
-#### Race tests (required for new high-value code)
-
-Race tests live in `./tests_race` behind the `race` build tag (`//go:build race`).
-They are not part of default `go test ./...`.
-
-- Add/update race tests for:
-  - Every new `NewReq` / `NewConf` constructor that copies a pointer or a
-    slice.
-  - Every new exported `New*` constructor.
-  - Every new exported getter that returns a pointer or a slice.
-- Race tests should be high-signal:
-  - Use shared inputs across goroutines to catch unintended mutation.
-  - Include "immutability" tests that mutate a returned pointer/slice and
-    assert the original value is unchanged.
-  - Do not call `t.Fatal*` from goroutines. Use the shared concurrency helper
-    in `tests_race/helpers_test.go` (`runConcurrent`).
-
-Run locally via:
-
-    make test-race
-
-### Fuzz testing
-
-Fuzzers live in `./tests_fuzz` and are guarded by the `fuzz` build tag, so they
-do not run as part of `go test ./...`.
-
-Run fuzzers via the project helper:
-
-    make test-fuzz
-
-Tuning knobs:
-
-- `FUZZTIME` (default `5s`): per-fuzzer time budget.
-- `FUZZPROCS` (default `4`): caps fuzz worker parallelism via `GOMAXPROCS`.
-
-To run a single fuzzer directly:
-
-    go test -tags=fuzz -run=^$ -fuzz=^FuzzAuthorizeReq$ -fuzztime=10s ./tests_fuzz
-
-#### What is covered
-
-The fuzz suite is intentionally "high-scrutiny" (high-signal):
-
-- **Message rules**: fuzzers cover the message constructors that check a
-  chapter 6 rule, for example a required enumeration or a connectorId rule.
-  A constructor that returns no error has no rule to fuzz.
-- **Chapter 6 rules**: fuzzers check the connectorId rules of chapter 6, for
-  example `connectorId >= 0` for StatusNotification.req. The rules of the
-  types themselves are tested in `ocpp16types`.
-- **Error semantics**: when construction fails, fuzzers require the returned
-  error to wrap the shared sentinel validation errors
-  (`types.ErrEmptyValue` / `types.ErrInvalidValue`).
-- **Success invariants**: when construction succeeds, fuzzers assert strong
-  postconditions (range checks, nil vs empty slice preservation, UTC
-  `DateTime` values, and round-tripping of string/int fields).
-
-#### Editor support (VS Code)
-
-For local development, `.vscode/settings.json` configures `gopls` to include
-`-tags=fuzz,race,bench` so the `./tests_fuzz`, `./tests_race`, and
-`./tests_benchmark` test packages are indexed in the editor.
-
-### CI
-
-- The CI workflow runs on every pull request to `main` and on every push to
-  `main`. It checks the module, runs the tests with the minimum Go version
-  of `go.mod` (oldstable) and the latest Go release (stable), runs the race
-  suite, golangci-lint (which runs staticcheck) on the code and on the race,
-  fuzz and bench suites, `go vet` (also for 32-bit `GOARCH=386`), the
-  examples and the API diff.
-- The Weekly workflow runs the unit and example tests on Linux, macOS and
-  Windows, with oldstable and stable Go, and the race, fuzz and benchmark
-  suites. It runs on `main`, every Sunday at 06:00 UTC and on demand.
-- The Weekly Security workflow runs `govulncheck` and `go mod verify` on
-  every pull request, on `main` and every Sunday. Dependency Review checks
-  the dependencies that a pull request adds. Go Report Card refreshes on
-  every tag.
-- Codecov requires 100% coverage for the project and for each patch.
-- Every action is pinned to a commit SHA, and golangci-lint (v2.15.0) and
-  apidiff are pinned to fixed versions, so a new release cannot break CI on
-  a push that changed nothing.
-
-### Test Coverage
-
-Reports are generated in the `reports/` directory:
-
-- `reports/coverage.out` - Coverage data
-- `reports/golangci-lint.txt` - Lint results
-
-## OCPP 1.6 Compliance
-
-### Type System
+### Rules this package checks
 
 Every field of a message uses a type of
 [`ocpp16types`](https://pkg.go.dev/github.com/aasanchez/ocpp16types), which
@@ -467,62 +285,200 @@ the type integer with no other rule.
 | UnlockConnector               | Done    | Done         | `unlockconnector`               |
 | UpdateFirmware                | Done    | Done         | `updatefirmware`                |
 
-### Design Principles
+## Development
 
-1. **OCPP Naming** - Messages use `Req`/`Conf` and the spec field names to
-   match OCPP terminology
-2. **Constructor Validation** - A constructor returns an error only for a rule
-   that chapter 6 states
-3. **Fields Struct Pattern** - Typed values of `ocpp16types` passed via
-   `ReqFields`/`ConfFields` structs
-4. **Immutability** - Messages use unexported fields, accessors and copies
-5. **Error Accumulation** - Constructors report all validation errors at once
-   using `errors.Join()`
-6. **Error Wrapping** - Context preserved via `fmt.Errorf` with `%w`
-7. **No Panics** - Library never panics; all errors returned
-8. **Thread Safety** - Designed for safe concurrent use
-9. **Go Conventions** - Follows [Effective Go](https://go.dev/doc/effective_go)
-   guidelines
+### Commands
 
-## Security
+The `Makefile` is the same in `ocpp16types` and `ocpp16messages`.
+[AGENTS.md](AGENTS.md) lists the tools that each target needs.
 
-Security is critical for EV charging infrastructure. This library:
+```bash
+make test           # Unit tests with coverage, in reports/coverage.out
+make test-coverage  # HTML coverage report, in reports/coverage.html
+make test-example   # Example tests (the godoc examples)
+make test-race      # All tests with the race detector
+make test-fuzz      # Each fuzzer in ./tests_fuzz for FUZZTIME (default 5s)
+make test-bench     # Benchmarks in ./tests_benchmark, in reports/bench.txt
+make test-all       # lint, test, test-example, test-fuzz, test-bench, test-race
+make lint           # golangci-lint and go vet, also with GOARCH=386
+make lint-md        # markdownlint on every Markdown file
+make format         # gci, gofumpt, golines and gofmt
+make api-diff       # Exported API changes compared with origin/main
+make release-check  # Exported API changes since the latest release
+make pkgsite        # Local documentation server on port 8080
+```
 
-- Validates all input at construction time
-- Prevents injection attacks via strict type constraints
-- Provides clear error messages without exposing internals
-- Uses immutable types to prevent tampering
-- Is designed for safe concurrent use
+### Test suites
 
-**Reporting vulnerabilities:** use
-[GitHub private vulnerability reporting](https://github.com/aasanchez/ocpp16messages/security).
+`go test ./...` runs the unit tests and the example tests. The opt-in
+suites need a build tag, so a plain `go test ./...` leaves them out:
 
-## Contributing
+- Fuzz tests: `./tests_fuzz`, build tag `fuzz` (`make test-fuzz`).
+- Benchmarks: `./tests_benchmark`, build tag `bench` (`make test-bench`).
+- Race tests: `./tests_race`, build tag `race`. `make test-race` runs them
+  and every other test with the race detector.
 
-We welcome contributions! Please:
+CI runs the race detector on every pull request and compiles the fuzz and
+benchmark suites. The Weekly workflow runs all of them.
 
-1. Follow Go best practices and [Effective Go](https://go.dev/doc/effective_go)
-2. Add tests for all new functionality
-3. Ensure `make test-all` passes
-4. Run `make lint` and `make format` before committing
-5. Document all exported types and functions
-6. Follow the existing code style
+### Fuzz tests
 
-See [AGENTS.md](AGENTS.md) for the tools, commands and rules of the project.
+Fuzzers live in `./tests_fuzz` and are guarded by the `fuzz` build tag, so they
+do not run as part of `go test ./...`.
 
-## License
+Run fuzzers via the project helper:
 
-See [LICENSE](./LICENSE)
+```sh
+make test-fuzz
+```
 
-## Resources
+Tuning knobs:
 
-- [OCPP 1.6 Specification](https://www.openchargealliance.org/protocols/ocpp-16/)
-- [Go Package Documentation](https://pkg.go.dev/github.com/aasanchez/ocpp16messages)
-- [ocpp16types](https://pkg.go.dev/github.com/aasanchez/ocpp16types)
-- [Development Guide](AGENTS.md)
-- [Contributing](CONTRIBUTING.md)
+- `FUZZTIME` (default `5s`): per-fuzzer time budget.
+- `FUZZPROCS` (default `4`): caps fuzz worker parallelism via `GOMAXPROCS`.
 
-## Performance Analysis: Custom Types vs Primitives
+To run a single fuzzer directly:
+
+```sh
+go test -tags=fuzz -run=^$ -fuzz=^FuzzAuthorizeReq$ -fuzztime=10s ./tests_fuzz
+```
+
+#### What is covered
+
+The fuzz suite is intentionally "high-scrutiny" (high-signal):
+
+- **Message rules**: fuzzers cover the message constructors that check a
+  chapter 6 rule, for example a required enumeration or a connectorId rule.
+  A constructor that returns no error has no rule to fuzz.
+- **Chapter 6 rules**: fuzzers check the connectorId rules of chapter 6, for
+  example `connectorId >= 0` for StatusNotification.req. The rules of the
+  types themselves are tested in `ocpp16types`.
+- **Error semantics**: when construction fails, fuzzers require the returned
+  error to wrap the shared sentinel validation errors
+  (`types.ErrEmptyValue` / `types.ErrInvalidValue`).
+- **Success invariants**: when construction succeeds, fuzzers assert strong
+  postconditions (range checks, nil vs empty slice preservation, UTC
+  `DateTime` values, and round-tripping of string/int fields).
+
+### Concurrency rules and race tests
+
+This library is designed for safe concurrent use when values are treated as
+immutable. To keep this guarantee strong over time, any new public API or
+constructor changes must follow these rules.
+
+#### Immutability / aliasing rules
+
+- Never store pointers to caller-owned variables in returned values.
+  - Example: if an input field is `*string`, copy `*input` into a new local
+    variable and store a pointer to the copy.
+- Never expose internal slices directly.
+  - If a getter returns a slice, return a copy of the slice header/data.
+  - If a constructor stores a slice, allocate a new slice and copy elements.
+- Never expose internal pointers directly.
+  - If a getter returns a `*T`, return a pointer to a copy of `T`.
+
+These patterns prevent accidental mutation of internal state and eliminate
+real race hazards (e.g., aliasing an input pointer, then the caller mutating
+that variable concurrently with reads of the returned message/type).
+
+#### Race tests (required for new high-value code)
+
+Race tests live in `./tests_race` behind the `race` build tag (`//go:build
+race`). They are not part of default `go test ./...`.
+
+- Add/update race tests for:
+  - Every new `NewReq` / `NewConf` constructor that copies a pointer or a
+    slice.
+  - Every new exported `New*` constructor.
+  - Every new exported getter that returns a pointer or a slice.
+- Race tests should be high-signal:
+  - Use shared inputs across goroutines to catch unintended mutation.
+  - Include "immutability" tests that mutate a returned pointer/slice and
+    assert the original value is unchanged.
+  - Do not call `t.Fatal*` from goroutines. Use the shared concurrency helper
+    in `tests_race/helpers_test.go` (`runConcurrent`).
+
+Run locally via:
+
+```sh
+make test-race
+```
+
+### Benchmarks
+
+Benchmarks are opt-in and intended to catch regressions in high-value
+constructors and worst-case payloads.
+
+Local workflow:
+
+```sh
+make test-bench
+go install golang.org/x/perf/cmd/benchstat@latest
+benchstat old.txt new.txt
+```
+
+The Weekly workflow runs the benchmarks but does not compare them. Compare
+two runs locally with `benchstat`.
+
+### CI
+
+GitHub Actions runs these workflows. They are the same in `ocpp16types` and
+`ocpp16messages`, except for the module name and the build tags of the
+opt-in suites.
+
+| Workflow | When it runs |
+|---|---|
+| CI | Every pull request to `main` and every push to `main` |
+| Dependency Review | Every pull request |
+| Weekly Security (`govulncheck`, `go mod verify`) | Every pull request, every push to `main`, Sundays 06:00 UTC |
+| Weekly (tests on Linux, macOS and Windows; race, fuzz and benchmarks) | Every push to `main`, Sundays 06:00 UTC, on demand |
+| Go Report Card | Every tag |
+| Release | Every pushed `v*` tag |
+
+The CI workflow has these jobs:
+
+1. Module hygiene: `go mod verify`, and `go mod tidy` must change nothing.
+2. Test, with two Go versions: `oldstable` (the `go.mod` minimum) and
+   `stable`. Unit and example tests with coverage; Codecov upload on
+   `stable`. Codecov requires 100% coverage of the project and of each
+   patch.
+3. Race detector (`make test-race`).
+4. `golangci-lint` v2.15.0 with the build tags of the opt-in suites. It runs
+   staticcheck.
+5. `go vet` with the build tags of the opt-in suites, then again with
+   `GOARCH=386`, so the code also compiles where `int` has 32 bits.
+6. Docs smoke: the example tests and markdownlint.
+7. API diff: compares the exported API with the base commit, using
+   `apidiff`. An incompatible change fails the job unless a commit declares
+   it breaking (`type!:` or a `BREAKING CHANGE:` footer).
+8. Required checks: passes only when every job above passes.
+
+A new push to a pull request cancels the runs that are still in progress for
+the older commit. Runs on `main` are never cancelled. Every action is pinned
+to a commit SHA, and golangci-lint and apidiff are pinned to fixed versions.
+
+### Project Structure
+
+```text
+.
+├── authorize/ … updatefirmware/   # One package per OCPP 1.6 operation
+│   ├── request.go                 # Req, ReqFields and NewReq for <Operation>.req
+│   ├── confirmation.go            # Conf, ConfFields and NewConf for <Operation>.conf
+│   ├── doc.go                     # Package documentation
+│   └── tests/                     # Public API tests (black-box)
+├── internal/check/                # Error helpers for chapter 6 rules
+├── internal/clone/                # Copies of pointers and slices
+├── internal/testutil/             # Test fixtures (not part of the API)
+├── tests_fuzz/                    # Fuzzers (build tag fuzz)
+├── tests_race/                    # Race tests (build tag race)
+└── tests_benchmark/               # Benchmarks (build tag bench)
+```
+
+The OCPP 1.6 types, such as `CiString20Type`, `DateTime`, `Integer`,
+`IdTagInfo`, `MeterValue`, `ChargingProfile` and every enumeration, live in
+[`ocpp16types`](https://pkg.go.dev/github.com/aasanchez/ocpp16types).
+
+### Performance: custom types and primitives
 
 Condensed result:
 
@@ -552,8 +508,63 @@ Full benchmark report with 6 charts and detailed analysis:
 
 Reproduce:
 
-<!-- markdownlint-disable MD046 -->
 ```sh
 go run ./scripts/benchreport.go
 ```
-<!-- markdownlint-enable MD046 -->
+
+### Private modules
+
+If you work in an environment with private forks or private module dependencies,
+configure the Go toolchain so it does not use the public checksum database for
+those module paths:
+
+```sh
+export GOPRIVATE=github.com/<your-org>/*
+export GONOSUMDB=$GOPRIVATE
+export GONOPROXY=$GOPRIVATE
+```
+
+### Editor support (VS Code)
+
+For local development, `.vscode/settings.json` configures `gopls` to include
+`-tags=fuzz,race,bench` so the `./tests_fuzz`, `./tests_race`, and
+`./tests_benchmark` test packages are indexed in the editor.
+
+## Documentation
+
+The godoc is the main documentation. Read it on
+[pkg.go.dev](https://pkg.go.dev/github.com/aasanchez/ocpp16messages), or run a
+local pkgsite server with `make pkgsite` and open
+`http://localhost:8080/github.com/aasanchez/ocpp16messages`.
+
+Other sources:
+
+- [OCPP 1.6
+  specification](https://www.openchargealliance.org/protocols/ocpp-16/)
+- [`ocpp16types`
+  documentation](https://pkg.go.dev/github.com/aasanchez/ocpp16types)
+
+## Security
+
+Report a vulnerability in private, with [GitHub private vulnerability
+reporting](https://github.com/aasanchez/ocpp16messages/security). Do not open a
+public issue for it.
+
+The package checks every value when it is built, and its values are
+immutable. It never panics, logs or exits: a constructor reports each rule
+that the input breaks as an error, and your application decides what to do.
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request.
+[AGENTS.md](AGENTS.md) lists the tools, the commands and the rules of the
+project, for people and coding agents.
+
+## Changelog
+
+[CHANGELOG.md](CHANGELOG.md) lists the changes in each release, with the
+breaking changes and how to upgrade.
+
+## License
+
+[MIT](LICENSE). Copyright (c) 2026 Alexis Sanchez.

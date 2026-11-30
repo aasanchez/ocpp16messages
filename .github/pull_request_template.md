@@ -6,17 +6,17 @@ Describe the change and why it is needed.
 
 ## Checklist
 
-- [ ] Tests added/updated (unit + public API tests in `tests/`)
+- [ ] Tests added or updated (public API tests in `tests/`), with an `Example` for new public API
 - [ ] `make lint` passes
 - [ ] `make test` passes
-- [ ] Docs updated (if public behavior changed)
-- [ ] Opt-in suites considered (fuzz/race/bench) for high-value changes
+- [ ] godoc, `doc.go`, README and other docs updated (if public behavior changed)
+- [ ] A line under `Unreleased` in `CHANGELOG.md` (API or rule change)
+- [ ] Opt-in suites considered (fuzz, race, bench) for high-value changes
 
 ## OCPP compliance (if applicable)
 
-- Operation:
-- `.req` / `.conf`:
+- Operation and message (`.req` or `.conf`, chapter 6 section):
 - Spec reference (section/page):
-- Example payload:
+- Example value:
 - Expected behavior:
 - Actual behavior:
