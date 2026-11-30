@@ -10,6 +10,11 @@ with the section names of Conventional Changelog. The project follows
 
 ### Build System
 
+- The Release workflow checks the tag signature with `git tag -v` and the
+  GPG keys of the repository owner on GitHub, not by looking for the
+  signature marker in the tag text. `scripts/release-notes.sh` prints the
+  link definitions that a section uses, so the release notes keep their
+  links. Both files are the same as in `ocpp16types`.
 - The Weekly workflow also runs the race, fuzz and benchmark suites, as in
   `ocpp16types`. The commented-out jobs are removed.
 - New workflows, the same as in `ocpp16types`: Weekly Security
