@@ -45,9 +45,9 @@ go run ./scripts/benchreport.go
 
 | Case | Custom ns/op | PrimitiveValidated ns/op | Ratio |
 | ---- | -----------: | -----------------------: | ----: |
-| SendLocalListReq_1000 | 105316.00 | 76669.00 | 1.37x |
-| GetConfigurationReq_1000 | 36278.00 | 9116.00 | 3.98x |
-| StartTransactionReq | 233.60 | 65.68 | 3.56x |
+| SendLocalListReq_1000 | 86146.00 | 77064.00 | 1.12x |
+| GetConfigurationReq_1000 | 30812.00 | 8572.00 | 3.59x |
+| StartTransactionReq | 190.10 | 49.53 | 3.84x |
 
 ## Analysis
 
