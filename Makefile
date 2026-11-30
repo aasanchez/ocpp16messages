@@ -13,6 +13,8 @@ COVERPKG = $$(go list ./... | grep -v -e /scripts -e /tests -e tests_ -e /intern
 # leaves the race tag out.
 TAGS := race,fuzz,bench
 TAGS_386 := fuzz,bench
+# markdownlint-cli version for lint-md, the same as in CI.
+MARKDOWNLINT_VERSION ?= 0.45.0
 
 ##@ Helpers
 help: ## Display this help message, listing all available targets and their descriptions.
@@ -88,6 +90,9 @@ lint: ## Run golangci-lint (it includes staticcheck) and go vet, on every suite.
 	@go vet -tags=$(TAGS) ./...
 	@GOARCH=386 go vet -tags=$(TAGS_386) ./...
 
+lint-md: ## Run markdownlint (MARKDOWNLINT_VERSION, needs npx) on every Markdown file. Fails on any finding.
+	@npx --yes markdownlint-cli@$(MARKDOWNLINT_VERSION) --config .markdownlint.json --ignore node_modules --ignore reports '**/*.md'
+
 format: ## Format Go code to maintain consistent styling across the codebase.
 	@rg --files -g '*.go' | xargs gci write
 	@rg --files -g '*.go' | xargs gofumpt -l -w
@@ -102,4 +107,4 @@ pkgsite: ## Start a local pkgsite server to browse Go documentation interactivel
 	@nohup pkgsite -http=:8080 . > /dev/null 2>&1 &
 	@echo "pkgsite server started. Open http://localhost:8080/$(MODULE)"
 
-.PHONY: help test test-coverage test-example test-all test-fuzz test-race test-bench api-diff release-check lint format pkgsite
+.PHONY: help test test-coverage test-example test-all test-fuzz test-race test-bench api-diff release-check lint lint-md format pkgsite

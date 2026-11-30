@@ -52,11 +52,18 @@ go run ./scripts/benchreport.go
 ## Analysis
 
 1. `PrimitiveDirect` is the fastest baseline because it skips validation.
-2. Against a fair baseline (`PrimitiveValidated`), custom types add bounded overhead but keep all OCPP validation centralized.
-3. As input size grows, custom and validated primitive lines trend similarly (same O(n) shape), which means scaling behavior is predictable.
-4. Allocation charts show where object wrapping adds memory cost; this is measurable but small compared to typical network/JSON costs in end-to-end OCPP flows.
+2. Against a fair baseline (`PrimitiveValidated`), custom types add
+   bounded overhead but keep all OCPP validation centralized.
+3. As input size grows, custom and validated primitive lines trend
+   similarly (same O(n) shape), which means scaling behavior is predictable.
+4. Allocation charts show where object wrapping adds memory cost; this is
+   measurable but small compared to typical network/JSON costs in end-to-end
+   OCPP flows.
 
 ## Conclusion
 
-Using first-class datatypes is a speed vs safety tradeoff. If you want maximum raw microbenchmark speed, direct primitives win.
-If you want stronger correctness guarantees, clearer APIs, and less repeated validation logic, custom datatypes provide a practical and predictable cost profile.
+Using first-class datatypes is a speed vs safety tradeoff. If you want
+maximum raw microbenchmark speed, direct primitives win.
+If you want stronger correctness guarantees, clearer APIs, and less repeated
+validation logic, custom datatypes provide a practical and predictable cost
+profile.
