@@ -6,6 +6,11 @@ on:
     tags:
       - v*
 
+# The action only calls the Go Report Card API, so the token needs no
+# write access.
+permissions:
+  contents: read
+
 jobs:
   benchmark:
     runs-on: ubuntu-latest
