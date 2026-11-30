@@ -19,25 +19,25 @@
   <line x1="95.00" y1="470.00" x2="930.00" y2="470.00" stroke="#eee"/>
   <text x="87.00" y="474.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">0.0</text>
   <line x1="95.00" y1="404.17" x2="930.00" y2="404.17" stroke="#eee"/>
-  <text x="87.00" y="408.17" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">1.8</text>
+  <text x="87.00" y="408.17" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">184.8</text>
   <line x1="95.00" y1="338.33" x2="930.00" y2="338.33" stroke="#eee"/>
-  <text x="87.00" y="342.33" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">3.7</text>
+  <text x="87.00" y="342.33" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">369.6</text>
   <line x1="95.00" y1="272.50" x2="930.00" y2="272.50" stroke="#eee"/>
-  <text x="87.00" y="276.50" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">5.5</text>
+  <text x="87.00" y="276.50" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">554.4</text>
   <line x1="95.00" y1="206.67" x2="930.00" y2="206.67" stroke="#eee"/>
-  <text x="87.00" y="210.67" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">7.3</text>
+  <text x="87.00" y="210.67" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">739.2</text>
   <line x1="95.00" y1="140.83" x2="930.00" y2="140.83" stroke="#eee"/>
-  <text x="87.00" y="144.83" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">9.2</text>
+  <text x="87.00" y="144.83" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">924.0</text>
   <line x1="95.00" y1="75.00" x2="930.00" y2="75.00" stroke="#eee"/>
-  <text x="87.00" y="79.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">11.0</text>
-  <text x="512.50" y="522.00" font-size="13" text-anchor="middle" fill="#333" font-family="Helvetica,Arial,sans-serif">Input size</text>
+  <text x="87.00" y="79.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">1108.8</text>
   <text x="28" y="272.50" font-size="13" text-anchor="middle" fill="#333" transform="rotate(-90 28 272.50)" font-family="Helvetica,Arial,sans-serif">allocs/op</text>
-  <polyline points="95.00,434.09 115.06,290.45 177.75,218.64 303.12,182.73 512.08,146.82 930.00,110.91" fill="none" stroke="#d1495b" stroke-width="3"/>
-  <circle cx="95.00" cy="434.09" r="4.2" fill="#d1495b"/>
-  <circle cx="115.06" cy="290.45" r="4.2" fill="#d1495b"/>
-  <circle cx="177.75" cy="218.64" r="4.2" fill="#d1495b"/>
-  <circle cx="303.12" cy="182.73" r="4.2" fill="#d1495b"/>
-  <circle cx="512.08" cy="146.82" r="4.2" fill="#d1495b"/>
+  <text x="512.50" y="522.00" font-size="13" text-anchor="middle" fill="#333" font-family="Helvetica,Arial,sans-serif">Input size</text>
+  <polyline points="95.00,468.93 115.06,458.96 177.75,432.24 303.12,378.80 512.08,289.74 930.00,110.91" fill="none" stroke="#d1495b" stroke-width="3"/>
+  <circle cx="95.00" cy="468.93" r="4.2" fill="#d1495b"/>
+  <circle cx="115.06" cy="458.96" r="4.2" fill="#d1495b"/>
+  <circle cx="177.75" cy="432.24" r="4.2" fill="#d1495b"/>
+  <circle cx="303.12" cy="378.80" r="4.2" fill="#d1495b"/>
+  <circle cx="512.08" cy="289.74" r="4.2" fill="#d1495b"/>
   <circle cx="930.00" cy="110.91" r="4.2" fill="#d1495b"/>
   <polyline points="95.00,470.00 115.06,470.00 177.75,470.00 303.12,470.00 512.08,470.00 930.00,470.00" fill="none" stroke="#2a9d8f" stroke-width="3"/>
   <circle cx="95.00" cy="470.00" r="4.2" fill="#2a9d8f"/>
@@ -46,13 +46,13 @@
   <circle cx="303.12" cy="470.00" r="4.2" fill="#2a9d8f"/>
   <circle cx="512.08" cy="470.00" r="4.2" fill="#2a9d8f"/>
   <circle cx="930.00" cy="470.00" r="4.2" fill="#2a9d8f"/>
-  <polyline points="95.00,470.00 115.06,470.00 177.75,470.00 303.12,470.00 512.08,470.00 930.00,470.00" fill="none" stroke="#1f77b4" stroke-width="3"/>
-  <circle cx="95.00" cy="470.00" r="4.2" fill="#1f77b4"/>
-  <circle cx="115.06" cy="470.00" r="4.2" fill="#1f77b4"/>
-  <circle cx="177.75" cy="470.00" r="4.2" fill="#1f77b4"/>
-  <circle cx="303.12" cy="470.00" r="4.2" fill="#1f77b4"/>
-  <circle cx="512.08" cy="470.00" r="4.2" fill="#1f77b4"/>
-  <circle cx="930.00" cy="470.00" r="4.2" fill="#1f77b4"/>
+  <polyline points="95.00,469.64 115.06,460.03 177.75,433.31 303.12,379.87 512.08,290.81 930.00,111.98" fill="none" stroke="#1f77b4" stroke-width="3"/>
+  <circle cx="95.00" cy="469.64" r="4.2" fill="#1f77b4"/>
+  <circle cx="115.06" cy="460.03" r="4.2" fill="#1f77b4"/>
+  <circle cx="177.75" cy="433.31" r="4.2" fill="#1f77b4"/>
+  <circle cx="303.12" cy="379.87" r="4.2" fill="#1f77b4"/>
+  <circle cx="512.08" cy="290.81" r="4.2" fill="#1f77b4"/>
+  <circle cx="930.00" cy="111.98" r="4.2" fill="#1f77b4"/>
   <line x1="640.00" y1="86.00" x2="670.00" y2="86.00" stroke="#d1495b" stroke-width="3"/>
   <circle cx="655.00" cy="86.00" r="4" fill="#d1495b"/>
   <text x="680.00" y="90.00" font-size="12" fill="#333" font-family="Helvetica,Arial,sans-serif">Custom</text>

@@ -1,36 +1,28 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="980" height="560" viewBox="0 0 980 560">
   <rect x="0" y="0" width="100%" height="100%" fill="white"/>
-  <text x="490" y="34" font-size="21" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">Core Constructors and Message Path (ns/op)</text>
+  <text x="490" y="34" font-size="21" text-anchor="middle" font-family="Helvetica,Arial,sans-serif">Message Constructor Path (ns/op)</text>
   <line x1="95.00" y1="450.00" x2="930.00" y2="450.00" stroke="#222" stroke-width="1.5"/>
   <line x1="95.00" y1="75.00" x2="95.00" y2="450.00" stroke="#222" stroke-width="1.5"/>
-  <text x="234.17" y="474.00" font-size="12" text-anchor="middle" fill="#333" font-family="Helvetica,Arial,sans-serif">DateTime</text>
-  <text x="512.50" y="474.00" font-size="12" text-anchor="middle" fill="#333" font-family="Helvetica,Arial,sans-serif">ParentIdTag</text>
-  <text x="790.83" y="474.00" font-size="12" text-anchor="middle" fill="#333" font-family="Helvetica,Arial,sans-serif">StartTransactionReq</text>
+  <text x="512.50" y="474.00" font-size="12" text-anchor="middle" fill="#333" font-family="Helvetica,Arial,sans-serif">StartTransactionReq</text>
   <line x1="95.00" y1="450.00" x2="930.00" y2="450.00" stroke="#eee"/>
   <text x="87.00" y="454.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">0.00</text>
   <line x1="95.00" y1="387.50" x2="930.00" y2="387.50" stroke="#eee"/>
-  <text x="87.00" y="391.50" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">7.33</text>
+  <text x="87.00" y="391.50" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">42.83</text>
   <line x1="95.00" y1="325.00" x2="930.00" y2="325.00" stroke="#eee"/>
-  <text x="87.00" y="329.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">14.66</text>
+  <text x="87.00" y="329.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">85.65</text>
   <line x1="95.00" y1="262.50" x2="930.00" y2="262.50" stroke="#eee"/>
-  <text x="87.00" y="266.50" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">21.99</text>
+  <text x="87.00" y="266.50" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">128.48</text>
   <line x1="95.00" y1="200.00" x2="930.00" y2="200.00" stroke="#eee"/>
-  <text x="87.00" y="204.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">29.32</text>
+  <text x="87.00" y="204.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">171.31</text>
   <line x1="95.00" y1="137.50" x2="930.00" y2="137.50" stroke="#eee"/>
-  <text x="87.00" y="141.50" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">36.65</text>
+  <text x="87.00" y="141.50" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">214.13</text>
   <line x1="95.00" y1="75.00" x2="930.00" y2="75.00" stroke="#eee"/>
-  <text x="87.00" y="79.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">43.98</text>
-  <text x="26" y="262.50" font-size="13" text-anchor="middle" fill="#333" transform="rotate(-90 26 262.50)" font-family="Helvetica,Arial,sans-serif">ns/op</text>
-  <rect x="136.75" y="255.24" width="64.94" height="194.76" fill="#d1495b"/>
-  <rect x="201.69" y="444.44" width="64.94" height="5.56" fill="#2a9d8f"/>
-  <rect x="266.64" y="167.24" width="64.94" height="282.76" fill="#1f77b4"/>
-  <rect x="415.08" y="252.60" width="64.94" height="197.40" fill="#d1495b"/>
-  <rect x="480.03" y="364.30" width="64.94" height="85.70" fill="#2a9d8f"/>
-  <rect x="544.97" y="327.72" width="64.94" height="122.28" fill="#1f77b4"/>
-  <rect x="693.42" y="109.09" width="64.94" height="340.91" fill="#d1495b"/>
-  <rect x="758.36" y="444.62" width="64.94" height="5.38" fill="#2a9d8f"/>
-  <rect x="823.31" y="219.43" width="64.94" height="230.57" fill="#1f77b4"/>
+  <text x="87.00" y="79.00" font-size="12" text-anchor="end" fill="#333" font-family="Helvetica,Arial,sans-serif">256.96</text>
+  <text x="28" y="262.50" font-size="13" text-anchor="middle" fill="#333" transform="rotate(-90 28 262.50)" font-family="Helvetica,Arial,sans-serif">ns/op</text>
+  <rect x="220.25" y="109.09" width="194.83" height="340.91" fill="#d1495b"/>
+  <rect x="415.08" y="448.85" width="194.83" height="1.15" fill="#2a9d8f"/>
+  <rect x="609.92" y="354.15" width="194.83" height="95.85" fill="#1f77b4"/>
   <line x1="640.00" y1="86.00" x2="670.00" y2="86.00" stroke="#d1495b" stroke-width="3"/>
   <circle cx="655.00" cy="86.00" r="4" fill="#d1495b"/>
   <text x="680.00" y="90.00" font-size="12" fill="#333" font-family="Helvetica,Arial,sans-serif">Custom</text>

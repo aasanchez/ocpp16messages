@@ -516,13 +516,13 @@ Condensed result:
 
 Benchmark suite structure:
 
-- `analysis_benchmak/bench_macro_messages_test.go`: end-to-end message
+- `analysis_benchmark/bench_macro_messages_test.go`: end-to-end message
   constructor path (`StartTransactionReq`).
-- `analysis_benchmak/bench_scaling_sendlocallist_test.go`: slice-heavy scaling
+- `analysis_benchmark/bench_scaling_sendlocallist_test.go`: slice-heavy scaling
   (`SendLocalListReq`) at `1, 25, 100, 250, 500, 1000`.
-- `analysis_benchmak/bench_getconfiguration_scaling_test.go`: key-list scaling
+- `analysis_benchmark/bench_getconfiguration_scaling_test.go`: key-list scaling
   (`GetConfigurationReq`) at `1, 25, 100, 250, 500, 1000`.
-- `analysis_benchmak/bench_common_test.go`: shared primitive baselines and
+- `analysis_benchmark/bench_common_test.go`: shared primitive baselines and
   validation helpers to keep comparisons consistent.
 
 Single summary chart (`Custom / PrimitiveValidated`, lower is better):

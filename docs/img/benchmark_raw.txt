@@ -1,53 +1,45 @@
-goos: darwin
-goarch: arm64
-pkg: github.com/aasanchez/ocpp16messages/analysis_benchmak
-cpu: Apple M4
-BenchmarkGetConfigurationReq_Custom_1-10                   	41662868	        27.73 ns/op	      16 B/op	       1 allocs/op
-BenchmarkGetConfigurationReq_Custom_25-10                  	 2303264	       510.4 ns/op	    1008 B/op	       6 allocs/op
-BenchmarkGetConfigurationReq_Custom_100-10                 	  688486	      1746 ns/op	    4464 B/op	       8 allocs/op
-BenchmarkGetConfigurationReq_Custom_250-10                 	  293872	      4044 ns/op	    9328 B/op	       9 allocs/op
-BenchmarkGetConfigurationReq_Custom_500-10                 	  151240	      8076 ns/op	   18800 B/op	      10 allocs/op
-BenchmarkGetConfigurationReq_Custom_1000-10                	   75400	     15948 ns/op	   35184 B/op	      11 allocs/op
-BenchmarkGetConfigurationReq_PrimitiveDirect_1-10          	1000000000	         0.4871 ns/op	       0 B/op	       0 allocs/op
-BenchmarkGetConfigurationReq_PrimitiveDirect_25-10         	1000000000	         0.4940 ns/op	       0 B/op	       0 allocs/op
-BenchmarkGetConfigurationReq_PrimitiveDirect_100-10        	1000000000	         0.4698 ns/op	       0 B/op	       0 allocs/op
-BenchmarkGetConfigurationReq_PrimitiveDirect_250-10        	1000000000	         0.4769 ns/op	       0 B/op	       0 allocs/op
-BenchmarkGetConfigurationReq_PrimitiveDirect_500-10        	1000000000	         0.4680 ns/op	       0 B/op	       0 allocs/op
-BenchmarkGetConfigurationReq_PrimitiveDirect_1000-10       	1000000000	         0.4686 ns/op	       0 B/op	       0 allocs/op
-BenchmarkGetConfigurationReq_PrimitiveValidated_1-10       	155708635	         7.906 ns/op	       0 B/op	       0 allocs/op
-BenchmarkGetConfigurationReq_PrimitiveValidated_25-10      	 7661152	       169.3 ns/op	       0 B/op	       0 allocs/op
-BenchmarkGetConfigurationReq_PrimitiveValidated_100-10     	 1679824	       684.8 ns/op	       0 B/op	       0 allocs/op
-BenchmarkGetConfigurationReq_PrimitiveValidated_250-10     	  727611	      1718 ns/op	       0 B/op	       0 allocs/op
-BenchmarkGetConfigurationReq_PrimitiveValidated_500-10     	  354840	      3509 ns/op	       0 B/op	       0 allocs/op
-BenchmarkGetConfigurationReq_PrimitiveValidated_1000-10    	  193166	      6074 ns/op	       0 B/op	       0 allocs/op
-BenchmarkStartTransactionReq_Custom-10                     	30233617	        39.98 ns/op	       2 B/op	       1 allocs/op
-BenchmarkStartTransactionReq_PrimitiveDirect-10            	1000000000	         0.6311 ns/op	       0 B/op	       0 allocs/op
-BenchmarkStartTransactionReq_PrimitiveValidated-10         	46113052	        27.04 ns/op	       0 B/op	       0 allocs/op
-BenchmarkDateTime_CustomType-10                            	54065823	        22.84 ns/op	       0 B/op	       0 allocs/op
-BenchmarkDateTime_PrimitiveDirect-10                       	1000000000	         0.6524 ns/op	       0 B/op	       0 allocs/op
-BenchmarkDateTime_PrimitiveValidated-10                    	53046196	        33.16 ns/op	       0 B/op	       0 allocs/op
-BenchmarkParentIdTag_CustomChain-10                        	51165343	        23.15 ns/op	      16 B/op	       1 allocs/op
-BenchmarkParentIdTag_PrimitiveDirect-10                    	100000000	        10.05 ns/op	      16 B/op	       1 allocs/op
-BenchmarkParentIdTag_PrimitiveValidated-10                 	82833358	        14.34 ns/op	      16 B/op	       1 allocs/op
-BenchmarkParentIdTag_CustomReadPrimitive-10                	1000000000	         0.6667 ns/op	       0 B/op	       0 allocs/op
-BenchmarkParentIdTag_PrimitiveRead-10                      	1000000000	         0.5848 ns/op	       0 B/op	       0 allocs/op
-BenchmarkSendLocalListReq_Custom_1-10                      	37127851	        31.14 ns/op	      24 B/op	       1 allocs/op
-BenchmarkSendLocalListReq_Custom_25-10                     	 3300676	       392.2 ns/op	    1616 B/op	       5 allocs/op
-BenchmarkSendLocalListReq_Custom_100-10                    	  962335	      1216 ns/op	    7504 B/op	       7 allocs/op
-BenchmarkSendLocalListReq_Custom_250-10                    	  434026	      2895 ns/op	   15696 B/op	       8 allocs/op
-BenchmarkSendLocalListReq_Custom_500-10                    	  220056	      5555 ns/op	   32080 B/op	       9 allocs/op
-BenchmarkSendLocalListReq_Custom_1000-10                   	  120146	     10137 ns/op	   59344 B/op	      10 allocs/op
-BenchmarkSendLocalListReq_PrimitiveDirect_1-10             	1000000000	         0.6159 ns/op	       0 B/op	       0 allocs/op
-BenchmarkSendLocalListReq_PrimitiveDirect_25-10            	1000000000	         0.5956 ns/op	       0 B/op	       0 allocs/op
-BenchmarkSendLocalListReq_PrimitiveDirect_100-10           	1000000000	         0.5928 ns/op	       0 B/op	       0 allocs/op
-BenchmarkSendLocalListReq_PrimitiveDirect_250-10           	1000000000	         0.6549 ns/op	       0 B/op	       0 allocs/op
-BenchmarkSendLocalListReq_PrimitiveDirect_500-10           	1000000000	         0.6668 ns/op	       0 B/op	       0 allocs/op
-BenchmarkSendLocalListReq_PrimitiveDirect_1000-10          	1000000000	         0.5640 ns/op	       0 B/op	       0 allocs/op
-BenchmarkSendLocalListReq_PrimitiveValidated_1-10          	277512122	         4.916 ns/op	       0 B/op	       0 allocs/op
-BenchmarkSendLocalListReq_PrimitiveValidated_25-10         	17004562	        69.11 ns/op	       0 B/op	       0 allocs/op
-BenchmarkSendLocalListReq_PrimitiveValidated_100-10        	 4461164	       244.9 ns/op	       0 B/op	       0 allocs/op
-BenchmarkSendLocalListReq_PrimitiveValidated_250-10        	 1614704	       799.0 ns/op	       0 B/op	       0 allocs/op
-BenchmarkSendLocalListReq_PrimitiveValidated_500-10        	  789724	      1541 ns/op	       0 B/op	       0 allocs/op
-BenchmarkSendLocalListReq_PrimitiveValidated_1000-10       	  388695	      3066 ns/op	       0 B/op	       0 allocs/op
+goos: linux
+goarch: amd64
+pkg: github.com/aasanchez/ocpp16messages/analysis_benchmark
+cpu: Intel(R) Xeon(R) Processor @ 2.10GHz
+BenchmarkGetConfigurationReq_Custom_1-4                  	21329202	        58.67 ns/op	      16 B/op	       1 allocs/op
+BenchmarkGetConfigurationReq_Custom_25-4                 	 1000000	      1060 ns/op	     832 B/op	       2 allocs/op
+BenchmarkGetConfigurationReq_Custom_100-4                	  299368	      3862 ns/op	    3584 B/op	       2 allocs/op
+BenchmarkGetConfigurationReq_Custom_250-4                	  133447	      9514 ns/op	    8192 B/op	       2 allocs/op
+BenchmarkGetConfigurationReq_Custom_500-4                	   56157	     18097 ns/op	   16384 B/op	       2 allocs/op
+BenchmarkGetConfigurationReq_Custom_1000-4               	   34141	     36278 ns/op	   32769 B/op	       2 allocs/op
+BenchmarkGetConfigurationReq_PrimitiveDirect_1-4         	1000000000	         0.7199 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGetConfigurationReq_PrimitiveDirect_25-4        	1000000000	         0.7772 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGetConfigurationReq_PrimitiveDirect_100-4       	1000000000	         0.7221 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGetConfigurationReq_PrimitiveDirect_250-4       	1000000000	         0.7477 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGetConfigurationReq_PrimitiveDirect_500-4       	1000000000	         0.7765 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGetConfigurationReq_PrimitiveDirect_1000-4      	1000000000	         0.7148 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGetConfigurationReq_PrimitiveValidated_1-4      	89848496	        13.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGetConfigurationReq_PrimitiveValidated_25-4     	 4559444	       252.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGetConfigurationReq_PrimitiveValidated_100-4    	 1255940	       938.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGetConfigurationReq_PrimitiveValidated_250-4    	  573301	      2349 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGetConfigurationReq_PrimitiveValidated_500-4    	  229431	      4751 ns/op	       0 B/op	       0 allocs/op
+BenchmarkGetConfigurationReq_PrimitiveValidated_1000-4   	  123891	      9116 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStartTransactionReq_Custom-4                    	 5536244	       233.6 ns/op	      32 B/op	       3 allocs/op
+BenchmarkStartTransactionReq_PrimitiveDirect-4           	1000000000	         0.7868 ns/op	       0 B/op	       0 allocs/op
+BenchmarkStartTransactionReq_PrimitiveValidated-4        	16253958	        65.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSendLocalListReq_Custom_1-4                     	 5978187	       196.5 ns/op	      56 B/op	       3 allocs/op
+BenchmarkSendLocalListReq_Custom_25-4                    	  397444	      2934 ns/op	    2832 B/op	      31 allocs/op
+BenchmarkSendLocalListReq_Custom_100-4                   	  110322	     11088 ns/op	   11464 B/op	     106 allocs/op
+BenchmarkSendLocalListReq_Custom_250-4                   	   44599	     26529 ns/op	   31992 B/op	     256 allocs/op
+BenchmarkSendLocalListReq_Custom_500-4                   	   22156	     53652 ns/op	   64072 B/op	     506 allocs/op
+BenchmarkSendLocalListReq_Custom_1000-4                  	   11583	    105316 ns/op	  128147 B/op	    1008 allocs/op
+BenchmarkSendLocalListReq_PrimitiveDirect_1-4            	1000000000	         0.8436 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSendLocalListReq_PrimitiveDirect_25-4           	1000000000	         0.7662 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSendLocalListReq_PrimitiveDirect_100-4          	1000000000	         0.6836 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSendLocalListReq_PrimitiveDirect_250-4          	1000000000	         0.6739 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSendLocalListReq_PrimitiveDirect_500-4          	1000000000	         0.6867 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSendLocalListReq_PrimitiveDirect_1000-4         	1000000000	         0.6710 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSendLocalListReq_PrimitiveValidated_1-4         	16229761	        73.14 ns/op	       8 B/op	       1 allocs/op
+BenchmarkSendLocalListReq_PrimitiveValidated_25-4        	  569224	      1986 ns/op	    1136 B/op	      28 allocs/op
+BenchmarkSendLocalListReq_PrimitiveValidated_100-4       	  154981	      7062 ns/op	    4296 B/op	     103 allocs/op
+BenchmarkSendLocalListReq_PrimitiveValidated_250-4       	   57782	     19071 ns/op	   15608 B/op	     253 allocs/op
+BenchmarkSendLocalListReq_PrimitiveValidated_500-4       	   31962	     38335 ns/op	   31304 B/op	     503 allocs/op
+BenchmarkSendLocalListReq_PrimitiveValidated_1000-4      	   15130	     76669 ns/op	   62610 B/op	    1005 allocs/op
 PASS
-ok  	github.com/aasanchez/ocpp16messages/analysis_benchmak	53.084s
+ok  	github.com/aasanchez/ocpp16messages/analysis_benchmark	48.159s
