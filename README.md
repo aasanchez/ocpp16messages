@@ -383,8 +383,13 @@ For local development, `.vscode/settings.json` configures `gopls` to include
   suite, golangci-lint, staticcheck, `go vet` (also for 32-bit `GOARCH=386`),
   the examples and the API diff.
 - The Weekly workflow runs the unit and example tests on Linux, macOS and
-  Windows, with oldstable and stable Go. It runs on `main`, every Sunday at
-  06:00 UTC and on demand.
+  Windows, with oldstable and stable Go, and the race, fuzz and benchmark
+  suites. It runs on `main`, every Sunday at 06:00 UTC and on demand.
+- The Weekly Security workflow runs `govulncheck` and `go mod verify` on
+  every pull request, on `main` and every Sunday. Dependency Review checks
+  the dependencies that a pull request adds. Go Report Card refreshes on
+  every tag.
+- Codecov requires 100% coverage for the project and for each patch.
 - Every action is pinned to a commit SHA, and golangci-lint (v2.15.0),
   staticcheck and apidiff are pinned to fixed versions, so a new release
   cannot break CI on a push that changed nothing.

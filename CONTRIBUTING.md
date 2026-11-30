@@ -37,7 +37,8 @@ If your change touches pointers or slices:
 ## Opt-in suites
 
 This repo has opt-in suites. CI runs the race suite on every pull request and
-compiles the fuzz and benchmark suites; run them all locally with:
+compiles the fuzz and benchmark suites; the Weekly workflow runs all three.
+Run them locally with:
 
 - Fuzz: `make test-fuzz` (`./tests_fuzz`, build tag `fuzz`)
 - Race: `make test-race` (`./tests_race`, build tag `race`)

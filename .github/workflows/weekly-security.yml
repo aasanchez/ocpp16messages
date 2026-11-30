@@ -1,0 +1,46 @@
+name: Weekly Security
+
+on:
+  workflow_dispatch:
+  # Push runs only on main. Pull requests are covered by the pull_request
+  # event, so a push to a pull request branch does not start a second run.
+  push:
+    branches:
+      - main
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 0" # 06:00 UTC weekly (Sunday)
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  govulncheck:
+    name: govulncheck + module verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # govulncheck@latest needs a recent Go, and it checks the standard
+      # library of the Go version it runs with. Use the latest stable Go,
+      # not the go.mod minimum.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Download modules
+        run: go mod download
+
+      - name: Verify module content
+        run: go mod verify
+
+      - name: Install govulncheck
+        run: go install golang.org/x/vuln/cmd/govulncheck@latest
+
+      - name: Run govulncheck
+        run: govulncheck -test ./...
