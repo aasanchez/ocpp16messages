@@ -8,6 +8,24 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### Documentation
+
+- `README.md`, `AGENTS.md` and `CONTRIBUTING.md` follow the same structure
+  as in `ocpp16types`. The README has the same badge set and sections:
+  Overview (with the split of the spec between the OCPP 1.6 libraries),
+  Requirements, Installation, Versioning, Usage, Design Principles, Spec
+  Coverage, Development, Documentation, Security, Contributing, Changelog
+  and License. Its code examples are fenced Go blocks. The badges of the
+  OpenSSF Scorecard (no workflow publishes it since the Weekly workflow
+  dropped it) and of the CLA assistant (no check runs on pull requests) are
+  removed. `CONTRIBUTING.md` gains "API changes" and "Releasing" sections,
+  and the `CHANGELOG.md` rule for pull requests. The pull request template has
+  the same checklist as in `ocpp16types`.
+- Every Markdown file passes markdownlint. New target `make lint-md`; the
+  Docs smoke job of CI runs it. `.markdownlint.json` allows the same heading
+  under different releases of `CHANGELOG.md`. `scripts/benchreport.go`
+  writes `docs/benchmark.md` in lines of at most 80 columns.
+
 ### Build System
 
 - The `Makefile` is the same file as in `ocpp16types`: the module path
@@ -41,6 +59,8 @@ with the section names of Conventional Changelog. The project follows
   error check, the zero value of an `ocpp16types` type can be a test input,
   and the `// Output:` lines and test style of example files are excluded
   from the line-length, constant and function-length rules.
+- The API diff job lists the changes since the latest release in the job
+  summary (`make release-check`), as in `ocpp16types`.
 
 ## [1.1.0] - 2026-11-30
 
