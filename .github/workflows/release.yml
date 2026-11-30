@@ -26,11 +26,20 @@ jobs:
             exit 1
           fi
 
-      - name: Verify tag is signed
+      # The maintainer's public keys are the GPG keys of the repository
+      # owner on GitHub, the same keys GitHub uses to mark a tag Verified.
+      # git tag -v fails on an unsigned tag, a bad signature or a signature
+      # from any other key.
+      - name: Verify the tag signature
+        env:
+          OWNER: ${{ github.repository_owner }}
         run: |
+          set -euo pipefail
           tag="${GITHUB_REF_NAME}"
-          if ! git cat-file -p "$tag" | grep -q "BEGIN PGP SIGNATURE"; then
-            echo "Tag '$tag' is not signed."
+          curl -fsSL "https://github.com/${OWNER}.gpg" -o "${RUNNER_TEMP}/maintainer.asc"
+          gpg --batch --import "${RUNNER_TEMP}/maintainer.asc"
+          if ! git tag -v "$tag"; then
+            echo "Tag '$tag' has no valid signature from a GPG key of ${OWNER}."
             echo "Create signed tags via: git tag -s $tag -m \"...\""
             exit 1
           fi
