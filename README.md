@@ -212,8 +212,7 @@ Notes:
 ### Prerequisites
 
 - Go 1.26+
-- golangci-lint v2.15.0 (the version that CI pins)
-- staticcheck
+- golangci-lint v2.15.0 (the version that CI pins; it runs staticcheck)
 - gci, gofumpt, golines (formatters)
 
 ### Private modules (GOPRIVATE / GONOSUMDB)
@@ -286,7 +285,7 @@ CI does not run the benchmarks. Compare two runs locally with `benchstat`.
     make test-bench             # Run benchmarks in ./tests_benchmark (opt-in)
 
     # Code quality
-    make lint                   # Run all linters (golangci-lint, go vet, staticcheck)
+    make lint                   # Run golangci-lint and go vet, on every suite
     make format                 # Format code (gci, gofumpt, golines, gofmt)
 
     # Documentation
@@ -380,8 +379,9 @@ For local development, `.vscode/settings.json` configures `gopls` to include
 - The CI workflow runs on every pull request to `main` and on every push to
   `main`. It checks the module, runs the tests with the minimum Go version
   of `go.mod` (oldstable) and the latest Go release (stable), runs the race
-  suite, golangci-lint, staticcheck, `go vet` (also for 32-bit `GOARCH=386`),
-  the examples and the API diff.
+  suite, golangci-lint (which runs staticcheck) on the code and on the race,
+  fuzz and bench suites, `go vet` (also for 32-bit `GOARCH=386`), the
+  examples and the API diff.
 - The Weekly workflow runs the unit and example tests on Linux, macOS and
   Windows, with oldstable and stable Go, and the race, fuzz and benchmark
   suites. It runs on `main`, every Sunday at 06:00 UTC and on demand.
@@ -390,9 +390,9 @@ For local development, `.vscode/settings.json` configures `gopls` to include
   the dependencies that a pull request adds. Go Report Card refreshes on
   every tag.
 - Codecov requires 100% coverage for the project and for each patch.
-- Every action is pinned to a commit SHA, and golangci-lint (v2.15.0),
-  staticcheck and apidiff are pinned to fixed versions, so a new release
-  cannot break CI on a push that changed nothing.
+- Every action is pinned to a commit SHA, and golangci-lint (v2.15.0) and
+  apidiff are pinned to fixed versions, so a new release cannot break CI on
+  a push that changed nothing.
 
 ### Test Coverage
 

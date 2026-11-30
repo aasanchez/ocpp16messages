@@ -150,7 +150,10 @@ jobs:
           # Pinned, so a new release cannot break CI on a push that changed
           # nothing. Update it on purpose.
           version: v2.15.0
-          args: --config golangci.yml --timeout=5m ./...
+          # Include the race, fuzz and bench build tags so the opt-in suites
+          # are linted too, as in ocpp16types. golangci.yml enables
+          # staticcheck, so it has no job of its own.
+          args: --config golangci.yml --build-tags=race,fuzz,bench --timeout=5m ./...
 
       - name: Annotate lint findings
         if: always()
@@ -169,40 +172,6 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: golangci-lint-artifacts-${{ github.run_number }}
-          include-hidden-files: true
-          path: reports/
-
-  staticcheck:
-    name: staticcheck
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: false
-
-      - name: Create reports directory
-        run: mkdir -p reports
-
-      - name: Install staticcheck
-        run: go install honnef.co/go/tools/cmd/staticcheck@v0.8.2 # 2026.2.2
-
-      - name: Run staticcheck
-        run: |
-          set -o pipefail
-          staticcheck ./... 2>&1 | tee reports/staticcheck.txt | bash scripts/annotate-go-diagnostics.sh error
-
-      - name: Upload staticcheck artifacts
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: staticcheck-artifacts-${{ github.run_number }}
           include-hidden-files: true
           path: reports/
 
@@ -382,7 +351,6 @@ jobs:
       - test
       - race
       - golangci-lint
-      - staticcheck
       - vet
       - docs
       - apidiff

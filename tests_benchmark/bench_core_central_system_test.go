@@ -19,7 +19,9 @@ func BenchmarkGetConfigurationReq_SingleKey(b *testing.B) {
 	b.ReportAllocs()
 
 	fields := gconf.ReqFields{
-		Key: []types.CiString50Type{testutil.CiString50("HeartbeatInterval")},
+		Key: []types.CiString50Type{
+			testutil.CiString50(sampleConfigurationKey),
+		},
 	}
 
 	for b.Loop() {
@@ -30,9 +32,9 @@ func BenchmarkGetConfigurationReq_SingleKey(b *testing.B) {
 func BenchmarkGetConfigurationReq_25Keys(b *testing.B) {
 	b.ReportAllocs()
 
-	keys := make([]types.CiString50Type, 0, manyKeys)
-	for range manyKeys {
-		keys = append(keys, testutil.CiString50("HeartbeatInterval"))
+	keys := make([]types.CiString50Type, manyKeys)
+	for index := range keys {
+		keys[index] = testutil.CiString50(sampleConfigurationKey)
 	}
 
 	fields := gconf.ReqFields{Key: keys}
@@ -47,16 +49,16 @@ func BenchmarkGetConfigurationConf_ManyKeys(b *testing.B) {
 
 	value := "60"
 
-	configurationKeys := make([]testutil.KeyValueInput, 0, manyKeys)
-	unknownKeys := make([]types.CiString50Type, 0, manyKeys)
+	configurationKeys := make([]testutil.KeyValueInput, manyKeys)
+	unknownKeys := make([]types.CiString50Type, manyKeys)
 
-	for range manyKeys {
-		configurationKeys = append(configurationKeys, testutil.KeyValueInput{
-			Key:      "HeartbeatInterval",
+	for index := range manyKeys {
+		configurationKeys[index] = testutil.KeyValueInput{
+			Key:      sampleConfigurationKey,
 			Readonly: false,
 			Value:    &value,
-		})
-		unknownKeys = append(unknownKeys, testutil.CiString50("UnknownKey"))
+		}
+		unknownKeys[index] = testutil.CiString50("UnknownKey")
 	}
 
 	fields := gconf.ConfFields{

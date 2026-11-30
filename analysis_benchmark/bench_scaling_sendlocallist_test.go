@@ -3,15 +3,11 @@
 package benchmark
 
 import (
+	"fmt"
 	"testing"
 
 	sll "github.com/aasanchez/ocpp16messages/sendlocallist"
 	types "github.com/aasanchez/ocpp16types"
-)
-
-var (
-	sinkSLLCustom    sll.Req
-	sinkSLLPrimitive primitiveSendLocalListReq
 )
 
 func BenchmarkSendLocalListReq_Custom_1(b *testing.B) {
@@ -103,12 +99,33 @@ func buildSendLocalListReq(
 		return sll.Req{}, err
 	}
 
-	list := make([]types.AuthorizationData, 0, len(input.LocalAuthorizationList))
+	list, err := buildAuthorizationList(input.LocalAuthorizationList)
+	if err != nil {
+		return sll.Req{}, err
+	}
 
-	for _, entry := range input.LocalAuthorizationList {
+	message, err := sll.NewReq(sll.ReqFields{
+		ListVersion:            listVersion,
+		LocalAuthorizationList: list,
+		UpdateType:             updateType,
+	})
+	if err != nil {
+		return sll.Req{}, fmt.Errorf("SendLocalList.req: %w", err)
+	}
+
+	return message, nil
+}
+
+// buildAuthorizationList builds one AuthorizationData for each raw entry.
+func buildAuthorizationList(
+	entries []primitiveAuthorizationDataInput,
+) ([]types.AuthorizationData, error) {
+	list := make([]types.AuthorizationData, len(entries))
+
+	for index, entry := range entries {
 		ciString, err := types.NewCiString20Type(entry.IdTag)
 		if err != nil {
-			return sll.Req{}, err
+			return nil, err
 		}
 
 		authorizationData, err := types.NewAuthorizationData(
@@ -118,17 +135,13 @@ func buildSendLocalListReq(
 			},
 		)
 		if err != nil {
-			return sll.Req{}, err
+			return nil, err
 		}
 
-		list = append(list, authorizationData)
+		list[index] = authorizationData
 	}
 
-	return sll.NewReq(sll.ReqFields{
-		ListVersion:            listVersion,
-		LocalAuthorizationList: list,
-		UpdateType:             updateType,
-	})
+	return list, nil
 }
 
 func benchmarkSendLocalListCustom(b *testing.B, size int) {
@@ -137,13 +150,13 @@ func benchmarkSendLocalListCustom(b *testing.B, size int) {
 
 	input := primitiveSendLocalListInput(size)
 
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		message, err := buildSendLocalListReq(input)
 		if err != nil {
 			b.Fatal(err)
 		}
 
-		sinkSLLCustom = message
+		_ = message
 	}
 }
 
@@ -153,8 +166,8 @@ func benchmarkSendLocalListPrimitiveDirect(b *testing.B, size int) {
 
 	input := primitiveSendLocalListInput(size)
 
-	for i := 0; i < b.N; i++ {
-		sinkSLLPrimitive = input
+	for b.Loop() {
+		_ = keep(input)
 	}
 }
 
@@ -164,20 +177,23 @@ func benchmarkSendLocalListPrimitiveValidated(b *testing.B, size int) {
 
 	input := primitiveSendLocalListInput(size)
 
-	for i := 0; i < b.N; i++ {
-		if err := validatePrimitiveSendLocalListReq(input); err != nil {
+	for b.Loop() {
+		err := validatePrimitiveSendLocalListReq(input)
+		if err != nil {
 			b.Fatal(err)
 		}
 
-		sinkSLLPrimitive = input
+		_ = keep(input)
 	}
 }
 
 // primitiveSendLocalListInput holds a Differential update with size unique
 // idTags and no idTagInfo, which section 6.43 allows.
 func primitiveSendLocalListInput(size int) primitiveSendLocalListReq {
+	const listVersion = 1
+
 	return primitiveSendLocalListReq{
-		ListVersion:            1,
+		ListVersion:            listVersion,
 		LocalAuthorizationList: makePrimitiveAuthorizationInputs(size),
 		UpdateType:             types.UpdateTypeDifferential.String(),
 	}

@@ -25,9 +25,9 @@ import (
 const fuzzLimit = 16.0
 
 func FuzzChangeAvailabilityReq(f *testing.F) {
-	f.Add(0, "Operative")
-	f.Add(-1, "Inoperative")
-	f.Add(1, "")
+	f.Add(seedZero, "Operative")
+	f.Add(seedNegative, "Inoperative")
+	f.Add(seedOne, "")
 
 	f.Fuzz(func(t *testing.T, connectorId int, availabilityType string) {
 		_, err := changeavailability.NewReq(changeavailability.ReqFields{
@@ -35,7 +35,7 @@ func FuzzChangeAvailabilityReq(f *testing.F) {
 			Type:        types.AvailabilityType(availabilityType),
 		})
 
-		valid := connectorId >= 0 &&
+		valid := connectorId >= minConnectorId &&
 			types.AvailabilityType(availabilityType).IsValid()
 		if (err == nil) != valid {
 			t.Fatalf(
@@ -47,9 +47,9 @@ func FuzzChangeAvailabilityReq(f *testing.F) {
 }
 
 func FuzzRemoteStartTransactionReq(f *testing.F) {
-	f.Add(0)
-	f.Add(-1)
-	f.Add(1)
+	f.Add(seedZero)
+	f.Add(seedNegative)
+	f.Add(seedOne)
 
 	f.Fuzz(func(t *testing.T, connectorId int) {
 		integer := integerOrSkip(t, connectorId)
@@ -60,7 +60,7 @@ func FuzzRemoteStartTransactionReq(f *testing.F) {
 			ChargingProfile: nil,
 		})
 
-		if (err == nil) != (connectorId > 0) {
+		if (err == nil) != (connectorId > minConnectorId) {
 			t.Fatalf("connectorId %d: error = %v", connectorId, err)
 		}
 	})
@@ -74,23 +74,15 @@ func FuzzRemoteStartTransactionReq_Purpose(f *testing.F) {
 	f.Fuzz(func(t *testing.T, purpose string) {
 		profile, err := testutil.BuildChargingProfile(
 			testutil.ChargingProfileInput{
-				ChargingProfileId:      1,
+				ChargingProfileId:      seedOne,
 				TransactionId:          nil,
-				StackLevel:             0,
+				StackLevel:             seedZero,
 				ChargingProfilePurpose: purpose,
 				ChargingProfileKind:    "Relative",
 				RecurrencyKind:         nil,
 				ValidFrom:              nil,
 				ValidTo:                nil,
-				ChargingSchedule: testutil.ChargingScheduleInput{
-					Duration:         nil,
-					ChargingRateUnit: "A",
-					ChargingSchedulePeriod: []testutil.ChargingSchedulePeriodInput{
-						{StartPeriod: 0, Limit: fuzzLimit, NumberPhases: nil},
-					},
-					MinChargingRate: nil,
-					StartSchedule:   nil,
-				},
+				ChargingSchedule:       fuzzSchedule(),
 			},
 		)
 		if err != nil {
@@ -110,17 +102,30 @@ func FuzzRemoteStartTransactionReq_Purpose(f *testing.F) {
 	})
 }
 
+// fuzzSchedule returns a valid charging schedule with one period.
+func fuzzSchedule() testutil.ChargingScheduleInput {
+	return testutil.ChargingScheduleInput{
+		Duration:         nil,
+		ChargingRateUnit: "A",
+		ChargingSchedulePeriod: []testutil.ChargingSchedulePeriodInput{
+			{StartPeriod: seedZero, Limit: fuzzLimit, NumberPhases: nil},
+		},
+		MinChargingRate: nil,
+		StartSchedule:   nil,
+	}
+}
+
 func FuzzUnlockConnectorReq(f *testing.F) {
-	f.Add(0)
-	f.Add(-1)
-	f.Add(1)
+	f.Add(seedZero)
+	f.Add(seedNegative)
+	f.Add(seedOne)
 
 	f.Fuzz(func(t *testing.T, connectorId int) {
 		_, err := unlockconnector.NewReq(unlockconnector.ReqFields{
 			ConnectorId: integerOrSkip(t, connectorId),
 		})
 
-		if (err == nil) != (connectorId > 0) {
+		if (err == nil) != (connectorId > minConnectorId) {
 			t.Fatalf("connectorId %d: error = %v", connectorId, err)
 		}
 	})

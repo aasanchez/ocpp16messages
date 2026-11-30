@@ -62,9 +62,9 @@ func FuzzGetCompositeScheduleReq(f *testing.F) {
 }
 
 func FuzzReserveNowReq(f *testing.F) {
-	f.Add(0)
-	f.Add(-1)
-	f.Add(1)
+	f.Add(seedZero)
+	f.Add(seedNegative)
+	f.Add(seedOne)
 
 	f.Fuzz(func(t *testing.T, connectorId int) {
 		_, err := reservenow.NewReq(reservenow.ReqFields{
@@ -75,16 +75,16 @@ func FuzzReserveNowReq(f *testing.F) {
 			ReservationId: types.Integer{},
 		})
 
-		if (err == nil) != (connectorId >= 0) {
+		if (err == nil) != (connectorId >= minConnectorId) {
 			t.Fatalf("connectorId %d: error = %v", connectorId, err)
 		}
 	})
 }
 
 func FuzzTriggerMessageReq(f *testing.F) {
-	f.Add("Heartbeat", 1)
-	f.Add("", 0)
-	f.Add("heartbeat", -1)
+	f.Add("Heartbeat", seedOne)
+	f.Add("", seedZero)
+	f.Add("heartbeat", seedNegative)
 
 	f.Fuzz(func(t *testing.T, requestedMessage string, connectorId int) {
 		integer := integerOrSkip(t, connectorId)
@@ -94,7 +94,7 @@ func FuzzTriggerMessageReq(f *testing.F) {
 			ConnectorId:      &integer,
 		})
 
-		valid := connectorId > 0 &&
+		valid := connectorId > minConnectorId &&
 			types.MessageTrigger(requestedMessage).IsValid()
 		if (err == nil) != valid {
 			t.Fatalf(
@@ -108,9 +108,9 @@ func FuzzTriggerMessageReq(f *testing.F) {
 // FuzzSendLocalListReq fuzzes the listVersion rule of errata v4.0, item 3.52
 // and the case-insensitive uniqueness of the idTags (section 6.41).
 func FuzzSendLocalListReq(f *testing.F) {
-	f.Add(1, "TAG-A", "TAG-B")
-	f.Add(0, "TAG-A", "tag-a")
-	f.Add(-1, "", "")
+	f.Add(seedOne, "TAG-A", "TAG-B")
+	f.Add(seedZero, "TAG-A", "tag-a")
+	f.Add(seedNegative, "", "")
 
 	f.Fuzz(func(t *testing.T, listVersion int, first, second string) {
 		entries, err := testutil.BuildAuthorizationDataList(
@@ -129,8 +129,11 @@ func FuzzSendLocalListReq(f *testing.F) {
 			UpdateType:             types.UpdateTypeDifferential,
 		})
 
-		unique := !entries[0].IdTag().Equal(entries[1].IdTag())
-		valid := listVersion != -1 && listVersion != 0 && unique
+		firstIdTag := entries[firstEntry].IdTag()
+		unique := !firstIdTag.Equal(entries[secondEntry].IdTag())
+		valid := listVersion != noListVersion &&
+			listVersion != emptyListVersion && unique
+
 		if (err == nil) != valid {
 			t.Fatalf(
 				"listVersion %d, idTags %q %q: error = %v",
@@ -148,48 +151,76 @@ func FuzzOtherStatus(f *testing.F) {
 	f.Add("Uploaded")
 
 	f.Fuzz(func(t *testing.T, status string) {
-		_, err := cancelreservation.NewConf(cancelreservation.ConfFields{
-			Status: types.CancelReservationStatus(status),
-		})
-		wantEnumErr(t, err, status, types.CancelReservationStatus(status).IsValid())
-
-		_, err = clearchargingprofile.NewConf(clearchargingprofile.ConfFields{
-			Status: types.ClearChargingProfileStatus(status),
-		})
-		wantEnumErr(t, err, status, types.ClearChargingProfileStatus(status).IsValid())
-
-		_, err = dsn.NewReq(dsn.ReqFields{Status: types.DiagnosticsStatus(status)})
-		wantEnumErr(t, err, status, types.DiagnosticsStatus(status).IsValid())
-
-		_, err = fsn.NewReq(fsn.ReqFields{Status: types.FirmwareStatus(status)})
-		wantEnumErr(t, err, status, types.FirmwareStatus(status).IsValid())
-
-		_, err = gcs.NewConf(gcs.ConfFields{
-			Status:           types.GetCompositeScheduleStatus(status),
-			ConnectorId:      nil,
-			ScheduleStart:    nil,
-			ChargingSchedule: nil,
-		})
-		wantEnumErr(t, err, status, types.GetCompositeScheduleStatus(status).IsValid())
-
-		_, err = reservenow.NewConf(reservenow.ConfFields{
-			Status: types.ReservationStatus(status),
-		})
-		wantEnumErr(t, err, status, types.ReservationStatus(status).IsValid())
-
-		_, err = sendlocallist.NewConf(sendlocallist.ConfFields{
-			Status: types.UpdateStatus(status),
-		})
-		wantEnumErr(t, err, status, types.UpdateStatus(status).IsValid())
-
-		_, err = setchargingprofile.NewConf(setchargingprofile.ConfFields{
-			Status: types.ChargingProfileStatus(status),
-		})
-		wantEnumErr(t, err, status, types.ChargingProfileStatus(status).IsValid())
-
-		_, err = triggermessage.NewConf(triggermessage.ConfFields{
-			Status: types.TriggerMessageStatus(status),
-		})
-		wantEnumErr(t, err, status, types.TriggerMessageStatus(status).IsValid())
+		checkFirmwareAndReservationStatus(t, status)
+		checkChargingAndListStatus(t, status)
 	})
+}
+
+// checkFirmwareAndReservationStatus checks the status of CancelReservation,
+// ClearChargingProfile, DiagnosticsStatusNotification and
+// FirmwareStatusNotification.
+func checkFirmwareAndReservationStatus(t *testing.T, status string) {
+	t.Helper()
+
+	_, err := cancelreservation.NewConf(cancelreservation.ConfFields{
+		Status: types.CancelReservationStatus(status),
+	})
+	wantEnumErr(
+		t, err, status, types.CancelReservationStatus(status).IsValid(),
+	)
+
+	_, err = clearchargingprofile.NewConf(clearchargingprofile.ConfFields{
+		Status: types.ClearChargingProfileStatus(status),
+	})
+	wantEnumErr(
+		t, err, status, types.ClearChargingProfileStatus(status).IsValid(),
+	)
+
+	_, err = dsn.NewReq(dsn.ReqFields{
+		Status: types.DiagnosticsStatus(status),
+	})
+	wantEnumErr(t, err, status, types.DiagnosticsStatus(status).IsValid())
+
+	_, err = fsn.NewReq(fsn.ReqFields{Status: types.FirmwareStatus(status)})
+	wantEnumErr(t, err, status, types.FirmwareStatus(status).IsValid())
+}
+
+// checkChargingAndListStatus checks the status of GetCompositeSchedule,
+// ReserveNow, SendLocalList, SetChargingProfile and TriggerMessage.
+func checkChargingAndListStatus(t *testing.T, status string) {
+	t.Helper()
+
+	_, err := gcs.NewConf(gcs.ConfFields{
+		Status:           types.GetCompositeScheduleStatus(status),
+		ConnectorId:      nil,
+		ScheduleStart:    nil,
+		ChargingSchedule: nil,
+	})
+	wantEnumErr(
+		t, err, status, types.GetCompositeScheduleStatus(status).IsValid(),
+	)
+
+	_, err = reservenow.NewConf(reservenow.ConfFields{
+		Status: types.ReservationStatus(status),
+	})
+	wantEnumErr(t, err, status, types.ReservationStatus(status).IsValid())
+
+	_, err = sendlocallist.NewConf(sendlocallist.ConfFields{
+		Status: types.UpdateStatus(status),
+	})
+	wantEnumErr(t, err, status, types.UpdateStatus(status).IsValid())
+
+	_, err = setchargingprofile.NewConf(setchargingprofile.ConfFields{
+		Status: types.ChargingProfileStatus(status),
+	})
+	wantEnumErr(
+		t, err, status, types.ChargingProfileStatus(status).IsValid(),
+	)
+
+	_, err = triggermessage.NewConf(triggermessage.ConfFields{
+		Status: types.TriggerMessageStatus(status),
+	})
+	wantEnumErr(
+		t, err, status, types.TriggerMessageStatus(status).IsValid(),
+	)
 }

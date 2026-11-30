@@ -3,15 +3,11 @@
 package benchmark
 
 import (
+	"fmt"
 	"testing"
 
 	stt "github.com/aasanchez/ocpp16messages/starttransaction"
 	types "github.com/aasanchez/ocpp16types"
-)
-
-var (
-	sinkStartTxCustom    stt.Req
-	sinkStartTxPrimitive primitiveStartTransactionReq
 )
 
 // buildStartTransactionReq builds each field from raw input with the
@@ -45,71 +41,77 @@ func buildStartTransactionReq(
 		return stt.Req{}, err
 	}
 
-	return stt.NewReq(stt.ReqFields{
+	message, err := stt.NewReq(stt.ReqFields{
 		ConnectorId:   connectorId,
 		IdTag:         types.NewIdToken(idTag),
 		MeterStart:    meterStart,
 		ReservationId: &reservationId,
 		Timestamp:     timestamp,
 	})
+	if err != nil {
+		return stt.Req{}, fmt.Errorf("StartTransaction.req: %w", err)
+	}
+
+	return message, nil
 }
 
 func BenchmarkStartTransactionReq_Custom(b *testing.B) {
 	b.ReportAllocs()
 
-	reservationId := 42
-	input := primitiveStartTransactionReq{
-		ConnectorId:   1,
-		IdTag:         "TAG-123",
-		MeterStart:    100,
-		Timestamp:     benchmarkTimestamp,
-		ReservationId: &reservationId,
-	}
+	input := startTransactionInput()
 
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		message, err := buildStartTransactionReq(input)
 		if err != nil {
 			b.Fatal(err)
 		}
 
-		sinkStartTxCustom = message
+		_ = message
 	}
 }
 
 func BenchmarkStartTransactionReq_PrimitiveDirect(b *testing.B) {
 	b.ReportAllocs()
 
-	reservationId := 42
-	input := primitiveStartTransactionReq{
-		ConnectorId:   1,
-		IdTag:         "TAG-123",
-		MeterStart:    100,
-		Timestamp:     benchmarkTimestamp,
-		ReservationId: &reservationId,
-	}
+	input := startTransactionInput()
 
-	for i := 0; i < b.N; i++ {
-		sinkStartTxPrimitive = input
+	for b.Loop() {
+		_ = keep(input)
 	}
 }
 
 func BenchmarkStartTransactionReq_PrimitiveValidated(b *testing.B) {
 	b.ReportAllocs()
 
-	reservationId := 42
-	input := primitiveStartTransactionReq{
-		ConnectorId:   1,
-		IdTag:         "TAG-123",
-		MeterStart:    100,
-		Timestamp:     benchmarkTimestamp,
-		ReservationId: &reservationId,
-	}
+	input := startTransactionInput()
 
-	for i := 0; i < b.N; i++ {
-		if err := validatePrimitiveStartTransactionReq(input); err != nil {
+	for b.Loop() {
+		err := validatePrimitiveStartTransactionReq(input)
+		if err != nil {
 			b.Fatal(err)
 		}
 
-		sinkStartTxPrimitive = input
+		_ = keep(input)
+	}
+}
+
+// startTransactionInput returns the raw StartTransaction.req input of the
+// macro benchmarks.
+func startTransactionInput() primitiveStartTransactionReq {
+	const (
+		connectorId   = 1
+		idTag         = "TAG-123"
+		meterStart    = 100
+		reservationId = 42
+	)
+
+	reservation := reservationId
+
+	return primitiveStartTransactionReq{
+		ConnectorId:   connectorId,
+		IdTag:         idTag,
+		MeterStart:    meterStart,
+		Timestamp:     benchmarkTimestamp,
+		ReservationId: &reservation,
 	}
 }
