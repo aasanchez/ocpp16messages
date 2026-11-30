@@ -184,3 +184,27 @@ func TestNewReq_UpdateType(t *testing.T) {
 		testutil.AssertFields(t, err, test.want, "updateType")
 	}
 }
+
+// An idTag has at most 20 characters (section 7.15). Two idTags of that
+// length are the same idTag only when all 20 characters match without case.
+func TestNewReq_DuplicateIdTagMaxLength(t *testing.T) {
+	t.Parallel()
+
+	const (
+		longTag      = "ABCDEFGHIJKLMNOPQRST"
+		longTagLower = "abcdefghijklmnopqrst"
+		longTagOther = "ABCDEFGHIJKLMNOPQRSU"
+	)
+
+	_, err := sendlocallist.NewReq(sendlocallist.ReqFields{
+		ListVersion: testutil.Integer(testListVersion),
+		LocalAuthorizationList: list(
+			withInfo(longTag), withInfo(longTagOther), withInfo(longTagLower),
+		),
+		UpdateType: types.UpdateTypeFull,
+	})
+
+	testutil.AssertFields(
+		t, err, types.ErrInvalidValue, "localAuthorizationList[2].idTag",
+	)
+}

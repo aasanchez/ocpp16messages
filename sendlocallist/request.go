@@ -2,7 +2,6 @@ package sendlocallist
 
 import (
 	"errors"
-	"strings"
 
 	"github.com/aasanchez/ocpp16messages/internal/check"
 	"github.com/aasanchez/ocpp16messages/internal/clone"
@@ -14,6 +13,9 @@ const (
 	sectionReq = "6.41"
 	// sectionAuthorizationData is the section of AuthorizationData.
 	sectionAuthorizationData = "7.1"
+	// idTagMaxLength is the maximum length of a CiString20Type (section
+	// 7.15).
+	idTagMaxLength = 20
 	// fieldList is the spec name of localAuthorizationList.
 	fieldList = "localAuthorizationList"
 	// ruleListVersion is the rule of listVersion, errata v4.0 item 3.52.
@@ -122,12 +124,12 @@ func checkListVersion(listVersion types.Integer) error {
 // checkUnique checks that no two items of list have the same idTag.
 func checkUnique(list []types.AuthorizationData) error {
 	errs := make([]error, len(list))
-	seen := make(map[string]struct{}, len(list))
+	seen := make(map[idTagKey]struct{}, len(list))
 
 	for index, authorizationData := range list {
-		// An idTag holds printable ASCII only (section 7.15), so lower
-		// case gives the same result as IdToken.Equal.
-		key := strings.ToLower(authorizationData.IdTag().String())
+		idTag := authorizationData.IdTag().String()
+
+		key := foldIdTag(idTag)
 		if _, found := seen[key]; !found {
 			seen[key] = struct{}{}
 
@@ -136,11 +138,39 @@ func checkUnique(list []types.AuthorizationData) error {
 
 		errs[index] = check.Invalid(
 			check.Index(fieldList, index)+".idTag", "IdToken",
-			authorizationData.IdTag().String(), ruleUnique, sectionReq,
+			idTag, ruleUnique, sectionReq,
 		)
 	}
 
 	return errors.Join(errs...)
+}
+
+// idTagKey holds an idTag in lower case, padded with zero bytes. An idTag
+// is a CiString20Type: at most 20 printable ASCII characters (section 7.15),
+// so it never holds a zero byte and two keys are equal only when the idTags
+// are equal without case, as IdToken.Equal compares them. A key is an array,
+// so building one does not allocate.
+type idTagKey [idTagMaxLength]byte
+
+// foldIdTag returns the idTagKey of idTag.
+func foldIdTag(idTag string) idTagKey {
+	var key idTagKey
+
+	for index := range min(len(idTag), idTagMaxLength) {
+		key[index] = toLowerASCII(idTag[index])
+	}
+
+	return key
+}
+
+// toLowerASCII returns the lower case of an ASCII letter, and any other
+// byte as it is.
+func toLowerASCII(char byte) byte {
+	if 'A' <= char && char <= 'Z' {
+		return char + ('a' - 'A')
+	}
+
+	return char
 }
 
 // checkIdTagInfo checks that each item of list has an idTagInfo when

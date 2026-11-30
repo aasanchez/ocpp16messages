@@ -105,7 +105,7 @@ release that breaks the v1.0.3 API.
   0 (errata v4.0 item 3.52), the idTags of `localAuthorizationList` are
   unique, compared without case (section 6.41), and every item has an
   `idTagInfo` when `updateType` is Full (section 7.1). The check for unique
-  idTags takes linear time.
+  idTags takes linear time and does not allocate for each item.
 - The messages of the other profiles check every required and optional
   enumeration, for example ReserveNow.conf `status`, TriggerMessage.req
   `requestedMessage` and ClearChargingProfile.req `chargingProfilePurpose`,
