@@ -18,7 +18,7 @@ import (
 )
 
 const (
-	benchPackage = "./analysis_benchmak"
+	benchPackage = "./analysis_benchmark"
 
 	fileModeDir  = 0o750
 	fileModeRead = 0o600
@@ -106,7 +106,7 @@ const (
 const (
 	reportTitle = "# Benchmark Report: Custom Types vs Primitives"
 	reportIntro = "" +
-		"This report is generated from benchmarks in `analysis_benchmak` " +
+		"This report is generated from benchmarks in `analysis_benchmark` " +
 		"and charts in `docs/img/`."
 	reportAnalysisA = "" +
 		"1. `PrimitiveDirect` is the fastest baseline because it skips " +
@@ -495,11 +495,7 @@ func buildScalingSeries(
 }
 
 func writeCoreChart(imgDir string, metrics map[string]metric) error {
-	categories := []string{
-		"DateTime",
-		"ParentIdTag",
-		benchStartTransaction,
-	}
+	categories := []string{benchStartTransaction}
 	variants := benchmarkVariants()
 	colors := benchmarkColors()
 	series := make([]svgSeries, zeroInt, len(variants))
@@ -509,8 +505,6 @@ func writeCoreChart(imgDir string, metrics map[string]metric) error {
 			Name:  variant,
 			Color: colors[index],
 			Values: []float64{
-				lookupMetric(metrics, dateTimeBenchmarkName(variant)).NsOp,
-				lookupMetric(metrics, parentTagBenchmarkName(variant)).NsOp,
 				lookupMetric(
 					metrics,
 					"BenchmarkStartTransactionReq_"+variant,
@@ -521,7 +515,7 @@ func writeCoreChart(imgDir string, metrics map[string]metric) error {
 
 	return writeGroupedBarChart(
 		filepath.Join(imgDir, "core_constructors_ns.svg"),
-		"Core Constructors and Message Path (ns/op)",
+		"Message Constructor Path (ns/op)",
 		categories,
 		series,
 		yLabelNS,
@@ -530,27 +524,11 @@ func writeCoreChart(imgDir string, metrics map[string]metric) error {
 
 func writeRatioChart(imgDir string, metrics map[string]metric) error {
 	categories := []string{
-		"DateTime",
-		"ParentIdTag",
 		benchStartTransaction,
 		"SendLocalListReq_1000",
 		"GetConfigurationReq_1000",
 	}
 	values := []float64{
-		ratio(
-			lookupMetric(metrics, dateTimeBenchmarkName(variantCustom)).NsOp,
-			lookupMetric(
-				metrics,
-				dateTimeBenchmarkName(variantPrimitiveValidated),
-			).NsOp,
-		),
-		ratio(
-			lookupMetric(metrics, parentTagBenchmarkName(variantCustom)).NsOp,
-			lookupMetric(
-				metrics,
-				parentTagBenchmarkName(variantPrimitiveValidated),
-			).NsOp,
-		),
 		ratio(
 			lookupMetric(metrics, "BenchmarkStartTransactionReq_Custom").NsOp,
 			lookupMetric(
@@ -1214,7 +1192,7 @@ func reportIntroSection() []string {
 		reportBlankLine,
 		"## Scope",
 		reportBlankLine,
-		"- Core constructors: `DateTime`, `ParentIdTag`, `StartTransactionReq`",
+		"- Message constructor path: `StartTransactionReq`",
 		"- Scaling path #1: `SendLocalListReq` (1 to 1000 entries)",
 		"- Scaling path #2: `GetConfigurationReq` (1 to 1000 keys)",
 		"- Metrics: `ns/op`, `B/op`, `allocs/op`",
@@ -1242,9 +1220,9 @@ func reportChartSection() []string {
 		reportBlankLine,
 		"![GetConfigurationReq ns/op](img/getconfiguration_ns.svg)",
 		reportBlankLine,
-		"### 5) Core Constructors and Message Path (ns/op)",
+		"### 5) Message Constructor Path (ns/op)",
 		reportBlankLine,
-		"![Core constructors ns/op](img/core_constructors_ns.svg)",
+		"![Message constructor path ns/op](img/core_constructors_ns.svg)",
 		reportBlankLine,
 		"### 6) Custom / PrimitiveValidated Ratio (ns/op)",
 		reportBlankLine,
@@ -1327,28 +1305,6 @@ func benchmarkVariants() []string {
 
 func benchmarkColors() []string {
 	return []string{"#d1495b", "#2a9d8f", "#1f77b4"}
-}
-
-func dateTimeBenchmarkName(variant string) string {
-	switch variant {
-	case variantPrimitiveDirect:
-		return "BenchmarkDateTime_PrimitiveDirect"
-	case variantPrimitiveValidated:
-		return "BenchmarkDateTime_PrimitiveValidated"
-	default:
-		return "BenchmarkDateTime_CustomType"
-	}
-}
-
-func parentTagBenchmarkName(variant string) string {
-	switch variant {
-	case variantPrimitiveDirect:
-		return "BenchmarkParentIdTag_PrimitiveDirect"
-	case variantPrimitiveValidated:
-		return "BenchmarkParentIdTag_PrimitiveValidated"
-	default:
-		return "BenchmarkParentIdTag_CustomChain"
-	}
 }
 
 func ensureDir(path string) error {

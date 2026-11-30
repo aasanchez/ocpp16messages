@@ -123,9 +123,12 @@ release that breaks the v1.0.3 API.
   are removed; the new targets fuzz the rules of chapter 6.
   `tests_benchmark/bench_worstcase_test.go` is removed. The
   StartTransaction.req, GetConfiguration.req and SendLocalList.req benchmarks
-  of `analysis_benchmak` build their fields with the constructors of
+  of `analysis_benchmark` build their fields with the constructors of
   `ocpp16types`. The primitive SendLocalList.req check also checks the
   `listVersion` rule and unique idTags, so both sides check the same rules.
+- `analysis_benchmak` is renamed `analysis_benchmark`. The benchmark report
+  (`docs/benchmark.md`) is generated again, without the DateTime and
+  ParentIdTag type benchmarks, which belong to `ocpp16types`.
 
 ### Build System
 
