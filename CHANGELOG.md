@@ -23,7 +23,7 @@ version is a v1 minor release.
   `bootNotification`. Migrate: change the import paths.
 - The minimum Go version is 1.26. v1.0.3 needed Go 1.24.6.
 - The license is MIT. v1.0.3 used LGPL-3.0.
-- The module needs `github.com/aasanchez/ocpp16types` v1.0.0. The field types
+- The module needs `github.com/aasanchez/ocpp16types` v1.0.1. The field types
   of the messages follow its names: `IdToken`, `IdTagInfo`,
   `ChargingRateUnitType` and `RemoteStartStopStatus`.
 - Input fields that hold a chapter 7 class take the class value, not raw
@@ -146,6 +146,9 @@ version is a v1 minor release.
 - golangci-lint: `wrapcheck` does not ask to wrap the errors of
   `ocpp16types` and `internal/check`, because they carry their own field
   path; `revive` does not ask to check the error of `fmt` print calls.
+- `ocpp16types` is v1.0.1. It fixes five validation bugs, among them the
+  range check of `DateTime` and the exact spec text in three `Rule` values,
+  and does not change its API.
 - The Release workflow checks the tag signature with `grep`, not `rg`,
   because the GitHub runner image does not include ripgrep.
 
@@ -157,7 +160,7 @@ version is a v1 minor release.
 - `CHANGELOG.md` is back, and `AGENTS.md` lists the tools, commands and rules
   of the project for people and coding agents.
 - The README, the package docs and the examples describe the
-  `ocpp16types` v1.0.0 types. The examples build each class value with the
+  `ocpp16types` v1.0.1 types. The examples build each class value with the
   public constructors of `ocpp16types`.
 
 ## [1.0.3] - 2026-03-01
