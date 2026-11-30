@@ -1,4 +1,8 @@
 version: "2"
+
+# This file is shared by ocpp16types and ocpp16messages. Only the module
+# names under depguard and wrapcheck differ between the two copies.
+
 formatters:
   enable:
     - gci
@@ -6,6 +10,11 @@ formatters:
     - gofumpt
     - goimports
     - golines
+  settings:
+    golines:
+      # The same limit as the revive line-length-limit rule.
+      max-len: 80
+
 linters:
   default: all
   # wsl, exhaustruct and gomodguard are deprecated: their new major
@@ -21,6 +30,12 @@ linters:
     - exhaustruct_v5
     - gomodguard_v2
   settings:
+    exhaustruct_v5:
+      # The zero value of an ocpp16types value type, such as Integer{},
+      # is a test input on purpose: the constructors must reject it. Its
+      # fields are unexported, so it cannot list them.
+      allow-empty-patterns:
+        - '^github\.com/aasanchez/ocpp16types\.(Integer|Decimal|DateTime|IdToken|IdTagInfo|AuthorizationData|KeyValue|ChargingSchedule|ChargingSchedulePeriod|ChargingProfile|MeterValue|SampledValue|CiString(20|25|50|255|500)Type|ValidationError)$'
     wsl_v5:
       allow-first-in-block: true
       allow-whole-block: false
@@ -30,24 +45,28 @@ linters:
       rules:
         - name: package-directory-mismatch
           disabled: true
-        # Examples print their result with fmt; its error is not useful.
+        # Examples print their result with fmt, and strings.Builder never
+        # returns an error; checking these errors is not useful.
         - name: unhandled-error
           arguments:
             - fmt.Print
             - fmt.Printf
             - fmt.Println
+            - strings.Builder.WriteString
+        # Go names use the OCPP 1.6 spec spelling: IdToken (7.28),
+        # IdTagInfo (7.27), IdTag, ParentIdTag, TransactionId,
+        # ChargingProfileId. The first argument is the list of initialisms
+        # that var-naming does not check, so "Id" stays allowed. All other
+        # initialisms are still checked. See CONTRIBUTING.md, "Naming".
         - name: var-naming
           arguments:
             - [ID] # allowlist - empty means use defaults
             - [] # denylist - empty means use defaults
             - - skipPackageNameChecks: true
-        # - name: import-alias-naming
-        #   arguments:
-        #     - allow-regex: "^[a-z]+(?:[A-Z][a-z0-9]*)*$"
     wrapcheck:
-      # The errors of ocpp16types are *ValidationError values that carry their
-      # own field path, and internal/check sets that path. Wrapping them
-      # again would print the path twice.
+      # The errors of ocpp16types are *ValidationError values that carry
+      # their own field path. Wrapping them again would print the path twice.
+      # internal/check sets that path in ocpp16messages.
       ignore-package-globs:
         - github.com/aasanchez/ocpp16types
         - github.com/aasanchez/ocpp16messages/internal/check
@@ -58,6 +77,37 @@ linters:
             - $gostd
             - github.com/aasanchez/ocpp16messages
             - github.com/aasanchez/ocpp16types
+  exclusions:
+    rules:
+      # An enumeration constant takes its name and its value from the
+      # spec, so a long one cannot be shortened or wrapped.
+      - linters:
+          - revive
+        text: "line-length-limit"
+        source: '^\s+\w+ \w+ = "[^"]*"$'
+      # The "// Output:" comment of an example must match the printed text
+      # line by line, so a long output line cannot be wrapped.
+      - path: example.*_test\.go
+        linters:
+          - revive
+        text: "line-length-limit"
+        source: '^\t// '
+      - path: example.*_test\.go
+        linters:
+          - lll
+        source: '^\t// '
+      # Each example must be self-contained, because pkg.go.dev shows only
+      # the example function (see examples_playable_test.go in
+      # ocpp16types). A string that several examples repeat cannot be one
+      # shared constant, and an example cannot move its steps, each with
+      # its error check, to a helper function.
+      - path: example.*_test\.go
+        linters:
+          - revive
+        text: "add-constant: string literal|cognitive-complexity"
+      - path: example.*_test\.go
+        linters:
+          - funlen
 
 output:
   formats:

@@ -10,6 +10,15 @@ Thanks for your interest in improving `ocpp16messages`.
   - `make lint`
   - `make test`
 
+### Lint configuration
+
+`golangci.yml` is shared with `ocpp16types`: it enables every linter
+(`default: all`) and every revive rule. Only the module names in the
+`depguard` and `wrapcheck` settings differ. Change a rule in both
+repositories in the same way. Fix a finding instead of excluding it; add a
+`//nolint:<linter> // <reason>` comment only where the spec or the layout of
+the code needs it, and give the reason.
+
 ## What to include in PRs
 
 ### OCPP compliance changes
