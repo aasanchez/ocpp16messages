@@ -48,6 +48,9 @@ type Conf struct {
 //     [types.ErrInvalidValue]).
 //   - filename is present and has more than 255 characters: its field type is
 //     string[0..255] (section 5.10). The error wraps [types.ErrInvalidValue].
+//   - filename is present and is not printable ASCII (OCPP 1.6 section 2.2, as
+//     the whitepaper does not define string). The error wraps
+//     [types.ErrInvalidValue].
 func NewConf(fields ConfFields) (Conf, error) {
 	err := errors.Join(
 		check.RequiredEnum(
@@ -76,7 +79,7 @@ func checkFilename(filename *string) error {
 		return nil
 	}
 
-	return check.MaxLength(
+	return check.String(
 		"filename",
 		*filename,
 		maxFilename,

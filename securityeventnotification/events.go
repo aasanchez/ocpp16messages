@@ -2,9 +2,9 @@ package securityeventnotification
 
 // The security events of section 8 of the Security Whitepaper. The section
 // calls them the currently known security events: the list is open, so NewReq
-// accepts any type of at most 50 characters. The CRITICAL column of section 8
-// says if the Charge Point should push the event to the Central System (use
-// case A04).
+// accepts any printable ASCII type of at most 50 characters. The CRITICAL
+// column of section 8 says if the Charge Point should push the event to the
+// Central System (use case A04).
 //
 // Spec: Improved security for OCPP 1.6-J, Edition 4, section 8.
 const (

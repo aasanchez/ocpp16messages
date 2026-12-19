@@ -55,9 +55,12 @@ type Req struct {
 //     5.15). The error wraps [types.ErrInvalidValue].
 //   - techInfo is present and has more than 255 characters: its field type is
 //     string[0..255] (section 5.15). The error wraps [types.ErrInvalidValue].
+//   - type, or techInfo when present, is not printable ASCII (OCPP 1.6 section
+//     2.2, as the whitepaper does not define string). The error wraps
+//     [types.ErrInvalidValue].
 func NewReq(fields ReqFields) (Req, error) {
 	err := errors.Join(
-		check.MaxLength(
+		check.String(
 			"type",
 			fields.Type,
 			maxType,
@@ -84,7 +87,7 @@ func checkTechInfo(techInfo *string) error {
 		return nil
 	}
 
-	return check.MaxLength(
+	return check.String(
 		"techInfo",
 		*techInfo,
 		maxTechInfo,

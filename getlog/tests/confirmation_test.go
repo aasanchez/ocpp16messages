@@ -88,3 +88,17 @@ func TestNewConf_EmptyStatus(t *testing.T) {
 
 	testutil.AssertFields(t, err, types.ErrEmptyValue, "status")
 }
+
+// TestNewConf_NotPrintableASCII checks the rule of OCPP 1.6 section 2.2 on
+// filename.
+func TestNewConf_NotPrintableASCII(t *testing.T) {
+	t.Parallel()
+
+	fields := validConfFields()
+	filename := "security\x00log.zip"
+	fields.Filename = &filename
+
+	_, err := getlog.NewConf(fields)
+
+	testutil.AssertFields(t, err, types.ErrInvalidValue, "filename")
+}
