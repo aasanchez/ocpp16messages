@@ -15,7 +15,9 @@ message set, with validated request/response structures for EV charge points
 
 `ocpp16messages` holds the messages of chapter 6 (Messages) of OCPP 1.6: one
 package for each of the 28 operations, with its `.req` and `.conf` message
-and the rules that chapter 6 states for their fields. The fields use the
+and the rules that chapter 6 states for their fields. It also holds the
+messages of section 5 of the Security Whitepaper, "Improved security for OCPP
+1.6-J", Edition 4. The fields use the
 types of [`ocpp16types`](https://github.com/aasanchez/ocpp16types).
 
 The OCPP 1.6 libraries split the spec by part. A rule belongs only to the
@@ -134,7 +136,7 @@ The constructors copy the pointers and slices of the fields, and the
 accessors return copies, so a change by the caller does not change the
 message.
 
-All 28 message packages use this API.
+All message packages use this API.
 
 ### Error contract
 
@@ -252,6 +254,19 @@ a field of the message, so this package checks it:
 Other integer fields accept any signed 32-bit value, as the spec gives them
 the type integer with no other rule.
 
+The Security Whitepaper gives some fields the type string[0..N]. Such a
+field is a Go string, and its constructor checks that it has at most N
+characters. A CertificateHashDataType value that its `ocpp16types`
+constructor did not build, such as the zero value, is an error:
+
+| Message                         | Field               | Rule                       | Section       |
+|---------------------------------|---------------------|----------------------------|---------------|
+| CertificateSigned.req           | certificateChain    | string[0..10000]           | Security 5.1  |
+| DeleteCertificate.req           | certificateHashData | CertificateHashDataType    | Security 5.3  |
+| GetInstalledCertificateIds.conf | certificateHashData | CertificateHashDataType    | Security 5.8  |
+| InstallCertificate.req          | certificate         | string[0..5500]            | Security 5.11 |
+| SignCertificate.req             | csr                 | string[0..5500]            | Security 5.17 |
+
 ### Message Implementation Status
 
 | Message                       | Request | Confirmation | Package                         |
@@ -284,6 +299,16 @@ the type integer with no other rule.
 | TriggerMessage                | Done    | Done         | `triggermessage`                |
 | UnlockConnector               | Done    | Done         | `unlockconnector`               |
 | UpdateFirmware                | Done    | Done         | `updatefirmware`                |
+
+Security Whitepaper, Edition 4:
+
+| Message                    | Request | Confirmation | Package                      |
+|----------------------------|---------|--------------|------------------------------|
+| CertificateSigned          | Done    | Done         | `certificatesigned`          |
+| DeleteCertificate          | Done    | Done         | `deletecertificate`          |
+| GetInstalledCertificateIds | Done    | Done         | `getinstalledcertificateids` |
+| InstallCertificate         | Done    | Done         | `installcertificate`         |
+| SignCertificate            | Done    | Done         | `signcertificate`            |
 
 ## Development
 

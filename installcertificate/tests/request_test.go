@@ -1,0 +1,73 @@
+package installcertificate_test
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/aasanchez/ocpp16messages/installcertificate"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	types "github.com/aasanchez/ocpp16types"
+)
+
+const (
+	// testInvalid is not a value of any enumeration.
+	testInvalid = "Invalid"
+	// tooLongCertificate is one character more than the maximum length of
+	// certificate (string[0..5500]).
+	tooLongCertificate = 5500 + 1
+)
+
+// validReqFields returns ReqFields with every field set to a valid value.
+func validReqFields() installcertificate.ReqFields {
+	certificateType := types.CertificateUseEnumTypeCentralSystemRootCertificate
+
+	return installcertificate.ReqFields{
+		CertificateType: certificateType,
+		Certificate:     "-----BEGIN CERTIFICATE-----",
+	}
+}
+
+func TestNewReq(t *testing.T) {
+	t.Parallel()
+
+	fields := validReqFields()
+
+	msg, err := installcertificate.NewReq(fields)
+	if err != nil {
+		t.Fatalf(testutil.ErrorUnexpectedError, err)
+	}
+
+	if got := msg.CertificateType(); got != fields.CertificateType {
+		t.Errorf(testutil.ErrorMismatchValue, fields.CertificateType, got)
+	}
+
+	if got := msg.Certificate(); got != fields.Certificate {
+		t.Errorf(testutil.ErrorMismatchValue, fields.Certificate, got)
+	}
+}
+
+// NewReq reports every rule that the fields break.
+func TestNewReq_Errors(t *testing.T) {
+	t.Parallel()
+
+	fields := validReqFields()
+	fields.CertificateType = testInvalid
+	fields.Certificate = strings.Repeat("A", tooLongCertificate)
+
+	_, err := installcertificate.NewReq(fields)
+
+	testutil.AssertFields(
+		t, err, types.ErrInvalidValue, "certificateType", "certificate",
+	)
+}
+
+func TestNewReq_EmptyCertificateType(t *testing.T) {
+	t.Parallel()
+
+	fields := validReqFields()
+	fields.CertificateType = ""
+
+	_, err := installcertificate.NewReq(fields)
+
+	testutil.AssertFields(t, err, types.ErrEmptyValue, "certificateType")
+}

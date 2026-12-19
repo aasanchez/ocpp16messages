@@ -1,7 +1,8 @@
 // Package ocpp16messages provides Open Charge Point Protocol (OCPP) 1.6 message
 // constructors and validation for Charge Points (EVSE) and Central Systems
 // (CSMS/backends). It offers typed constructors for the messages of all 28
-// OCPP 1.6 operations of chapter 6 (Messages).
+// OCPP 1.6 operations of chapter 6 (Messages), and for the messages of the
+// "Improved security for OCPP 1.6-J" whitepaper (Edition 4).
 //
 // Keywords: OCPP 1.6, Open Charge Point Protocol, EV charging, EVSE, CSMS,
 // Charge Point, Central System, MeterValues, Authorize, BootNotification.
@@ -32,7 +33,7 @@
 // constructor without an error. A message without fields, such as
 // Heartbeat.req, has a constructor without arguments.
 //
-// All 28 message packages use this API.
+// All message packages use this API.
 //
 // Example:
 //
@@ -58,4 +59,24 @@
 //		})
 //		fmt.Println(req.IdTag())
 //	}
+//
+// # Security Whitepaper
+//
+// The messages of "Improved security for OCPP 1.6-J", Edition 4 (section 5,
+// Messages) have their own packages, with the same API. They use the types of
+// section 6 (Datatypes) of the whitepaper, which ocpp16types holds. Their
+// errors cite the whitepaper: each
+// [*github.com/aasanchez/ocpp16types.ValidationError] has a Section such as
+// "Security 5.1". These packages hold the whitepaper
+// messages so far:
+//
+//   - certificatesigned: CertificateSigned (sections 5.1 and 5.2)
+//   - deletecertificate: DeleteCertificate (sections 5.3 and 5.4)
+//   - getinstalledcertificateids: GetInstalledCertificateIds (sections 5.7
+//     and 5.8)
+//   - installcertificate: InstallCertificate (sections 5.11 and 5.12)
+//   - signcertificate: SignCertificate (sections 5.17 and 5.18)
+//
+// A field of type string[0..N] is a Go string. Its constructor checks that
+// the field has at most N characters.
 package ocpp16messages

@@ -10,6 +10,7 @@ import (
 	"errors"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	types "github.com/aasanchez/ocpp16types"
 )
@@ -17,6 +18,9 @@ import (
 const (
 	// typeInteger is the OCPP type name of the integer field type.
 	typeInteger = "integer"
+	// typeString is the OCPP type name of the string[0..N] field types of
+	// the Security Whitepaper.
+	typeString = "string"
 	// zero is the bound of the chapter 6 connectorId rules.
 	zero = 0
 	// ruleRequired is the Rule of a required field that is empty.
@@ -244,4 +248,48 @@ func ChargingSchedule(value types.ChargingSchedule) error {
 	})
 
 	return err
+}
+
+// MaxLength returns nil if value has at most maxLen characters, and
+// otherwise a [*types.ValidationError] for field that wraps
+// [types.ErrInvalidValue], with the Type "string". rule is the field type in
+// the spec table, such as "string[0..5500]", and section is the section of
+// the message, such as "Security 5.11". Use it for the string[0..N] fields of
+// the Security Whitepaper. The length counts characters, not bytes; the
+// encoding is a rule of OCPP-J, not of this package.
+func MaxLength(field, value string, maxLen int, rule, section string) error {
+	if utf8.RuneCountInString(value) <= maxLen {
+		return nil
+	}
+
+	return Invalid(field, typeString, value, rule, section)
+}
+
+// CertificateHashData checks value with [types.NewCertificateHashDataType].
+func CertificateHashData(value types.CertificateHashDataType) error {
+	_, err := types.NewCertificateHashDataType(
+		types.CertificateHashDataTypeFields{
+			HashAlgorithm:  value.HashAlgorithm(),
+			IssuerNameHash: value.IssuerNameHash(),
+			IssuerKeyHash:  value.IssuerKeyHash(),
+			SerialNumber:   value.SerialNumber(),
+		},
+	)
+
+	return err
+}
+
+// CertificateHashDataList checks each item of the list field values with
+// [CertificateHashData]. It returns nil when every item passes, and
+// otherwise the join of the errors of the items that fail, each with the
+// path of its item, such as "certificateHashData[1].serialNumber".
+func CertificateHashDataList(
+	field string, values []types.CertificateHashDataType,
+) error {
+	errs := make([]error, len(values))
+	for index, value := range values {
+		errs[index] = InField(Index(field, index), CertificateHashData(value))
+	}
+
+	return errors.Join(errs...)
 }
