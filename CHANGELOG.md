@@ -48,6 +48,12 @@ with the section names of Conventional Changelog. The project follows
   under different releases of `CHANGELOG.md`. `scripts/benchreport.go`
   writes `docs/benchmark.md` in lines of at most 80 columns.
 
+### Tests
+
+- Race, fuzz and benchmark suites for the Security Whitepaper messages:
+  `tests_race/race_security_test.go`, `tests_fuzz/fuzz_security_test.go`
+  and `tests_benchmark/bench_security_test.go`.
+
 ### Build System
 
 - The `Makefile` is the same file as in `ocpp16types`: the module path

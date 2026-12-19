@@ -391,6 +391,9 @@ The fuzz suite is intentionally "high-scrutiny" (high-signal):
 - **Chapter 6 rules**: fuzzers check the connectorId rules of chapter 6, for
   example `connectorId >= 0` for StatusNotification.req. The rules of the
   types themselves are tested in `ocpp16types`.
+- **Security Whitepaper**: fuzzers check the string[0..N] lengths of the
+  whitepaper messages, counted in characters, the `connectorId > 0` rule of
+  ExtendedTriggerMessage.req and every whitepaper enumeration field.
 - **Error semantics**: when construction fails, fuzzers require the returned
   error to wrap the shared sentinel validation errors
   (`types.ErrEmptyValue` / `types.ErrInvalidValue`).
