@@ -16,7 +16,14 @@ with the section names of Conventional Changelog. The project follows
   and `signcertificate`. A string[0..N] field is a Go string with a length
   check and the printable ASCII check of section 2.2; the PEM fields also
   accept CR and LF. A CertificateHashDataType value that `ocpp16types` did
-  not build is an error. Errors cite the whitepaper, such as Section "Security 5.1".
+  not build is an error. Errors cite the whitepaper, such as Section
+  "Security 5.1".
+- The log and security event messages of the Security Whitepaper: new
+  packages `getlog`, `logstatusnotification` and
+  `securityeventnotification`. `securityeventnotification` exports a
+  constant for each of the 21 security events of section 8, such as
+  `EventFirmwareUpdated`. The list is open, so NewReq does not check type
+  against it.
 
 ### Documentation
 

@@ -74,7 +74,11 @@
 //   - deletecertificate: DeleteCertificate (sections 5.3 and 5.4)
 //   - getinstalledcertificateids: GetInstalledCertificateIds (sections 5.7
 //     and 5.8)
+//   - getlog: GetLog (sections 5.9 and 5.10)
 //   - installcertificate: InstallCertificate (sections 5.11 and 5.12)
+//   - logstatusnotification: LogStatusNotification (sections 5.13 and 5.14)
+//   - securityeventnotification: SecurityEventNotification (sections 5.15 and
+//     5.16), with a constant for each security event of section 8
 //   - signcertificate: SignCertificate (sections 5.17 and 5.18)
 //
 // A field of type string[0..N] is a Go string. Its constructor checks that
