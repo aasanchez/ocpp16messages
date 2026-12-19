@@ -1,7 +1,8 @@
 version: "2"
 
-# This file is shared by ocpp16types and ocpp16messages. Only the module
-# names under depguard and wrapcheck differ between the two copies.
+# This file is shared by ocpp16types, ocpp16messages, ocpp16j, ocpp201types,
+# ocpp21types and ocpp21messages. Only the module names under depguard and
+# wrapcheck, and the exhaustruct type list, differ between the copies.
 
 formatters:
   enable:
