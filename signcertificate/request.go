@@ -37,8 +37,11 @@ type Req struct {
 // returns an error, a join of [*types.ValidationError] values, if:
 //   - csr has more than 5500 characters: its field type is string[0..5500]
 //     (section 5.17). The error wraps [types.ErrInvalidValue].
+//   - csr holds a character that is not printable ASCII, CR or LF: OCPP 1.6
+//     section 2.2 allows only printable ASCII, and csr is PEM text (requirement
+//     A00.FR.507). The error wraps [types.ErrInvalidValue].
 func NewReq(fields ReqFields) (Req, error) {
-	err := check.MaxLength(
+	err := check.PEMString(
 		"csr",
 		fields.Csr,
 		maxCsr,

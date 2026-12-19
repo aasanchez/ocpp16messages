@@ -48,6 +48,9 @@ type Req struct {
 //     [types.ErrInvalidValue]).
 //   - certificate has more than 5500 characters: its field type is
 //     string[0..5500] (section 5.11). The error wraps [types.ErrInvalidValue].
+//   - certificate holds a character that is not printable ASCII, CR or LF: OCPP
+//     1.6 section 2.2 allows only printable ASCII, and certificate is PEM text
+//     (requirement A00.FR.507). The error wraps [types.ErrInvalidValue].
 func NewReq(fields ReqFields) (Req, error) {
 	err := errors.Join(
 		check.RequiredEnum(
@@ -57,7 +60,7 @@ func NewReq(fields ReqFields) (Req, error) {
 			sectionReq,
 			"Security 6.4",
 		),
-		check.MaxLength(
+		check.PEMString(
 			"certificate",
 			fields.Certificate,
 			maxCertificate,

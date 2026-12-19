@@ -78,5 +78,8 @@
 //   - signcertificate: SignCertificate (sections 5.17 and 5.18)
 //
 // A field of type string[0..N] is a Go string. Its constructor checks that
-// the field has at most N characters.
+// the field has at most N characters, and that it is printable ASCII: the
+// whitepaper does not define string, so OCPP 1.6 section 2.2 applies. A
+// field that holds PEM certificates also accepts the line breaks CR and LF
+// (requirement A00.FR.507).
 package ocpp16messages

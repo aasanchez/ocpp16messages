@@ -21,6 +21,17 @@ const (
 	// typeString is the OCPP type name of the string[0..N] field types of
 	// the Security Whitepaper.
 	typeString = "string"
+	// printableASCIIRule and printableASCIISection are the rule of OCPP 1.6
+	// section 2.2 for a String: "Only printable ASCII allowed."
+	printableASCIIRule    = "Only printable ASCII allowed."
+	printableASCIISection = "2.2"
+	// asciiPrintableMin and asciiPrintableMax are the space (32) and the
+	// tilde (126), the ends of printable ASCII.
+	asciiPrintableMin = 32
+	asciiPrintableMax = 126
+	// carriageReturn and lineFeed are the line breaks of PEM text.
+	carriageReturn = '\r'
+	lineFeed       = '\n'
 	// zero is the bound of the chapter 6 connectorId rules.
 	zero = 0
 	// ruleRequired is the Rule of a required field that is empty.
@@ -250,19 +261,88 @@ func ChargingSchedule(value types.ChargingSchedule) error {
 	return err
 }
 
-// MaxLength returns nil if value has at most maxLen characters, and
-// otherwise a [*types.ValidationError] for field that wraps
-// [types.ErrInvalidValue], with the Type "string". rule is the field type in
-// the spec table, such as "string[0..5500]", and section is the section of
-// the message, such as "Security 5.11". Use it for the string[0..N] fields of
-// the Security Whitepaper. The length counts characters, not bytes; the
-// encoding is a rule of OCPP-J, not of this package.
-func MaxLength(field, value string, maxLen int, rule, section string) error {
+// String checks a field of field type string[0..N] of the Security
+// Whitepaper. It returns nil if value has at most maxLen characters and is
+// printable ASCII, and otherwise one [*types.ValidationError] for each rule
+// that fails, joined with [errors.Join]. Each one wraps
+// [types.ErrInvalidValue] and has the Type "string":
+//   - Too long: rule is the field type in the spec table, such as
+//     "string[0..255]", and section is the section of the message, such as
+//     "Security 5.10". The length counts characters, not bytes.
+//   - Not printable ASCII: Rule "Only printable ASCII allowed.", Section
+//     "2.2". The whitepaper does not define string, so the definition of
+//     OCPP 1.6 section 2.2 applies.
+func String(field, value string, maxLen int, rule, section string) error {
+	return errors.Join(
+		maxLength(field, value, maxLen, rule, section),
+		characters(field, value, isPrintableASCII),
+	)
+}
+
+// PEMString is [String] for a field that holds PEM encoded certificates,
+// such as certificateChain of CertificateSigned.req. Requirement A00.FR.507
+// of the Security Whitepaper (section 2.6.1) makes certificates PEM text,
+// which has line breaks, so such a field also accepts CR and LF.
+func PEMString(field, value string, maxLen int, rule, section string) error {
+	return errors.Join(
+		maxLength(field, value, maxLen, rule, section),
+		characters(field, value, isPEMText),
+	)
+}
+
+// maxLength returns nil if value has at most maxLen characters, and
+// otherwise the [*types.ValidationError] of the field type rule.
+func maxLength(field, value string, maxLen int, rule, section string) error {
 	if utf8.RuneCountInString(value) <= maxLen {
 		return nil
 	}
 
 	return Invalid(field, typeString, value, rule, section)
+}
+
+// characters returns nil if allowed reports true for value, and otherwise
+// the [*types.ValidationError] of section 2.2 for field.
+func characters(
+	field, value string,
+	allowed func(value string) bool,
+) error {
+	if allowed(value) {
+		return nil
+	}
+
+	return Invalid(
+		field, typeString, value, printableASCIIRule, printableASCIISection,
+	)
+}
+
+// isPrintableASCII reports whether every byte of value is printable ASCII,
+// from the space (32) to the tilde (126).
+func isPrintableASCII(value string) bool {
+	for index := range len(value) {
+		if value[index] < asciiPrintableMin ||
+			value[index] > asciiPrintableMax {
+			return false
+		}
+	}
+
+	return true
+}
+
+// isPEMText reports whether every byte of value is printable ASCII or a
+// line break (CR or LF), the characters of PEM text.
+func isPEMText(value string) bool {
+	for index := range len(value) {
+		if value[index] == carriageReturn || value[index] == lineFeed {
+			continue
+		}
+
+		if value[index] < asciiPrintableMin ||
+			value[index] > asciiPrintableMax {
+			return false
+		}
+	}
+
+	return true
 }
 
 // CertificateHashData checks value with [types.NewCertificateHashDataType].

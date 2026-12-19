@@ -14,8 +14,9 @@ with the section names of Conventional Changelog. The project follows
   OCPP 1.6-J", Edition 4, section 5): new packages `certificatesigned`,
   `deletecertificate`, `getinstalledcertificateids`, `installcertificate`
   and `signcertificate`. A string[0..N] field is a Go string with a length
-  check. A CertificateHashDataType value that `ocpp16types` did not build is
-  an error. Errors cite the whitepaper, such as Section "Security 5.1".
+  check and the printable ASCII check of section 2.2; the PEM fields also
+  accept CR and LF. A CertificateHashDataType value that `ocpp16types` did
+  not build is an error. Errors cite the whitepaper, such as Section "Security 5.1".
 
 ### Documentation
 

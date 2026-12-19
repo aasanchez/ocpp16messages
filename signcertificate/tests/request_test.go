@@ -52,3 +52,23 @@ func TestNewReq_Errors(t *testing.T) {
 		t, err, types.ErrInvalidValue, "csr",
 	)
 }
+
+// TestNewReq_PEMText checks that csr, PEM text, accepts line breaks but
+// no other control character (OCPP 1.6 section 2.2, A00.FR.507).
+func TestNewReq_PEMText(t *testing.T) {
+	t.Parallel()
+
+	fields := validReqFields()
+	fields.Csr = "-----BEGIN-----\r\nMIIB\n-----END-----\n"
+
+	_, err := signcertificate.NewReq(fields)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
+	}
+
+	fields.Csr = "-----BEGIN-----\tMIIB"
+
+	_, err = signcertificate.NewReq(fields)
+
+	testutil.AssertFields(t, err, types.ErrInvalidValue, "csr")
+}

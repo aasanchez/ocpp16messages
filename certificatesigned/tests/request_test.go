@@ -52,3 +52,23 @@ func TestNewReq_Errors(t *testing.T) {
 		t, err, types.ErrInvalidValue, "certificateChain",
 	)
 }
+
+// TestNewReq_PEMText checks that certificateChain, PEM text, accepts line
+// breaks but no other control character (section 2.2, A00.FR.507).
+func TestNewReq_PEMText(t *testing.T) {
+	t.Parallel()
+
+	fields := validReqFields()
+	fields.CertificateChain = "-----BEGIN-----\r\nMIIB\n-----END-----\n"
+
+	_, err := certificatesigned.NewReq(fields)
+	if err != nil {
+		t.Errorf(testutil.ErrorUnexpectedError, err)
+	}
+
+	fields.CertificateChain = "-----BEGIN-----\tMIIB"
+
+	_, err = certificatesigned.NewReq(fields)
+
+	testutil.AssertFields(t, err, types.ErrInvalidValue, "certificateChain")
+}
