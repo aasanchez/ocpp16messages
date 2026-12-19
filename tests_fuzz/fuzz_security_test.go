@@ -41,14 +41,33 @@ const (
 	// (string[0..10000]).
 	maxText10000 = 10000
 	// seedText is the text that the long seeds repeat.
-	seedText = "é"
+	seedText = "A"
+	// pemLineBreaks are the characters that PEM text adds to printable
+	// ASCII.
+	pemLineBreaks = "\r\n"
 )
 
+// isText reports whether each character of value is printable ASCII (32
+// to 126) or one of extra.
+func isText(value, extra string) bool {
+	for _, char := range value {
+		printable := char >= ' ' && char <= '~'
+		if !printable && !strings.ContainsRune(extra, char) {
+			return false
+		}
+	}
+
+	return true
+}
+
 // FuzzSecurityStrings fuzzes the string[0..N] fields: the constructor
-// accepts a value of at most N characters, whatever they are.
+// accepts a value of at most N characters that is printable ASCII (OCPP 1.6
+// section 2.2). The PEM fields also accept CR and LF (A00.FR.507).
 func FuzzSecurityStrings(f *testing.F) {
 	f.Add("")
 	f.Add("FirmwareUpdated")
+	f.Add("-----BEGIN-----\r\nMIIB\n")
+	f.Add("tab\there")
 	f.Add(strings.Repeat(seedText, maxType+seedOne))
 	f.Add(strings.Repeat(seedText, maxText255+seedOne))
 
@@ -64,13 +83,14 @@ func checkSecurityEventStrings(t *testing.T, value string) {
 	t.Helper()
 
 	count := utf8.RuneCountInString(value)
+	printable := isText(value, "")
 
 	_, err := sen.NewReq(sen.ReqFields{
 		Type:      value,
 		Timestamp: testutil.DateTime(fuzzTimestamp),
 		TechInfo:  &value,
 	})
-	if (err == nil) != (count <= maxType) {
+	if (err == nil) != (printable && count <= maxType) {
 		t.Fatalf("type and techInfo %q: error = %v", value, err)
 	}
 
@@ -78,7 +98,7 @@ func checkSecurityEventStrings(t *testing.T, value string) {
 		Status:   types.LogStatusEnumTypeAccepted,
 		Filename: &value,
 	})
-	if (err == nil) != (count <= maxText255) {
+	if (err == nil) != (printable && count <= maxText255) {
 		t.Fatalf("filename %q: error = %v", value, err)
 	}
 }
@@ -89,11 +109,12 @@ func checkCertificateStrings(t *testing.T, value string) {
 	t.Helper()
 
 	count := utf8.RuneCountInString(value)
+	pem := isText(value, pemLineBreaks)
 
 	_, err := certificatesigned.NewReq(certificatesigned.ReqFields{
 		CertificateChain: value,
 	})
-	if (err == nil) != (count <= maxText10000) {
+	if (err == nil) != (pem && count <= maxText10000) {
 		t.Fatalf("certificateChain: error = %v", err)
 	}
 
@@ -103,12 +124,12 @@ func checkCertificateStrings(t *testing.T, value string) {
 		CertificateType: rootCertificate,
 		Certificate:     value,
 	})
-	if (err == nil) != (count <= maxText5500) {
+	if (err == nil) != (pem && count <= maxText5500) {
 		t.Fatalf("certificate: error = %v", err)
 	}
 
 	_, err = signcertificate.NewReq(signcertificate.ReqFields{Csr: value})
-	if (err == nil) != (count <= maxText5500) {
+	if (err == nil) != (pem && count <= maxText5500) {
 		t.Fatalf("csr: error = %v", err)
 	}
 }
