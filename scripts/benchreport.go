@@ -190,11 +190,11 @@ type scalingChartConfig struct {
 }
 
 func main() {
-	opts := parseFlags()
+	readOptions := defineFlags()
 
 	flag.Parse()
 
-	err := run(opts)
+	err := run(readOptions())
 	if err != nil {
 		_, _ = fmt.Fprintf(os.Stderr, "error: %v\n", err)
 
@@ -202,7 +202,9 @@ func main() {
 	}
 }
 
-func parseFlags() options {
+// defineFlags defines the command-line flags. It returns a function that
+// reads their values, to call after flag.Parse.
+func defineFlags() func() options {
 	imgDir := flag.String(
 		"img-dir",
 		"docs/img",
@@ -220,11 +222,13 @@ func parseFlags() options {
 		"benchmark input file",
 	)
 
-	return options{
-		ImgDir:     *imgDir,
-		ReportPath: *reportPath,
-		RunBench:   *runBench,
-		InputPath:  *inputPath,
+	return func() options {
+		return options{
+			ImgDir:     *imgDir,
+			ReportPath: *reportPath,
+			RunBench:   *runBench,
+			InputPath:  *inputPath,
+		}
 	}
 }
 
