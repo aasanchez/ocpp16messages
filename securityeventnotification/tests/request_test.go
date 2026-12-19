@@ -93,3 +93,20 @@ func TestNewReq_Errors(t *testing.T) {
 		t, err, types.ErrInvalidValue, "type", "techInfo",
 	)
 }
+
+// TestNewReq_NotPrintableASCII checks the rule of OCPP 1.6 section 2.2 on
+// type and techInfo. A line break is not printable ASCII.
+func TestNewReq_NotPrintableASCII(t *testing.T) {
+	t.Parallel()
+
+	fields := validReqFields()
+	techInfo := "{\"user\": \"é\"}"
+	fields.Type = "FirmwareUpdated\n"
+	fields.TechInfo = &techInfo
+
+	_, err := securityeventnotification.NewReq(fields)
+
+	testutil.AssertFields(
+		t, err, types.ErrInvalidValue, "type", "techInfo",
+	)
+}
