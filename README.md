@@ -266,6 +266,7 @@ build, such as the zero value, is an error:
 |---------------------------------|---------------------|----------------------------|---------------|
 | CertificateSigned.req           | certificateChain    | string[0..10000]           | Security 5.1  |
 | DeleteCertificate.req           | certificateHashData | CertificateHashDataType    | Security 5.3  |
+| ExtendedTriggerMessage.req      | connectorId         | integer connectorId > 0    | Security 5.5  |
 | GetInstalledCertificateIds.conf | certificateHashData | CertificateHashDataType    | Security 5.8  |
 | GetLog.conf                     | filename            | string[0..255]             | Security 5.10 |
 | InstallCertificate.req          | certificate         | string[0..5500]            | Security 5.11 |
@@ -308,16 +309,19 @@ build, such as the zero value, is an error:
 
 Security Whitepaper, Edition 4:
 
-| Message                    | Request | Confirmation | Package                      |
-|----------------------------|---------|--------------|------------------------------|
-| CertificateSigned          | Done    | Done         | `certificatesigned`          |
-| DeleteCertificate          | Done    | Done         | `deletecertificate`          |
-| GetInstalledCertificateIds | Done    | Done         | `getinstalledcertificateids` |
-| GetLog                     | Done    | Done         | `getlog`                     |
-| InstallCertificate         | Done    | Done         | `installcertificate`         |
-| LogStatusNotification      | Done    | Done         | `logstatusnotification`      |
-| SecurityEventNotification  | Done    | Done         | `securityeventnotification`  |
-| SignCertificate            | Done    | Done         | `signcertificate`            |
+| Message                          | Request | Confirmation | Package                            |
+|----------------------------------|---------|--------------|------------------------------------|
+| CertificateSigned                | Done    | Done         | `certificatesigned`                |
+| DeleteCertificate                | Done    | Done         | `deletecertificate`                |
+| ExtendedTriggerMessage           | Done    | Done         | `extendedtriggermessage`           |
+| GetInstalledCertificateIds       | Done    | Done         | `getinstalledcertificateids`       |
+| GetLog                           | Done    | Done         | `getlog`                           |
+| InstallCertificate               | Done    | Done         | `installcertificate`               |
+| LogStatusNotification            | Done    | Done         | `logstatusnotification`            |
+| SecurityEventNotification        | Done    | Done         | `securityeventnotification`        |
+| SignCertificate                  | Done    | Done         | `signcertificate`                  |
+| SignedFirmwareStatusNotification | Done    | Done         | `signedfirmwarestatusnotification` |
+| SignedUpdateFirmware             | Done    | Done         | `signedupdatefirmware`             |
 
 ## Development
 

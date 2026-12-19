@@ -67,11 +67,12 @@
 // section 6 (Datatypes) of the whitepaper, which ocpp16types holds. Their
 // errors cite the whitepaper: each
 // [*github.com/aasanchez/ocpp16types.ValidationError] has a Section such as
-// "Security 5.1". These packages hold the whitepaper
-// messages so far:
+// "Security 5.1". These packages hold the 11 whitepaper
+// messages:
 //
 //   - certificatesigned: CertificateSigned (sections 5.1 and 5.2)
 //   - deletecertificate: DeleteCertificate (sections 5.3 and 5.4)
+//   - extendedtriggermessage: ExtendedTriggerMessage (sections 5.5 and 5.6)
 //   - getinstalledcertificateids: GetInstalledCertificateIds (sections 5.7
 //     and 5.8)
 //   - getlog: GetLog (sections 5.9 and 5.10)
@@ -80,6 +81,9 @@
 //   - securityeventnotification: SecurityEventNotification (sections 5.15 and
 //     5.16), with a constant for each security event of section 8
 //   - signcertificate: SignCertificate (sections 5.17 and 5.18)
+//   - signedfirmwarestatusnotification: SignedFirmwareStatusNotification
+//     (sections 5.19 and 5.20)
+//   - signedupdatefirmware: SignedUpdateFirmware (sections 5.21 and 5.22)
 //
 // A field of type string[0..N] is a Go string. Its constructor checks that
 // the field has at most N characters, and that it is printable ASCII: the

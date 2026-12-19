@@ -24,6 +24,11 @@ with the section names of Conventional Changelog. The project follows
   constant for each of the 21 security events of section 8, such as
   `EventFirmwareUpdated`. The list is open, so NewReq does not check type
   against it.
+- The firmware and trigger messages of the Security Whitepaper: new
+  packages `signedupdatefirmware`, `signedfirmwarestatusnotification` and
+  `extendedtriggermessage`. ExtendedTriggerMessage.req checks "integer
+  connectorId > 0". SignedUpdateFirmware.req has no field rule, so its
+  NewReq returns no error.
 
 ### Documentation
 
