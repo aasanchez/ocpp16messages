@@ -14,20 +14,23 @@ const (
 	sectionTest     = "6.7"
 	fieldIdTagInfo  = "idTagInfo"
 	wantOneError    = 1
-	firstError      = 0
-	fieldConnector  = "connectorId"
-	valueNegative   = -1
-	valueZero       = 0
-	valuePositive   = 1
-	indexTwo        = 2
-	fieldStatus     = "status"
-	typeStatus      = "AuthorizationStatus"
-	sectionEnum     = "7.2"
-	fieldList       = "meterValue"
-	typeList        = "MeterValue"
-	textEmpty       = ""
-	textRule        = "rule"
-	wantItemField   = fieldList + "[0].sampledValue"
+	// typeString is the Type of a string[0..N] error.
+	typeString     = "string"
+	wantTwoErrors  = 2
+	firstError     = 0
+	fieldConnector = "connectorId"
+	valueNegative  = -1
+	valueZero      = 0
+	valuePositive  = 1
+	indexTwo       = 2
+	fieldStatus    = "status"
+	typeStatus     = "AuthorizationStatus"
+	sectionEnum    = "7.2"
+	fieldList      = "meterValue"
+	typeList       = "MeterValue"
+	textEmpty      = ""
+	textRule       = "rule"
+	wantItemField  = fieldList + "[0].sampledValue"
 )
 
 func mustInteger(t *testing.T, value int) types.Integer {
@@ -319,41 +322,90 @@ func TestMeterValues(t *testing.T) {
 	}
 }
 
-func TestMaxLength(t *testing.T) {
+func TestString(t *testing.T) {
 	t.Parallel()
 
 	const (
 		maxLen     = 3
 		ruleString = "string[0..3]"
-		section    = "Security 5.1"
+		section    = "Security 5.10"
 	)
 
-	for _, value := range []string{textEmpty, "abc", "äöü"} {
-		err := check.MaxLength(fieldStatus, value, maxLen, ruleString, section)
+	for _, value := range []string{textEmpty, "abc", " ~"} {
+		err := check.String(fieldStatus, value, maxLen, ruleString, section)
 		if err != nil {
-			t.Errorf("MaxLength(%q) = %v, want nil", value, err)
+			t.Errorf("String(%q) = %v, want nil", value, err)
 		}
 	}
 
-	err := check.MaxLength(fieldStatus, "abcd", maxLen, ruleString, section)
-
-	found := types.ValidationErrors(err)
-	if len(found) != wantOneError {
-		t.Fatalf("MaxLength() = %v, want one error", err)
-	}
-
-	got := *found[firstError]
-	want := types.ValidationError{
+	err := check.String(fieldStatus, "abcd", maxLen, ruleString, section)
+	wantError(t, err, types.ValidationError{
 		Field:   fieldStatus,
-		Type:    "string",
+		Type:    typeString,
 		Value:   "abcd",
 		Rule:    ruleString,
 		Section: section,
 		Err:     types.ErrInvalidValue,
+	})
+
+	for _, value := range []string{"ä", "a\nb", "\x00", "\x7f"} {
+		err = check.String(fieldStatus, value, maxLen, ruleString, section)
+		wantError(t, err, types.ValidationError{
+			Field:   fieldStatus,
+			Type:    typeString,
+			Value:   value,
+			Rule:    "Only printable ASCII allowed.",
+			Section: "2.2",
+			Err:     types.ErrInvalidValue,
+		})
 	}
 
-	if got != want {
-		t.Errorf("MaxLength() = %#v, want %#v", got, want)
+	err = check.String(fieldStatus, "äöüß", maxLen, ruleString, section)
+	if found := types.ValidationErrors(err); len(found) != wantTwoErrors {
+		t.Errorf("String(äöüß) = %v, want two errors", err)
+	}
+}
+
+func TestPEMString(t *testing.T) {
+	t.Parallel()
+
+	const (
+		maxLen     = 8
+		ruleString = "string[0..8]"
+		section    = "Security 5.1"
+	)
+
+	for _, value := range []string{textEmpty, "AB\r\nCD\n"} {
+		err := check.PEMString(fieldStatus, value, maxLen, ruleString, section)
+		if err != nil {
+			t.Errorf("PEMString(%q) = %v, want nil", value, err)
+		}
+	}
+
+	for _, value := range []string{"AB\tCD", "é"} {
+		err := check.PEMString(fieldStatus, value, maxLen, ruleString, section)
+		wantError(t, err, types.ValidationError{
+			Field:   fieldStatus,
+			Type:    typeString,
+			Value:   value,
+			Rule:    "Only printable ASCII allowed.",
+			Section: "2.2",
+			Err:     types.ErrInvalidValue,
+		})
+	}
+}
+
+// wantError fails t unless err holds exactly the one error want.
+func wantError(t *testing.T, err error, want types.ValidationError) {
+	t.Helper()
+
+	found := types.ValidationErrors(err)
+	if len(found) != wantOneError {
+		t.Fatalf("error = %v, want one error", err)
+	}
+
+	if got := *found[firstError]; got != want {
+		t.Errorf("error = %#v, want %#v", got, want)
 	}
 }
 

@@ -38,8 +38,12 @@ type Req struct {
 // returns an error, a join of [*types.ValidationError] values, if:
 //   - certificateChain has more than 10000 characters: its field type is
 //     string[0..10000] (section 5.1). The error wraps [types.ErrInvalidValue].
+//   - certificateChain holds a character that is not printable ASCII, CR or LF:
+//     OCPP 1.6 section 2.2 allows only printable ASCII, and certificateChain is
+//     PEM text (requirement A00.FR.507). The error wraps
+//     [types.ErrInvalidValue].
 func NewReq(fields ReqFields) (Req, error) {
-	err := check.MaxLength(
+	err := check.PEMString(
 		"certificateChain",
 		fields.CertificateChain,
 		maxCertificateChain,

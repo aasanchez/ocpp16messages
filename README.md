@@ -256,8 +256,11 @@ the type integer with no other rule.
 
 The Security Whitepaper gives some fields the type string[0..N]. Such a
 field is a Go string, and its constructor checks that it has at most N
-characters. A CertificateHashDataType value that its `ocpp16types`
-constructor did not build, such as the zero value, is an error:
+characters and is printable ASCII (section 2.2, as the whitepaper does not
+define string). The PEM fields certificateChain, certificate and csr also
+accept the line breaks CR and LF (requirement A00.FR.507). A
+CertificateHashDataType value that its `ocpp16types` constructor did not
+build, such as the zero value, is an error:
 
 | Message                         | Field               | Rule                       | Section       |
 |---------------------------------|---------------------|----------------------------|---------------|
