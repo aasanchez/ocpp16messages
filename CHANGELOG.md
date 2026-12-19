@@ -8,6 +8,12 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-19
+
+This release adds the messages of the OCPP 1.6 Security Whitepaper
+("Improved security for OCPP 1.6-J", Edition 4). It needs `ocpp16types`
+v1.1.0, which adds the whitepaper types. The API of v1.1.0 is unchanged.
+
 ### Features
 
 - The certificate messages of the Security Whitepaper ("Improved security for
@@ -17,18 +23,27 @@ with the section names of Conventional Changelog. The project follows
   check and the printable ASCII check of section 2.2; the PEM fields also
   accept CR and LF. A CertificateHashDataType value that `ocpp16types` did
   not build is an error. Errors cite the whitepaper, such as Section
-  "Security 5.1".
+  "Security 5.1". ([#68])
 - The log and security event messages of the Security Whitepaper: new
   packages `getlog`, `logstatusnotification` and
   `securityeventnotification`. `securityeventnotification` exports a
   constant for each of the 21 security events of section 8, such as
   `EventFirmwareUpdated`. The list is open, so NewReq does not check type
-  against it.
+  against it. ([#69])
 - The firmware and trigger messages of the Security Whitepaper: new
   packages `signedupdatefirmware`, `signedfirmwarestatusnotification` and
   `extendedtriggermessage`. ExtendedTriggerMessage.req checks "integer
   connectorId > 0". SignedUpdateFirmware.req has no field rule, so its
-  NewReq returns no error.
+  NewReq returns no error. ([#71])
+
+### Bug Fixes
+
+- CI: the coverage step fails when a test fails. It piped `go test` into
+  `tee` without `pipefail`. ([#67])
+- `scripts/release.sh` checks for an existing GitHub release before it
+  pushes the tag, and uses `grep` instead of `rg`. ([#67])
+- `scripts/benchreport.go` reads its flags after `flag.Parse`, so
+  `-run-bench`, `-in`, `-report` and `-img-dir` take effect. ([#67])
 
 ### Documentation
 
@@ -52,7 +67,7 @@ with the section names of Conventional Changelog. The project follows
 
 - Race, fuzz and benchmark suites for the Security Whitepaper messages:
   `tests_race/race_security_test.go`, `tests_fuzz/fuzz_security_test.go`
-  and `tests_benchmark/bench_security_test.go`.
+  and `tests_benchmark/bench_security_test.go`. ([#72])
 
 ### Build System
 
@@ -89,6 +104,14 @@ with the section names of Conventional Changelog. The project follows
   from the line-length, constant and function-length rules.
 - The API diff job lists the changes since the latest release in the job
   summary (`make release-check`), as in `ocpp16types`.
+- The `Makefile` is byte-identical across the OCPP Go libraries, and the
+  workflows differ only in the module name. ([#70])
+- Dependency: `github.com/aasanchez/ocpp16types` v1.1.0.
+
+### Licensing
+
+- `LICENSE`, `README.md` and `CLA.md` name Alexis Sánchez as the copyright
+  holder. `CONTRIBUTING.md` explains the CLA. ([#73])
 
 ## [1.1.0] - 2026-11-30
 
@@ -314,7 +337,15 @@ version is a v1 minor release.
 [1.0.2]: https://github.com/aasanchez/ocpp16messages/releases/tag/v1.0.2
 [1.0.3]: https://github.com/aasanchez/ocpp16messages/releases/tag/v1.0.3
 [1.1.0]: https://github.com/aasanchez/ocpp16messages/compare/v1.0.3...v1.1.0
-[Unreleased]: https://github.com/aasanchez/ocpp16messages/compare/v1.1.0...HEAD
+[1.2.0]: https://github.com/aasanchez/ocpp16messages/compare/v1.1.0...v1.2.0
+[Unreleased]: https://github.com/aasanchez/ocpp16messages/compare/v1.2.0...HEAD
+[#67]: https://github.com/aasanchez/ocpp16messages/pull/67
+[#68]: https://github.com/aasanchez/ocpp16messages/pull/68
+[#69]: https://github.com/aasanchez/ocpp16messages/pull/69
+[#70]: https://github.com/aasanchez/ocpp16messages/pull/70
+[#71]: https://github.com/aasanchez/ocpp16messages/pull/71
+[#72]: https://github.com/aasanchez/ocpp16messages/pull/72
+[#73]: https://github.com/aasanchez/ocpp16messages/pull/73
 
 ## [v0.11.0]
 
