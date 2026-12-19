@@ -203,6 +203,10 @@ func TestZeroClassValuesAreRejected(t *testing.T) {
 			name: "ChargingSchedule",
 			err:  check.ChargingSchedule(types.ChargingSchedule{}),
 		},
+		{
+			name: "CertificateHashDataType",
+			err:  check.CertificateHashData(types.CertificateHashDataType{}),
+		},
 	}
 
 	for _, test := range tests {
@@ -312,5 +316,76 @@ func TestMeterValues(t *testing.T) {
 	got := validationErrs[firstError].Field
 	if got != wantItemField {
 		t.Errorf("Field = %q, want %q", got, wantItemField)
+	}
+}
+
+func TestMaxLength(t *testing.T) {
+	t.Parallel()
+
+	const (
+		maxLen     = 3
+		ruleString = "string[0..3]"
+		section    = "Security 5.1"
+	)
+
+	for _, value := range []string{textEmpty, "abc", "äöü"} {
+		err := check.MaxLength(fieldStatus, value, maxLen, ruleString, section)
+		if err != nil {
+			t.Errorf("MaxLength(%q) = %v, want nil", value, err)
+		}
+	}
+
+	err := check.MaxLength(fieldStatus, "abcd", maxLen, ruleString, section)
+
+	found := types.ValidationErrors(err)
+	if len(found) != wantOneError {
+		t.Fatalf("MaxLength() = %v, want one error", err)
+	}
+
+	got := *found[firstError]
+	want := types.ValidationError{
+		Field:   fieldStatus,
+		Type:    "string",
+		Value:   "abcd",
+		Rule:    ruleString,
+		Section: section,
+		Err:     types.ErrInvalidValue,
+	}
+
+	if got != want {
+		t.Errorf("MaxLength() = %#v, want %#v", got, want)
+	}
+}
+
+func TestCertificateHashDataList(t *testing.T) {
+	t.Parallel()
+
+	serial, err := types.NewCiString40Type("FFF")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	valid, err := types.NewCertificateHashDataType(
+		types.CertificateHashDataTypeFields{
+			HashAlgorithm:  types.HashAlgorithmEnumTypeSHA256,
+			IssuerNameHash: types.CiString128Type{},
+			IssuerKeyHash:  types.CiString128Type{},
+			SerialNumber:   serial,
+		},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = check.CertificateHashDataList(
+		"certificateHashData",
+		[]types.CertificateHashDataType{valid, {}},
+	)
+
+	found := types.ValidationErrors(err)
+	if len(found) != wantOneError ||
+		found[firstError].Field != "certificateHashData[1].hashAlgorithm" {
+		t.Errorf("CertificateHashDataList() = %v, want hashAlgorithm of item 1",
+			err)
 	}
 }

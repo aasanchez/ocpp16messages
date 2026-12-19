@@ -1,0 +1,54 @@
+package certificatesigned_test
+
+import (
+	"strings"
+	"testing"
+
+	"github.com/aasanchez/ocpp16messages/certificatesigned"
+	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	types "github.com/aasanchez/ocpp16types"
+)
+
+const (
+	// tooLongCertificateChain is one character more than the maximum length of
+	// certificateChain (string[0..10000]).
+	tooLongCertificateChain = 10000 + 1
+	// testInvalid is not a value of any enumeration.
+	testInvalid = "Invalid"
+)
+
+// validReqFields returns ReqFields with every field set to a valid value.
+func validReqFields() certificatesigned.ReqFields {
+	return certificatesigned.ReqFields{
+		CertificateChain: "-----BEGIN CERTIFICATE-----",
+	}
+}
+
+func TestNewReq(t *testing.T) {
+	t.Parallel()
+
+	fields := validReqFields()
+
+	msg, err := certificatesigned.NewReq(fields)
+	if err != nil {
+		t.Fatalf(testutil.ErrorUnexpectedError, err)
+	}
+
+	if got := msg.CertificateChain(); got != fields.CertificateChain {
+		t.Errorf(testutil.ErrorMismatchValue, fields.CertificateChain, got)
+	}
+}
+
+// NewReq reports every rule that the fields break.
+func TestNewReq_Errors(t *testing.T) {
+	t.Parallel()
+
+	fields := validReqFields()
+	fields.CertificateChain = strings.Repeat("A", tooLongCertificateChain)
+
+	_, err := certificatesigned.NewReq(fields)
+
+	testutil.AssertFields(
+		t, err, types.ErrInvalidValue, "certificateChain",
+	)
+}

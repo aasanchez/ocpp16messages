@@ -8,6 +8,15 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### Features
+
+- The certificate messages of the Security Whitepaper ("Improved security for
+  OCPP 1.6-J", Edition 4, section 5): new packages `certificatesigned`,
+  `deletecertificate`, `getinstalledcertificateids`, `installcertificate`
+  and `signcertificate`. A string[0..N] field is a Go string with a length
+  check. A CertificateHashDataType value that `ocpp16types` did not build is
+  an error. Errors cite the whitepaper, such as Section "Security 5.1".
+
 ### Documentation
 
 - `README.md`, `AGENTS.md` and `CONTRIBUTING.md` follow the same structure
