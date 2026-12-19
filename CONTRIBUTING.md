@@ -71,6 +71,13 @@ after a breaking change. Run it locally before you open a pull request:
 
 Name every incompatible change in the pull request description.
 
+## Contributor License Agreement
+
+By opening a pull request you accept the
+[Contributor License Agreement](CLA.md). It assigns the copyright of your
+contribution to Alexis Sánchez, the copyright holder, so that the project can
+stay under one license holder and be relicensed in the future.
+
 ## Pull requests
 
 - Keep PRs focused and small where possible.

@@ -567,4 +567,7 @@ breaking changes and how to upgrade.
 
 ## License
 
-[MIT](LICENSE). Copyright (c) 2026 Alexis Sanchez.
+[MIT](LICENSE). Copyright (c) 2026 Alexis Sánchez.
+
+Contributions are accepted under the
+[Contributor License Agreement](CLA.md).

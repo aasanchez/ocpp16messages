@@ -19,8 +19,8 @@ remain sustainable, flexible, and legally sound over time.
   intentionally submitted for inclusion in the Project.
 * **"Project"** means this repository and any related
   materials maintained by the Project Owners.
-* **"Project Owners"** means the individual(s) or legal
-  entity that maintains and controls the Project.
+* **"Project Owners"** means Alexis Sánchez, the copyright
+  holder who maintains and controls the Project.
 
 ---
 
@@ -118,5 +118,3 @@ and may evolve or change licensing in the future.
 You agree to the terms of this Agreement by submitting
 a Contribution to the Project (e.g., via pull request,
 commit, or other submission).
-
-## 11. Signature
