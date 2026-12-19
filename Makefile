@@ -1,5 +1,6 @@
-# This Makefile is shared by ocpp16types and ocpp16messages. Keep the two
-# copies the same: the module path comes from go.mod.
+# This Makefile is shared by ocpp16types, ocpp16messages, ocpp16j,
+# ocpp201types, ocpp21types and ocpp21messages. Keep the copies the same: the
+# module path comes from go.mod.
 
 MODULE := $(shell go list -m)
 NAME := $(notdir $(MODULE))
@@ -10,7 +11,8 @@ BENCHTIME ?= 1s
 # Packages left out of the coverage profile: test suites and test helpers.
 COVERPKG = $$(go list ./... | grep -v -e /scripts -e /tests -e tests_ -e /internal/testutil | tr '\n' ',' | sed 's/,$$//')
 # Build tags of the opt-in suites. 386 has no race detector, so its go vet
-# leaves the race tag out.
+# leaves the race tag out. The 32-bit go vet sets GOOS=linux, because Go has
+# no darwin/386 port: go vet only type-checks, so it runs on macOS too.
 TAGS := race,fuzz,bench
 TAGS_386 := fuzz,bench
 # markdownlint-cli version for lint-md, the same as in CI.
@@ -88,7 +90,7 @@ lint: ## Run golangci-lint (it includes staticcheck) and go vet, on every suite.
 	@golangci-lint --config golangci.yml run --build-tags=$(TAGS) ./...; \
 	status=$$?; cat reports/golangci-lint.txt; exit $$status
 	@go vet -tags=$(TAGS) ./...
-	@GOARCH=386 go vet -tags=$(TAGS_386) ./...
+	@GOOS=linux GOARCH=386 go vet -tags=$(TAGS_386) ./...
 
 lint-md: ## Run markdownlint (MARKDOWNLINT_VERSION, needs npx) on every Markdown file. Fails on any finding.
 	@npx --yes markdownlint-cli@$(MARKDOWNLINT_VERSION) --config .markdownlint.json --ignore node_modules --ignore reports '**/*.md'

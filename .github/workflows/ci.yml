@@ -73,6 +73,7 @@ jobs:
 
       - name: Run tests with coverage
         run: |
+          set -o pipefail
           go test -mod=readonly \
               -coverpkg=$(go list ./... | grep -v -e /scripts -e /tests -e tests_ -e /internal/testutil | tr '\n' ',' | sed 's/,$//') \
               -coverprofile=reports/coverage.out \
@@ -94,18 +95,14 @@ jobs:
           path: reports
           retention-days: 7
 
-      - name: Warn if Codecov token is missing
-        if: ${{ matrix.go-version == 'stable' && github.event_name == 'push' && github.ref == 'refs/heads/main' && env.CODECOV_TOKEN == '' }}
-        run: |
-          echo "::warning::CODECOV_TOKEN is not set; Codecov uploads are skipped for protected branches."
-          echo "::warning::Add CODECOV_TOKEN in GitHub repo secrets to enable Codecov gating."
-
+      # The upload works without a token for this public repository, and
+      # uses CODECOV_TOKEN when the secret is set.
       - name: Upload to Codecov
-        if: ${{ matrix.go-version == 'stable' && env.CODECOV_TOKEN != '' }}
+        if: matrix.go-version == 'stable'
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           files: reports/coverage.out
-          fail_ci_if_error: true
+          fail_ci_if_error: false
           token: ${{ env.CODECOV_TOKEN }}
 
   race:
@@ -151,7 +148,7 @@ jobs:
           # nothing. Update it on purpose.
           version: v2.15.0
           # Include the race, fuzz and bench build tags so the opt-in suites
-          # are linted too, as in ocpp16types. golangci.yml enables
+          # are linted too, as in the Makefile. golangci.yml enables
           # staticcheck, so it has no job of its own.
           args: --config golangci.yml --build-tags=race,fuzz,bench --timeout=5m ./...
 
@@ -193,9 +190,8 @@ jobs:
       - name: Create reports directory
         run: mkdir -p reports
 
-      # The race, fuzz and bench build tags add ./tests_race, ./tests_fuzz,
-      # ./tests_benchmark and ./analysis_benchmark, so every push compiles
-      # them. They run only in the Weekly workflow.
+      # The race, fuzz and bench build tags add the opt-in suites, such as
+      # ./tests_fuzz and ./tests_benchmark, so every push compiles them.
       - name: Run go vet
         run: |
           set -o pipefail
@@ -295,6 +291,12 @@ jobs:
 
           if [[ -z "${base}" ]]; then
             echo "::notice::No base commit or version tag found; skipping apidiff."
+            exit 0
+          fi
+
+          # A base commit from before the Go module has no public API.
+          if ! git cat-file -e "${base}:go.mod" 2>/dev/null; then
+            echo "::notice::The base commit ${base} has no go.mod; skipping apidiff."
             exit 0
           fi
 
