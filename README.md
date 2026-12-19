@@ -36,7 +36,7 @@ libraries and the spec disagree, the spec wins: open an issue.
 
 - **Type Safety** - `NewReq`/`NewConf` constructors take typed values. The
   OCPP 1.6 types (chapter 7) come from
-  [`ocpp16types`](https://github.com/aasanchez/ocpp16types) v1.0.1
+  [`ocpp16types`](https://github.com/aasanchez/ocpp16types) v1.1.0
 - **OCPP 1.6 Compliance** - Strict adherence to protocol specification
 - **OCPP Naming** - Uses `Req`/`Conf` and the spec field names to match OCPP
   terminology (Authorize.req, Authorize.conf, idTagInfo)
