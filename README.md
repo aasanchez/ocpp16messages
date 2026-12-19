@@ -267,7 +267,10 @@ build, such as the zero value, is an error:
 | CertificateSigned.req           | certificateChain    | string[0..10000]           | Security 5.1  |
 | DeleteCertificate.req           | certificateHashData | CertificateHashDataType    | Security 5.3  |
 | GetInstalledCertificateIds.conf | certificateHashData | CertificateHashDataType    | Security 5.8  |
+| GetLog.conf                     | filename            | string[0..255]             | Security 5.10 |
 | InstallCertificate.req          | certificate         | string[0..5500]            | Security 5.11 |
+| SecurityEventNotification.req   | type                | string[50]                 | Security 5.15 |
+| SecurityEventNotification.req   | techInfo            | string[0..255]             | Security 5.15 |
 | SignCertificate.req             | csr                 | string[0..5500]            | Security 5.17 |
 
 ### Message Implementation Status
@@ -310,7 +313,10 @@ Security Whitepaper, Edition 4:
 | CertificateSigned          | Done    | Done         | `certificatesigned`          |
 | DeleteCertificate          | Done    | Done         | `deletecertificate`          |
 | GetInstalledCertificateIds | Done    | Done         | `getinstalledcertificateids` |
+| GetLog                     | Done    | Done         | `getlog`                     |
 | InstallCertificate         | Done    | Done         | `installcertificate`         |
+| LogStatusNotification      | Done    | Done         | `logstatusnotification`      |
+| SecurityEventNotification  | Done    | Done         | `securityeventnotification`  |
 | SignCertificate            | Done    | Done         | `signcertificate`            |
 
 ## Development
