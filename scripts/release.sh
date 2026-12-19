@@ -62,8 +62,13 @@ if git show-ref --verify --quiet "refs/tags/${tag}"; then
   exit 1
 fi
 
-if git ls-remote --tags origin "${tag}" | rg -q "${tag}$"; then
+if git ls-remote --tags origin "${tag}" | grep -q "${tag}$"; then
   echo "tag '${tag}' already exists on origin" >&2
+  exit 1
+fi
+
+if gh release view "${tag}" >/dev/null 2>&1; then
+  echo "GitHub release '${tag}' already exists; refusing to overwrite" >&2
   exit 1
 fi
 
@@ -84,16 +89,17 @@ git tag -s "${tag}" -m "${tag_message}"
 echo "pushing tag '${tag}'..." >&2
 git push origin "${tag}"
 
+# The tag push starts the Release workflow, which also creates the release.
+# Whichever runs first creates it; the other leaves it as it is.
 if gh release view "${tag}" >/dev/null 2>&1; then
-  echo "GitHub release '${tag}' already exists; refusing to overwrite" >&2
-  exit 1
+  echo "GitHub release '${tag}' was created by the Release workflow" >&2
+else
+  echo "publishing GitHub release '${tag}'..." >&2
+  gh release create "${tag}" \
+    --title "${tag}" \
+    --notes-file "${tmp_notes}" \
+    --verify-tag
 fi
-
-echo "publishing GitHub release '${tag}'..." >&2
-gh release create "${tag}" \
-  --title "${tag}" \
-  --notes-file "${tmp_notes}" \
-  --verify-tag
 
 echo "done: released ${tag}" >&2
 

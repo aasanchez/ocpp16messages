@@ -73,6 +73,7 @@ jobs:
 
       - name: Run tests with coverage
         run: |
+          set -o pipefail
           go test -mod=readonly \
               -coverpkg=$(go list ./... | grep -v -e /scripts -e /tests -e tests_ -e /internal/testutil | tr '\n' ',' | sed 's/,$//') \
               -coverprofile=reports/coverage.out \
