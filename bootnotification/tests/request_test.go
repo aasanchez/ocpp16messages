@@ -3,8 +3,8 @@ package bootnotification_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/bootnotification"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	"github.com/evcorehq/ocpp16messages/bootnotification"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
 )
 
 const (

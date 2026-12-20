@@ -3,8 +3,8 @@ package reset_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/reset"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/reset"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewConf builds a Reset.conf message with status Accepted.

@@ -3,7 +3,7 @@ package metervalues_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/metervalues"
+	"github.com/evcorehq/ocpp16messages/metervalues"
 )
 
 func TestNewConf(t *testing.T) {

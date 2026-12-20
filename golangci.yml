@@ -36,7 +36,7 @@ linters:
       # is a test input on purpose: the constructors must reject it. Its
       # fields are unexported, so it cannot list them.
       allow-empty-patterns:
-        - '^github\.com/aasanchez/ocpp16types\.(Integer|Decimal|DateTime|IdToken|IdTagInfo|AuthorizationData|KeyValue|ChargingSchedule|ChargingSchedulePeriod|ChargingProfile|MeterValue|SampledValue|CiString(20|25|50|255|500)Type|ValidationError)$'
+        - '^github\.com/evcorehq/ocpp16types\.(Integer|Decimal|DateTime|IdToken|IdTagInfo|AuthorizationData|KeyValue|ChargingSchedule|ChargingSchedulePeriod|ChargingProfile|MeterValue|SampledValue|CiString(20|25|50|255|500)Type|ValidationError)$'
     wsl_v5:
       allow-first-in-block: true
       allow-whole-block: false
@@ -69,15 +69,15 @@ linters:
       # their own field path. Wrapping them again would print the path twice.
       # internal/check sets that path in ocpp16messages.
       ignore-package-globs:
-        - github.com/aasanchez/ocpp16types
-        - github.com/aasanchez/ocpp16messages/internal/check
+        - github.com/evcorehq/ocpp16types
+        - github.com/evcorehq/ocpp16messages/internal/check
     depguard:
       rules:
         main:
           allow:
             - $gostd
-            - github.com/aasanchez/ocpp16messages
-            - github.com/aasanchez/ocpp16types
+            - github.com/evcorehq/ocpp16messages
+            - github.com/evcorehq/ocpp16types
   exclusions:
     rules:
       # An enumeration constant takes its name and its value from the

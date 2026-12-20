@@ -1,8 +1,8 @@
 package signedupdatefirmware
 
 import (
-	"github.com/aasanchez/ocpp16messages/internal/clone"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/internal/clone"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ReqFields holds the fields of a SignedUpdateFirmware.req message (Security

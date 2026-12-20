@@ -3,8 +3,8 @@ package getdiagnostics_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/getdiagnostics"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/getdiagnostics"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewConf builds a GetDiagnostics.conf message with the name of the

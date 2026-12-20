@@ -3,7 +3,7 @@ package getlocallistversion_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/getlocallistversion"
+	"github.com/evcorehq/ocpp16messages/getlocallistversion"
 )
 
 func TestNewReq(t *testing.T) {

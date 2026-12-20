@@ -3,8 +3,8 @@ package firmwarestatusnotification_test
 import (
 	"fmt"
 
-	fsn "github.com/aasanchez/ocpp16messages/firmwarestatusnotification"
-	types "github.com/aasanchez/ocpp16types"
+	fsn "github.com/evcorehq/ocpp16messages/firmwarestatusnotification"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewReq builds a FirmwareStatusNotification.req message with status

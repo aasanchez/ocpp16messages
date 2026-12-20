@@ -1,6 +1,6 @@
 package authorize
 
-import types "github.com/aasanchez/ocpp16types"
+import types "github.com/evcorehq/ocpp16types"
 
 // ReqFields holds the fields of an Authorize.req message (section 6.1).
 // Build each field with its constructor in ocpp16types.

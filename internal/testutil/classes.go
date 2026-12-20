@@ -9,7 +9,7 @@ import (
 	"errors"
 	"strconv"
 
-	types "github.com/aasanchez/ocpp16types"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // Maximum lengths of the CiString types (sections 7.15 to 7.19), for tests

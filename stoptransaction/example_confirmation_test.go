@@ -3,8 +3,8 @@ package stoptransaction_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/stoptransaction"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/stoptransaction"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewConf builds a StopTransaction.conf message with an idTagInfo.

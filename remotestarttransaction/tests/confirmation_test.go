@@ -3,9 +3,9 @@ package remotestarttransaction_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	rst "github.com/aasanchez/ocpp16messages/remotestarttransaction"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
+	rst "github.com/evcorehq/ocpp16messages/remotestarttransaction"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 func TestNewConf(t *testing.T) {

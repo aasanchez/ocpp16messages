@@ -12,7 +12,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	types "github.com/aasanchez/ocpp16types"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 const (

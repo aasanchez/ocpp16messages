@@ -3,8 +3,8 @@ package statusnotification_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/statusnotification"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/statusnotification"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // exampleNegativeConnectorId breaks the rule "integer connectorId >= 0"

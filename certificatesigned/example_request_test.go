@@ -3,7 +3,7 @@ package certificatesigned_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/certificatesigned"
+	"github.com/evcorehq/ocpp16messages/certificatesigned"
 )
 
 // ExampleNewReq builds a CertificateSigned.req message (Security Whitepaper

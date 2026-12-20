@@ -268,7 +268,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PUSH_BEFORE: ${{ github.event.before }}
-          MODULE: github.com/aasanchez/ocpp16messages
+          MODULE: github.com/evcorehq/ocpp16messages
         run: |
           set -euo pipefail
 

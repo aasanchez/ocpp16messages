@@ -3,8 +3,8 @@ package getlocallistversion_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/getlocallistversion"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	"github.com/evcorehq/ocpp16messages/getlocallistversion"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
 )
 
 // listVersion -1 means that the Charge Point has no list, and 0 that the

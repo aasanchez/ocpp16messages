@@ -3,8 +3,8 @@ package updatefirmware_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/updatefirmware"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/updatefirmware"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewReq builds an UpdateFirmware.req message. location is an anyURI

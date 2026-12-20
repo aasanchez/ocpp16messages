@@ -1,8 +1,8 @@
 package reset
 
 import (
-	"github.com/aasanchez/ocpp16messages/internal/check"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/internal/check"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // sectionReq is the section of Reset.req in OCPP 1.6.

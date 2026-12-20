@@ -3,8 +3,8 @@ package deletecertificate_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/deletecertificate"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/deletecertificate"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewReq builds a DeleteCertificate.req message (Security Whitepaper

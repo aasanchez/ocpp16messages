@@ -3,8 +3,8 @@ package bootnotification_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/bootnotification"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/bootnotification"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewReq builds a BootNotification.req message with the two required

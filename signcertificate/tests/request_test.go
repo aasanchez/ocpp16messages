@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	"github.com/aasanchez/ocpp16messages/signcertificate"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
+	"github.com/evcorehq/ocpp16messages/signcertificate"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 const (

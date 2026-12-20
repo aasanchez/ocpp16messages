@@ -5,12 +5,12 @@ package benchmark
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/authorize"
-	"github.com/aasanchez/ocpp16messages/bootnotification"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	"github.com/aasanchez/ocpp16messages/statusnotification"
-	"github.com/aasanchez/ocpp16messages/stoptransaction"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/authorize"
+	"github.com/evcorehq/ocpp16messages/bootnotification"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
+	"github.com/evcorehq/ocpp16messages/statusnotification"
+	"github.com/evcorehq/ocpp16messages/stoptransaction"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // The benchmarks below measure the constructors that check a rule or copy

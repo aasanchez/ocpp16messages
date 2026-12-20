@@ -1,7 +1,7 @@
 package certificatesigned
 
 import (
-	"github.com/aasanchez/ocpp16messages/internal/check"
+	"github.com/evcorehq/ocpp16messages/internal/check"
 )
 
 const (

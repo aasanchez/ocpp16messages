@@ -1,6 +1,6 @@
 goos: linux
 goarch: amd64
-pkg: github.com/aasanchez/ocpp16messages/analysis_benchmark
+pkg: github.com/evcorehq/ocpp16messages/analysis_benchmark
 cpu: Intel(R) Xeon(R) Processor @ 2.10GHz
 BenchmarkGetConfigurationReq_Custom_1-4                  	25681215	        48.01 ns/op	      16 B/op	       1 allocs/op
 BenchmarkGetConfigurationReq_Custom_25-4                 	 1426909	       894.3 ns/op	     832 B/op	       2 allocs/op
@@ -42,4 +42,4 @@ BenchmarkSendLocalListReq_PrimitiveValidated_250-4       	   68901	     17346 ns
 BenchmarkSendLocalListReq_PrimitiveValidated_500-4       	   32589	     35927 ns/op	   31304 B/op	     503 allocs/op
 BenchmarkSendLocalListReq_PrimitiveValidated_1000-4      	   15957	     77064 ns/op	   62610 B/op	    1005 allocs/op
 PASS
-ok  	github.com/aasanchez/ocpp16messages/analysis_benchmark	50.812s
+ok  	github.com/evcorehq/ocpp16messages/analysis_benchmark	50.812s

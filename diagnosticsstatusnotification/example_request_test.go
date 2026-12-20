@@ -3,8 +3,8 @@ package diagnosticsstatusnotification_test
 import (
 	"fmt"
 
-	dsn "github.com/aasanchez/ocpp16messages/diagnosticsstatusnotification"
-	types "github.com/aasanchez/ocpp16types"
+	dsn "github.com/evcorehq/ocpp16messages/diagnosticsstatusnotification"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewReq builds a DiagnosticsStatusNotification.req message with status

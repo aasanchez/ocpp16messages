@@ -3,9 +3,9 @@ package firmwarestatusnotification_test
 import (
 	"testing"
 
-	fsn "github.com/aasanchez/ocpp16messages/firmwarestatusnotification"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	types "github.com/aasanchez/ocpp16types"
+	fsn "github.com/evcorehq/ocpp16messages/firmwarestatusnotification"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 func TestNewReq(t *testing.T) {

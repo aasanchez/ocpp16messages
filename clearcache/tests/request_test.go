@@ -3,7 +3,7 @@ package clearcache_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/clearcache"
+	"github.com/evcorehq/ocpp16messages/clearcache"
 )
 
 func TestNewReq(t *testing.T) {

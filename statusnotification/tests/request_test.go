@@ -3,9 +3,9 @@ package statusnotification_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	"github.com/aasanchez/ocpp16messages/statusnotification"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
+	"github.com/evcorehq/ocpp16messages/statusnotification"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 const (

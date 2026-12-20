@@ -3,8 +3,8 @@ package signedupdatefirmware_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	"github.com/aasanchez/ocpp16messages/signedupdatefirmware"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
+	"github.com/evcorehq/ocpp16messages/signedupdatefirmware"
 )
 
 const (

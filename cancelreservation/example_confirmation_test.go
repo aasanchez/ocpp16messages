@@ -3,8 +3,8 @@ package cancelreservation_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/cancelreservation"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/cancelreservation"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewConf builds a CancelReservation.conf message with status Accepted.

@@ -3,8 +3,8 @@ package changeavailability_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/changeavailability"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/changeavailability"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewConf builds a ChangeAvailability.conf message with status

@@ -1,9 +1,9 @@
 package stoptransaction
 
 import (
-	"github.com/aasanchez/ocpp16messages/internal/check"
-	"github.com/aasanchez/ocpp16messages/internal/clone"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/internal/check"
+	"github.com/evcorehq/ocpp16messages/internal/clone"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ConfFields holds the fields of a StopTransaction.conf message (section

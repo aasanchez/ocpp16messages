@@ -3,7 +3,7 @@ package securityeventnotification_test
 import (
 	"testing"
 
-	sen "github.com/aasanchez/ocpp16messages/securityeventnotification"
+	sen "github.com/evcorehq/ocpp16messages/securityeventnotification"
 )
 
 func TestNewConf(t *testing.T) {

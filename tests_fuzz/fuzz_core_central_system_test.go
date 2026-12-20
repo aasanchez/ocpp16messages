@@ -5,15 +5,15 @@ package fuzz
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/changeavailability"
-	"github.com/aasanchez/ocpp16messages/changeconfiguration"
-	"github.com/aasanchez/ocpp16messages/clearcache"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	rst "github.com/aasanchez/ocpp16messages/remotestarttransaction"
-	"github.com/aasanchez/ocpp16messages/remotestoptransaction"
-	"github.com/aasanchez/ocpp16messages/reset"
-	"github.com/aasanchez/ocpp16messages/unlockconnector"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/changeavailability"
+	"github.com/evcorehq/ocpp16messages/changeconfiguration"
+	"github.com/evcorehq/ocpp16messages/clearcache"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
+	rst "github.com/evcorehq/ocpp16messages/remotestarttransaction"
+	"github.com/evcorehq/ocpp16messages/remotestoptransaction"
+	"github.com/evcorehq/ocpp16messages/reset"
+	"github.com/evcorehq/ocpp16messages/unlockconnector"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // The targets below fuzz the rules that the Central System Core messages

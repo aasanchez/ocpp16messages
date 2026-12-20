@@ -3,8 +3,8 @@ package changeconfiguration_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/changeconfiguration"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	"github.com/evcorehq/ocpp16messages/changeconfiguration"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
 )
 
 const (

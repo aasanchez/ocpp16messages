@@ -3,7 +3,7 @@ package signcertificate_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/signcertificate"
+	"github.com/evcorehq/ocpp16messages/signcertificate"
 )
 
 // ExampleNewReq builds a SignCertificate.req message (Security Whitepaper

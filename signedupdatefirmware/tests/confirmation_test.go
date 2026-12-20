@@ -3,9 +3,9 @@ package signedupdatefirmware_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	"github.com/aasanchez/ocpp16messages/signedupdatefirmware"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
+	"github.com/evcorehq/ocpp16messages/signedupdatefirmware"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // validConfFields returns ConfFields with every field set to a valid value.

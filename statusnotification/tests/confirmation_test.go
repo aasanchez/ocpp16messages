@@ -3,7 +3,7 @@ package statusnotification_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/statusnotification"
+	"github.com/evcorehq/ocpp16messages/statusnotification"
 )
 
 func TestNewConf(t *testing.T) {

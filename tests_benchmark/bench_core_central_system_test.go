@@ -5,9 +5,9 @@ package benchmark
 import (
 	"testing"
 
-	gconf "github.com/aasanchez/ocpp16messages/getconfiguration"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	types "github.com/aasanchez/ocpp16types"
+	gconf "github.com/evcorehq/ocpp16messages/getconfiguration"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // The benchmarks below measure the GetConfiguration constructors, which copy

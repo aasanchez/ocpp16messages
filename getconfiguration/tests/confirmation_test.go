@@ -3,9 +3,9 @@ package getconfiguration_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/getconfiguration"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/getconfiguration"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 const testUnknown = "UnknownKey"

@@ -3,9 +3,9 @@ package reset_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	"github.com/aasanchez/ocpp16messages/reset"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
+	"github.com/evcorehq/ocpp16messages/reset"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // TestNewReq builds a Reset.req message for each value of ResetType

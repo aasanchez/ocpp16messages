@@ -1,6 +1,6 @@
 package testutil
 
-import types "github.com/aasanchez/ocpp16types"
+import types "github.com/evcorehq/ocpp16types"
 
 // The functions below build a value that is valid by design, for a test. They
 // panic if the build fails, because that means a broken test, not a broken

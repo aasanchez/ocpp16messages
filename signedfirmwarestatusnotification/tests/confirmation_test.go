@@ -3,7 +3,7 @@ package signedfirmwarestatusnotification_test
 import (
 	"testing"
 
-	sfsn "github.com/aasanchez/ocpp16messages/signedfirmwarestatusnotification"
+	sfsn "github.com/evcorehq/ocpp16messages/signedfirmwarestatusnotification"
 )
 
 func TestNewConf(t *testing.T) {

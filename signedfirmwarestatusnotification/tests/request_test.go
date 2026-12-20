@@ -3,9 +3,9 @@ package signedfirmwarestatusnotification_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	"github.com/aasanchez/ocpp16messages/signedfirmwarestatusnotification"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
+	"github.com/evcorehq/ocpp16messages/signedfirmwarestatusnotification"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 const (

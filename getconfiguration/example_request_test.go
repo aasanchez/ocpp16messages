@@ -3,8 +3,8 @@ package getconfiguration_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/getconfiguration"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/getconfiguration"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewReq builds a GetConfiguration.req message that asks for one key.

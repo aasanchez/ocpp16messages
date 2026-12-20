@@ -14,7 +14,7 @@ and `.conf` message and the rules of their fields, for example
 
 - The types of chapter 7 (Types), such as `CiString20Type`, `IdToken` and
   `ChargingProfile`, and their rules belong to
-  [`ocpp16types`](https://github.com/aasanchez/ocpp16types). Do not check a
+  [`ocpp16types`](https://github.com/evcorehq/ocpp16types). Do not check a
   chapter 7 rule again here.
 - JSON encoding, schemas, `CallError` and other transport rules belong to the
   OCPP-J (1.6J) library.

@@ -3,9 +3,9 @@ package diagnosticsstatusnotification_test
 import (
 	"testing"
 
-	dsn "github.com/aasanchez/ocpp16messages/diagnosticsstatusnotification"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	types "github.com/aasanchez/ocpp16types"
+	dsn "github.com/evcorehq/ocpp16messages/diagnosticsstatusnotification"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 func TestNewReq(t *testing.T) {

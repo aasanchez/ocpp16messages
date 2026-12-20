@@ -3,8 +3,8 @@ package remotestoptransaction_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/remotestoptransaction"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/remotestoptransaction"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 const exampleTransactionId = 12345

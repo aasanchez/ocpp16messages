@@ -3,8 +3,8 @@ package clearcache_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/clearcache"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/clearcache"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewConf builds a ClearCache.conf message with status Accepted.

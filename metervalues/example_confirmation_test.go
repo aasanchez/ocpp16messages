@@ -3,7 +3,7 @@ package metervalues_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/metervalues"
+	"github.com/evcorehq/ocpp16messages/metervalues"
 )
 
 // ExampleNewConf builds a MeterValues.conf message. It has no fields.

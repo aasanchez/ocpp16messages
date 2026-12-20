@@ -4,8 +4,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/internal/check"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/internal/check"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 const (

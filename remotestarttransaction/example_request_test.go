@@ -3,8 +3,8 @@ package remotestarttransaction_test
 import (
 	"fmt"
 
-	rst "github.com/aasanchez/ocpp16messages/remotestarttransaction"
-	types "github.com/aasanchez/ocpp16types"
+	rst "github.com/evcorehq/ocpp16messages/remotestarttransaction"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 const (

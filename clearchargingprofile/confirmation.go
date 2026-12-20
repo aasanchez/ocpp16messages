@@ -1,8 +1,8 @@
 package clearchargingprofile
 
 import (
-	"github.com/aasanchez/ocpp16messages/internal/check"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/internal/check"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // sectionConf is the section of ClearChargingProfile.conf in OCPP 1.6.

@@ -3,9 +3,9 @@ package stoptransaction
 import (
 	"errors"
 
-	"github.com/aasanchez/ocpp16messages/internal/check"
-	"github.com/aasanchez/ocpp16messages/internal/clone"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/internal/check"
+	"github.com/evcorehq/ocpp16messages/internal/clone"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ReqFields holds the fields of a StopTransaction.req message (section 6.49).

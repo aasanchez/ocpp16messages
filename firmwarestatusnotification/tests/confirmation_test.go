@@ -3,7 +3,7 @@ package firmwarestatusnotification_test
 import (
 	"testing"
 
-	fsn "github.com/aasanchez/ocpp16messages/firmwarestatusnotification"
+	fsn "github.com/evcorehq/ocpp16messages/firmwarestatusnotification"
 )
 
 func TestNewConf(t *testing.T) {

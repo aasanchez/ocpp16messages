@@ -3,8 +3,8 @@ package cancelreservation_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/cancelreservation"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	"github.com/evcorehq/ocpp16messages/cancelreservation"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
 )
 
 // The spec gives reservationId the type integer with no other rule, so a

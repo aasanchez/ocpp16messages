@@ -1,10 +1,10 @@
 # ocpp16messages
 
-[![CI](https://github.com/aasanchez/ocpp16messages/actions/workflows/ci.yml/badge.svg)](https://github.com/aasanchez/ocpp16messages/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/aasanchez/ocpp16messages.svg)](https://pkg.go.dev/github.com/aasanchez/ocpp16messages)
-[![Go Report Card](https://goreportcard.com/badge/github.com/aasanchez/ocpp16messages)](https://goreportcard.com/report/github.com/aasanchez/ocpp16messages)
-[![codecov](https://codecov.io/gh/aasanchez/ocpp16messages/branch/main/graph/badge.svg)](https://codecov.io/gh/aasanchez/ocpp16messages)
-[![Go version](https://img.shields.io/github/go-mod/go-version/aasanchez/ocpp16messages?logo=go)](#requirements)
+[![CI](https://github.com/evcorehq/ocpp16messages/actions/workflows/ci.yml/badge.svg)](https://github.com/evcorehq/ocpp16messages/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/evcorehq/ocpp16messages.svg)](https://pkg.go.dev/github.com/evcorehq/ocpp16messages)
+[![Go Report Card](https://goreportcard.com/badge/github.com/evcorehq/ocpp16messages)](https://goreportcard.com/report/github.com/evcorehq/ocpp16messages)
+[![codecov](https://codecov.io/gh/evcorehq/ocpp16messages/branch/main/graph/badge.svg)](https://codecov.io/gh/evcorehq/ocpp16messages)
+[![Go version](https://img.shields.io/github/go-mod/go-version/evcorehq/ocpp16messages?logo=go)](#requirements)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 A type-safe Go implementation of the Open Charge Point Protocol (OCPP) 1.6
@@ -18,16 +18,16 @@ package for each of the 28 operations, with its `.req` and `.conf` message
 and the rules that chapter 6 states for their fields. It also holds the
 messages of section 5 of the Security Whitepaper, "Improved security for OCPP
 1.6-J", Edition 4. The fields use the
-types of [`ocpp16types`](https://github.com/aasanchez/ocpp16types).
+types of [`ocpp16types`](https://github.com/evcorehq/ocpp16types).
 
 The OCPP 1.6 libraries split the spec by part. A rule belongs only to the
 library of the part that states it:
 
 | Library | Part of OCPP 1.6 Edition 2 |
 |---|---|
-| [`ocpp16types`](https://github.com/aasanchez/ocpp16types) | Chapter 7, Types, and their rules |
-| [`ocpp16messages`](https://github.com/aasanchez/ocpp16messages) | Chapter 6, Messages, and the rules of their fields |
-| OCPP-J 1.6 library (not yet published) | JSON encoding, schemas and `CallError` |
+| [`ocpp16types`](https://github.com/evcorehq/ocpp16types) | Chapter 7, Types, and their rules |
+| [`ocpp16messages`](https://github.com/evcorehq/ocpp16messages) | Chapter 6, Messages, and the rules of their fields |
+| [`ocpp16j`](https://github.com/evcorehq/ocpp16j) | JSON encoding, schemas and `CallError` |
 
 Every library follows OCPP 1.6 Edition 2 with errata v4.0. Where the
 libraries and the spec disagree, the spec wins: open an issue.
@@ -36,7 +36,7 @@ libraries and the spec disagree, the spec wins: open an issue.
 
 - **Type Safety** - `NewReq`/`NewConf` constructors take typed values. The
   OCPP 1.6 types (chapter 7) come from
-  [`ocpp16types`](https://github.com/aasanchez/ocpp16types) v1.1.0
+  [`ocpp16types`](https://github.com/evcorehq/ocpp16types) v1.1.0
 - **OCPP 1.6 Compliance** - Strict adherence to protocol specification
 - **OCPP Naming** - Uses `Req`/`Conf` and the spec field names to match OCPP
   terminology (Authorize.req, Authorize.conf, idTagInfo)
@@ -59,13 +59,16 @@ Charge Point, Central System.
 ## Installation
 
 ```bash
-go get github.com/aasanchez/ocpp16messages
+go get github.com/evcorehq/ocpp16messages
 ```
+
+Up to v1.2.0, the module path was `github.com/aasanchez/ocpp16messages`. From
+v1.3.0 it is `github.com/evcorehq/ocpp16messages`; the API is the same.
 
 ## Versioning
 
 The exported API follows [Semantic Versioning](https://semver.org/), with one
-exception: the module path stays `github.com/aasanchez/ocpp16messages`,
+exception: the module path stays `github.com/evcorehq/ocpp16messages`,
 without a `/v2` suffix. v1.1.0 breaks the API of v1.0.3, and
 [CHANGELOG.md](CHANGELOG.md) says how to upgrade.
 
@@ -77,7 +80,7 @@ The OCPP 1.6 types come from `ocpp16types`. Each constructor checks the rules
 of its type and returns an error if the value breaks one:
 
 ```go
-import types "github.com/aasanchez/ocpp16types"
+import types "github.com/evcorehq/ocpp16types"
 
 // CiString types: printable ASCII, at most the maximum length.
 // An empty CiString is valid.
@@ -110,8 +113,8 @@ spec:
 
 ```go
 import (
-    "github.com/aasanchez/ocpp16messages/authorize"
-    types "github.com/aasanchez/ocpp16types"
+    "github.com/evcorehq/ocpp16messages/authorize"
+    types "github.com/evcorehq/ocpp16types"
 )
 
 idTag, err := types.NewCiString20Type("RFID-ABC123")
@@ -162,8 +165,8 @@ import (
     "errors"
     "fmt"
 
-    "github.com/aasanchez/ocpp16messages/bootnotification"
-    types "github.com/aasanchez/ocpp16types"
+    "github.com/evcorehq/ocpp16messages/bootnotification"
+    types "github.com/evcorehq/ocpp16types"
 )
 
 conf, err := bootnotification.NewConf(bootnotification.ConfFields{
@@ -230,7 +233,7 @@ message is safe to share between goroutines.
 ### Rules this package checks
 
 Every field of a message uses a type of
-[`ocpp16types`](https://pkg.go.dev/github.com/aasanchez/ocpp16types), which
+[`ocpp16types`](https://pkg.go.dev/github.com/evcorehq/ocpp16types), which
 holds the types of chapter 7 and their rules. This package adds only the
 rules that the spec states for a message field. The SendLocalList.req rule on
 idTagInfo is in AuthorizationData (section 7.1), but it depends on updateType,
@@ -518,7 +521,7 @@ to a commit SHA, and golangci-lint and apidiff are pinned to fixed versions.
 
 The OCPP 1.6 types, such as `CiString20Type`, `DateTime`, `Integer`,
 `IdTagInfo`, `MeterValue`, `ChargingProfile` and every enumeration, live in
-[`ocpp16types`](https://pkg.go.dev/github.com/aasanchez/ocpp16types).
+[`ocpp16types`](https://pkg.go.dev/github.com/evcorehq/ocpp16types).
 
 ### Performance: custom types and primitives
 
@@ -575,21 +578,21 @@ For local development, `.vscode/settings.json` configures `gopls` to include
 ## Documentation
 
 The godoc is the main documentation. Read it on
-[pkg.go.dev](https://pkg.go.dev/github.com/aasanchez/ocpp16messages), or run a
+[pkg.go.dev](https://pkg.go.dev/github.com/evcorehq/ocpp16messages), or run a
 local pkgsite server with `make pkgsite` and open
-`http://localhost:8080/github.com/aasanchez/ocpp16messages`.
+`http://localhost:8080/github.com/evcorehq/ocpp16messages`.
 
 Other sources:
 
 - [OCPP 1.6
   specification](https://www.openchargealliance.org/protocols/ocpp-16/)
 - [`ocpp16types`
-  documentation](https://pkg.go.dev/github.com/aasanchez/ocpp16types)
+  documentation](https://pkg.go.dev/github.com/evcorehq/ocpp16types)
 
 ## Security
 
 Report a vulnerability in private, with [GitHub private vulnerability
-reporting](https://github.com/aasanchez/ocpp16messages/security). Do not open a
+reporting](https://github.com/evcorehq/ocpp16messages/security). Do not open a
 public issue for it.
 
 The package checks every value when it is built, and its values are

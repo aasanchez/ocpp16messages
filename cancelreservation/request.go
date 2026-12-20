@@ -1,6 +1,6 @@
 package cancelreservation
 
-import types "github.com/aasanchez/ocpp16types"
+import types "github.com/evcorehq/ocpp16types"
 
 // ReqFields holds the fields of a CancelReservation.req message (section 6.5).
 // Build each field with its constructor in ocpp16types.

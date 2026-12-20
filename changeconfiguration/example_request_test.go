@@ -3,8 +3,8 @@ package changeconfiguration_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/changeconfiguration"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/changeconfiguration"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewReq builds a ChangeConfiguration.req message. Build key and

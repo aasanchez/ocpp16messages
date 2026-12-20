@@ -3,8 +3,8 @@ package getlog_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/getlog"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/getlog"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 const (

@@ -1,8 +1,8 @@
 package datatransfer
 
 import (
-	"github.com/aasanchez/ocpp16messages/internal/clone"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/internal/clone"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ReqFields holds the fields of a DataTransfer.req message (section 6.15).

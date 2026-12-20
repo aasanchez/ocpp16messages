@@ -1,8 +1,8 @@
 package getdiagnostics
 
 import (
-	"github.com/aasanchez/ocpp16messages/internal/clone"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/internal/clone"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ConfFields holds the fields of a GetDiagnostics.conf message (section 6.26).

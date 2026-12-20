@@ -1,6 +1,6 @@
 package remotestoptransaction
 
-import types "github.com/aasanchez/ocpp16types"
+import types "github.com/evcorehq/ocpp16types"
 
 // ReqFields holds the fields of a RemoteStopTransaction.req message (section
 // 6.35). Build each field with its constructor in ocpp16types.
