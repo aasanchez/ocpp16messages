@@ -8,13 +8,13 @@
 // Charge Point, Central System, MeterValues, Authorize, BootNotification.
 //
 // The fields of each message use the types of chapter 7 (Types) from
-// [github.com/aasanchez/ocpp16types]: CiString types (printable ASCII up to a
+// [github.com/evcorehq/ocpp16types]: CiString types (printable ASCII up to a
 // maximum length; an empty value is valid), DateTime (RFC 3339; any time zone
 // offset is accepted and the value is stored in UTC) and Integer (signed
 // 32-bit values). This module adds only the rules that chapter 6 states for a
 // message field, such as "integer connectorId >= 0". Constructors return
 // errors for invalid input and never panic. The returned errors are
-// [*github.com/aasanchez/ocpp16types.ValidationError] values joined with
+// [*github.com/evcorehq/ocpp16types.ValidationError] values joined with
 // [errors.Join].
 //
 // # Messages
@@ -42,8 +42,8 @@
 //	import (
 //		"fmt"
 //
-//		"github.com/aasanchez/ocpp16messages/authorize"
-//		types "github.com/aasanchez/ocpp16types"
+//		"github.com/evcorehq/ocpp16messages/authorize"
+//		types "github.com/evcorehq/ocpp16types"
 //	)
 //
 //	func main() {
@@ -66,7 +66,7 @@
 // Messages) have their own packages, with the same API. They use the types of
 // section 6 (Datatypes) of the whitepaper, which ocpp16types holds. Their
 // errors cite the whitepaper: each
-// [*github.com/aasanchez/ocpp16types.ValidationError] has a Section such as
+// [*github.com/evcorehq/ocpp16types.ValidationError] has a Section such as
 // "Security 5.1". These packages hold the 11 whitepaper
 // messages:
 //

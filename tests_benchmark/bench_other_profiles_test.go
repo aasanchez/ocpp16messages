@@ -6,16 +6,16 @@ import (
 	"strconv"
 	"testing"
 
-	ccp "github.com/aasanchez/ocpp16messages/clearchargingprofile"
-	gcs "github.com/aasanchez/ocpp16messages/getcompositeschedule"
-	"github.com/aasanchez/ocpp16messages/getdiagnostics"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	"github.com/aasanchez/ocpp16messages/reservenow"
-	"github.com/aasanchez/ocpp16messages/sendlocallist"
-	scp "github.com/aasanchez/ocpp16messages/setchargingprofile"
-	"github.com/aasanchez/ocpp16messages/triggermessage"
-	"github.com/aasanchez/ocpp16messages/updatefirmware"
-	types "github.com/aasanchez/ocpp16types"
+	ccp "github.com/evcorehq/ocpp16messages/clearchargingprofile"
+	gcs "github.com/evcorehq/ocpp16messages/getcompositeschedule"
+	"github.com/evcorehq/ocpp16messages/getdiagnostics"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
+	"github.com/evcorehq/ocpp16messages/reservenow"
+	"github.com/evcorehq/ocpp16messages/sendlocallist"
+	scp "github.com/evcorehq/ocpp16messages/setchargingprofile"
+	"github.com/evcorehq/ocpp16messages/triggermessage"
+	"github.com/evcorehq/ocpp16messages/updatefirmware"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // The benchmarks below measure the constructors of the other profiles that

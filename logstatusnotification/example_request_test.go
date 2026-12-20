@@ -3,8 +3,8 @@ package logstatusnotification_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/logstatusnotification"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/logstatusnotification"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewReq builds a LogStatusNotification.req message (Security Whitepaper

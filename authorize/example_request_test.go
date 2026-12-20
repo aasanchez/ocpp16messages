@@ -3,8 +3,8 @@ package authorize_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/authorize"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/authorize"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewReq builds an Authorize.req message. Build the idTag with the

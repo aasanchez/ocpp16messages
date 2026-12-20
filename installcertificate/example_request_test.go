@@ -3,8 +3,8 @@ package installcertificate_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/installcertificate"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/installcertificate"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewReq builds a InstallCertificate.req message (Security Whitepaper

@@ -5,8 +5,8 @@ package benchmark
 import (
 	"testing"
 
-	gconf "github.com/aasanchez/ocpp16messages/getconfiguration"
-	types "github.com/aasanchez/ocpp16types"
+	gconf "github.com/evcorehq/ocpp16messages/getconfiguration"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 func BenchmarkGetConfigurationReq_Custom_1(b *testing.B) {

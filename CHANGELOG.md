@@ -8,6 +8,21 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-20
+
+This release moves the module to the `evcorehq` GitHub organization. It
+needs `ocpp16types` v1.2.0, the first release at its new path. The API of
+v1.2.0 is unchanged.
+
+### Build System
+
+- The module path is now `github.com/evcorehq/ocpp16messages`. It was
+  `github.com/aasanchez/ocpp16messages`. The module now requires
+  `github.com/evcorehq/ocpp16types` v1.2.0. To upgrade, replace the old
+  paths with the new ones in your imports and run `go get
+  github.com/evcorehq/ocpp16messages@v1.3.0`. Versions up to v1.2.0 stay
+  available at the old path. ([#75])
+
 ## [1.2.0] - 2026-12-19
 
 This release adds the messages of the OCPP 1.6 Security Whitepaper
@@ -106,7 +121,7 @@ v1.1.0, which adds the whitepaper types. The API of v1.1.0 is unchanged.
   summary (`make release-check`), as in `ocpp16types`.
 - The `Makefile` is byte-identical across the OCPP Go libraries, and the
   workflows differ only in the module name. ([#70])
-- Dependency: `github.com/aasanchez/ocpp16types` v1.1.0.
+- Dependency: `github.com/evcorehq/ocpp16types` v1.1.0.
 
 ### Licensing
 
@@ -118,17 +133,17 @@ v1.1.0, which adds the whitepaper types. The API of v1.1.0 is unchanged.
 ### ⚠ BREAKING CHANGES
 
 This release breaks the v1.0.3 API. The module path stays
-`github.com/aasanchez/ocpp16messages`, without a `/v2` suffix, so the
+`github.com/evcorehq/ocpp16messages`, without a `/v2` suffix, so the
 version is a v1 minor release.
 
 - The `types` package is removed. The OCPP 1.6 chapter 7 types now come from
-  the module `github.com/aasanchez/ocpp16types`. Migrate: import
-  `github.com/aasanchez/ocpp16types` for every type that was in `types`.
+  the module `github.com/evcorehq/ocpp16types`. Migrate: import
+  `github.com/evcorehq/ocpp16types` for every type that was in `types`.
 - The package paths are in lower case, for example `bootnotification`, not
   `bootNotification`. Migrate: change the import paths.
 - The minimum Go version is 1.26. v1.0.3 needed Go 1.24.6.
 - The license is MIT. v1.0.3 used LGPL-3.0.
-- The module needs `github.com/aasanchez/ocpp16types` v1.0.1. The field types
+- The module needs `github.com/evcorehq/ocpp16types` v1.0.1. The field types
   of the messages follow its names: `IdToken`, `IdTagInfo`,
   `ChargingRateUnitType` and `RemoteStartStopStatus`.
 - Input fields that hold a chapter 7 class take the class value, not raw
@@ -332,20 +347,22 @@ version is a v1 minor release.
 
 - Legacy opt-in test filenames superseded by the normalized naming scheme.
 
-[1.0.0]: https://github.com/aasanchez/ocpp16messages/releases/tag/v1.0.0
-[1.0.1]: https://github.com/aasanchez/ocpp16messages/releases/tag/v1.0.1
-[1.0.2]: https://github.com/aasanchez/ocpp16messages/releases/tag/v1.0.2
-[1.0.3]: https://github.com/aasanchez/ocpp16messages/releases/tag/v1.0.3
-[1.1.0]: https://github.com/aasanchez/ocpp16messages/compare/v1.0.3...v1.1.0
-[1.2.0]: https://github.com/aasanchez/ocpp16messages/compare/v1.1.0...v1.2.0
-[Unreleased]: https://github.com/aasanchez/ocpp16messages/compare/v1.2.0...HEAD
-[#67]: https://github.com/aasanchez/ocpp16messages/pull/67
-[#68]: https://github.com/aasanchez/ocpp16messages/pull/68
-[#69]: https://github.com/aasanchez/ocpp16messages/pull/69
-[#70]: https://github.com/aasanchez/ocpp16messages/pull/70
-[#71]: https://github.com/aasanchez/ocpp16messages/pull/71
-[#72]: https://github.com/aasanchez/ocpp16messages/pull/72
-[#73]: https://github.com/aasanchez/ocpp16messages/pull/73
+[1.0.0]: https://github.com/evcorehq/ocpp16messages/releases/tag/v1.0.0
+[1.0.1]: https://github.com/evcorehq/ocpp16messages/releases/tag/v1.0.1
+[1.0.2]: https://github.com/evcorehq/ocpp16messages/releases/tag/v1.0.2
+[1.0.3]: https://github.com/evcorehq/ocpp16messages/releases/tag/v1.0.3
+[1.1.0]: https://github.com/evcorehq/ocpp16messages/compare/v1.0.3...v1.1.0
+[1.2.0]: https://github.com/evcorehq/ocpp16messages/compare/v1.1.0...v1.2.0
+[1.3.0]: https://github.com/evcorehq/ocpp16messages/compare/v1.2.0...v1.3.0
+[Unreleased]: https://github.com/evcorehq/ocpp16messages/compare/v1.3.0...HEAD
+[#67]: https://github.com/evcorehq/ocpp16messages/pull/67
+[#68]: https://github.com/evcorehq/ocpp16messages/pull/68
+[#69]: https://github.com/evcorehq/ocpp16messages/pull/69
+[#70]: https://github.com/evcorehq/ocpp16messages/pull/70
+[#71]: https://github.com/evcorehq/ocpp16messages/pull/71
+[#72]: https://github.com/evcorehq/ocpp16messages/pull/72
+[#73]: https://github.com/evcorehq/ocpp16messages/pull/73
+[#75]: https://github.com/evcorehq/ocpp16messages/pull/75
 
 ## [v0.11.0]
 

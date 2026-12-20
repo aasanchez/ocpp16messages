@@ -3,8 +3,8 @@ package securityeventnotification_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/securityeventnotification"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/securityeventnotification"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewReq builds a SecurityEventNotification.req message (Security

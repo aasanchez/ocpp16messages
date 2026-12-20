@@ -6,15 +6,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/certificatesigned"
-	"github.com/aasanchez/ocpp16messages/deletecertificate"
-	etm "github.com/aasanchez/ocpp16messages/extendedtriggermessage"
-	gici "github.com/aasanchez/ocpp16messages/getinstalledcertificateids"
-	"github.com/aasanchez/ocpp16messages/getlog"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	sen "github.com/aasanchez/ocpp16messages/securityeventnotification"
-	suf "github.com/aasanchez/ocpp16messages/signedupdatefirmware"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/certificatesigned"
+	"github.com/evcorehq/ocpp16messages/deletecertificate"
+	etm "github.com/evcorehq/ocpp16messages/extendedtriggermessage"
+	gici "github.com/evcorehq/ocpp16messages/getinstalledcertificateids"
+	"github.com/evcorehq/ocpp16messages/getlog"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
+	sen "github.com/evcorehq/ocpp16messages/securityeventnotification"
+	suf "github.com/evcorehq/ocpp16messages/signedupdatefirmware"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 const (

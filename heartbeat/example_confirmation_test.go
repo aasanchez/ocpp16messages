@@ -3,8 +3,8 @@ package heartbeat_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/heartbeat"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/heartbeat"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewConf builds a Heartbeat.conf message. NewDateTime accepts an

@@ -1,8 +1,8 @@
 package starttransaction
 
 import (
-	"github.com/aasanchez/ocpp16messages/internal/check"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/internal/check"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ConfFields holds the fields of a StartTransaction.conf message (section

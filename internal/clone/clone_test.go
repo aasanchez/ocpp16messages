@@ -3,7 +3,7 @@ package clone_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/internal/clone"
+	"github.com/evcorehq/ocpp16messages/internal/clone"
 )
 
 const (

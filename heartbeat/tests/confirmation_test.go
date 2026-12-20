@@ -3,8 +3,8 @@ package heartbeat_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/heartbeat"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	"github.com/evcorehq/ocpp16messages/heartbeat"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
 )
 
 const testCurrentTime = "2025-01-02T15:00:00Z"

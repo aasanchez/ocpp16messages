@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"testing"
 
-	sll "github.com/aasanchez/ocpp16messages/sendlocallist"
-	types "github.com/aasanchez/ocpp16types"
+	sll "github.com/evcorehq/ocpp16messages/sendlocallist"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 func BenchmarkSendLocalListReq_Custom_1(b *testing.B) {

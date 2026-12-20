@@ -3,7 +3,7 @@ package diagnosticsstatusnotification_test
 import (
 	"testing"
 
-	dsn "github.com/aasanchez/ocpp16messages/diagnosticsstatusnotification"
+	dsn "github.com/evcorehq/ocpp16messages/diagnosticsstatusnotification"
 )
 
 func TestNewConf(t *testing.T) {

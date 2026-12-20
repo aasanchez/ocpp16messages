@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	types "github.com/aasanchez/ocpp16types"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // AssertFields fails the test unless err wraps target and holds one

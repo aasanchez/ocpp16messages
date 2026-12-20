@@ -3,8 +3,8 @@ package clearchargingprofile_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/clearchargingprofile"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/clearchargingprofile"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewReq builds a ClearChargingProfile.req message that clears every

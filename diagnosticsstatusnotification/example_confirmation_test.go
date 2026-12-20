@@ -3,7 +3,7 @@ package diagnosticsstatusnotification_test
 import (
 	"fmt"
 
-	dsn "github.com/aasanchez/ocpp16messages/diagnosticsstatusnotification"
+	dsn "github.com/evcorehq/ocpp16messages/diagnosticsstatusnotification"
 )
 
 // ExampleNewConf builds a DiagnosticsStatusNotification.conf message. It has

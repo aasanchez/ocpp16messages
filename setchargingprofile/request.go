@@ -1,8 +1,8 @@
 package setchargingprofile
 
 import (
-	"github.com/aasanchez/ocpp16messages/internal/check"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/internal/check"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ReqFields holds the fields of a SetChargingProfile.req message (section

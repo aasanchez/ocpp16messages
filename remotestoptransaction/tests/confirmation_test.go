@@ -3,9 +3,9 @@ package remotestoptransaction_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	"github.com/aasanchez/ocpp16messages/remotestoptransaction"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
+	"github.com/evcorehq/ocpp16messages/remotestoptransaction"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 func TestNewConf(t *testing.T) {

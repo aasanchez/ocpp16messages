@@ -3,8 +3,8 @@ package sendlocallist_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/sendlocallist"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/sendlocallist"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 const (

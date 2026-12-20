@@ -3,8 +3,8 @@ package stoptransaction_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/stoptransaction"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/stoptransaction"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 const exampleTimestamp = "2025-01-15T10:30:00Z"

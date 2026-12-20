@@ -3,7 +3,7 @@ package clearcache_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/clearcache"
+	"github.com/evcorehq/ocpp16messages/clearcache"
 )
 
 // ExampleNewReq builds a ClearCache.req message. It has no fields.

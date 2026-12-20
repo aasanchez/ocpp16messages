@@ -4,9 +4,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/getlog"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/getlog"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // validConfFields returns ConfFields with every field set to a valid value.

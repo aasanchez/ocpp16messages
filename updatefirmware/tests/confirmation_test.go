@@ -3,7 +3,7 @@ package updatefirmware_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/updatefirmware"
+	"github.com/evcorehq/ocpp16messages/updatefirmware"
 )
 
 func TestNewConf(t *testing.T) {

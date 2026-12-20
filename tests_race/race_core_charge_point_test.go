@@ -7,16 +7,16 @@ import (
 	"strconv"
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/authorize"
-	"github.com/aasanchez/ocpp16messages/bootnotification"
-	"github.com/aasanchez/ocpp16messages/datatransfer"
-	"github.com/aasanchez/ocpp16messages/heartbeat"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	"github.com/aasanchez/ocpp16messages/metervalues"
-	"github.com/aasanchez/ocpp16messages/starttransaction"
-	"github.com/aasanchez/ocpp16messages/statusnotification"
-	"github.com/aasanchez/ocpp16messages/stoptransaction"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/authorize"
+	"github.com/evcorehq/ocpp16messages/bootnotification"
+	"github.com/evcorehq/ocpp16messages/datatransfer"
+	"github.com/evcorehq/ocpp16messages/heartbeat"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
+	"github.com/evcorehq/ocpp16messages/metervalues"
+	"github.com/evcorehq/ocpp16messages/starttransaction"
+	"github.com/evcorehq/ocpp16messages/statusnotification"
+	"github.com/evcorehq/ocpp16messages/stoptransaction"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // The tests below change the fields the caller passed in (worker 0) while

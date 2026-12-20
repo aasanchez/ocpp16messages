@@ -3,8 +3,8 @@ package getinstalledcertificateids_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/getinstalledcertificateids"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/getinstalledcertificateids"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewReq builds a GetInstalledCertificateIds.req message (Security

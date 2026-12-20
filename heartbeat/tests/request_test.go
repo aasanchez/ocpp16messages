@@ -3,7 +3,7 @@ package heartbeat_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/heartbeat"
+	"github.com/evcorehq/ocpp16messages/heartbeat"
 )
 
 func TestNewReq(t *testing.T) {

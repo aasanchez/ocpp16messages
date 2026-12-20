@@ -1,6 +1,6 @@
 package getlocallistversion
 
-import types "github.com/aasanchez/ocpp16types"
+import types "github.com/evcorehq/ocpp16types"
 
 // ConfFields holds the fields of a GetLocalListVersion.conf message (section
 // 6.28). Build each field with its constructor in ocpp16types.

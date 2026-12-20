@@ -1,9 +1,9 @@
 package datatransfer
 
 import (
-	"github.com/aasanchez/ocpp16messages/internal/check"
-	"github.com/aasanchez/ocpp16messages/internal/clone"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/internal/check"
+	"github.com/evcorehq/ocpp16messages/internal/clone"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // sectionConf is the section of DataTransfer.conf in OCPP 1.6.

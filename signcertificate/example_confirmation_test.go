@@ -3,8 +3,8 @@ package signcertificate_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/signcertificate"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/signcertificate"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // ExampleNewConf builds a SignCertificate.conf message (Security Whitepaper

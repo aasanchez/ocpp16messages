@@ -1,5 +1,5 @@
-module github.com/aasanchez/ocpp16messages
+module github.com/evcorehq/ocpp16messages
 
 go 1.26
 
-require github.com/aasanchez/ocpp16types v1.1.0
+require github.com/evcorehq/ocpp16types v1.2.0

@@ -3,8 +3,8 @@ package getdiagnostics_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/getdiagnostics"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
+	"github.com/evcorehq/ocpp16messages/getdiagnostics"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
 )
 
 const (

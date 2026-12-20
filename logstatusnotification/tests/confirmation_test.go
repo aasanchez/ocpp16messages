@@ -3,7 +3,7 @@ package logstatusnotification_test
 import (
 	"testing"
 
-	lsn "github.com/aasanchez/ocpp16messages/logstatusnotification"
+	lsn "github.com/evcorehq/ocpp16messages/logstatusnotification"
 )
 
 func TestNewConf(t *testing.T) {

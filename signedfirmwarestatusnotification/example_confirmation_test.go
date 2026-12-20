@@ -3,7 +3,7 @@ package signedfirmwarestatusnotification_test
 import (
 	"fmt"
 
-	"github.com/aasanchez/ocpp16messages/signedfirmwarestatusnotification"
+	"github.com/evcorehq/ocpp16messages/signedfirmwarestatusnotification"
 )
 
 // ExampleNewConf builds a SignedFirmwareStatusNotification.conf message. It has

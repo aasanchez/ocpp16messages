@@ -1,6 +1,6 @@
 package changeconfiguration
 
-import types "github.com/aasanchez/ocpp16types"
+import types "github.com/evcorehq/ocpp16types"
 
 // ReqFields holds the fields of a ChangeConfiguration.req message (section
 // 6.9). Build each field with its constructor in ocpp16types.

@@ -5,17 +5,17 @@ package fuzz
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/cancelreservation"
-	"github.com/aasanchez/ocpp16messages/clearchargingprofile"
-	dsn "github.com/aasanchez/ocpp16messages/diagnosticsstatusnotification"
-	fsn "github.com/aasanchez/ocpp16messages/firmwarestatusnotification"
-	gcs "github.com/aasanchez/ocpp16messages/getcompositeschedule"
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	"github.com/aasanchez/ocpp16messages/reservenow"
-	"github.com/aasanchez/ocpp16messages/sendlocallist"
-	"github.com/aasanchez/ocpp16messages/setchargingprofile"
-	"github.com/aasanchez/ocpp16messages/triggermessage"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/cancelreservation"
+	"github.com/evcorehq/ocpp16messages/clearchargingprofile"
+	dsn "github.com/evcorehq/ocpp16messages/diagnosticsstatusnotification"
+	fsn "github.com/evcorehq/ocpp16messages/firmwarestatusnotification"
+	gcs "github.com/evcorehq/ocpp16messages/getcompositeschedule"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
+	"github.com/evcorehq/ocpp16messages/reservenow"
+	"github.com/evcorehq/ocpp16messages/sendlocallist"
+	"github.com/evcorehq/ocpp16messages/setchargingprofile"
+	"github.com/evcorehq/ocpp16messages/triggermessage"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // The targets below fuzz the rules that the messages of the other profiles

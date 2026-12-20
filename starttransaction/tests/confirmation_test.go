@@ -3,9 +3,9 @@ package starttransaction_test
 import (
 	"testing"
 
-	"github.com/aasanchez/ocpp16messages/internal/testutil"
-	"github.com/aasanchez/ocpp16messages/starttransaction"
-	types "github.com/aasanchez/ocpp16types"
+	"github.com/evcorehq/ocpp16messages/internal/testutil"
+	"github.com/evcorehq/ocpp16messages/starttransaction"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // Errata v4.0, item 3.54: negative numbers and zero are possible

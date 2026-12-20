@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"testing"
 
-	stt "github.com/aasanchez/ocpp16messages/starttransaction"
-	types "github.com/aasanchez/ocpp16types"
+	stt "github.com/evcorehq/ocpp16messages/starttransaction"
+	types "github.com/evcorehq/ocpp16types"
 )
 
 // buildStartTransactionReq builds each field from raw input with the
