@@ -6,12 +6,12 @@ Describe the change and why it is needed.
 
 ## Checklist
 
-- [ ] Tests added or updated (public API tests in `tests/`), with an `Example` for new public API
+- [ ] Tests added or updated, with an `Example` for new public API
 - [ ] `make lint` passes
 - [ ] `make test` passes
 - [ ] godoc, `doc.go`, README and other docs updated (if public behavior changed)
 - [ ] A line under `Unreleased` in `CHANGELOG.md` (API or rule change)
-- [ ] Opt-in suites considered (fuzz, race, bench) for high-value changes
+- [ ] Tests owed by docs/testing.md section 3 added, at the right level
 
 ## OCPP compliance (if applicable)
 

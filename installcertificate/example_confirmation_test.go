@@ -1,3 +1,5 @@
+//go:build !functional && !integration
+
 package installcertificate_test
 
 import (

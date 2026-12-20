@@ -1,3 +1,5 @@
+//go:build !functional && !integration
+
 package reset_test
 
 import (
@@ -27,7 +29,7 @@ func ExampleNewReq() {
 // ResetType. Use [types.ParseResetType] to turn text into a ResetType.
 func ExampleNewReq_invalidType() {
 	_, err := reset.NewReq(reset.ReqFields{
-		Type: "Unknown",
+		Type: unknown,
 	})
 
 	for _, validationErr := range types.ValidationErrors(err) {

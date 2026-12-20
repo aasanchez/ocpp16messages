@@ -1,3 +1,5 @@
+//go:build !functional && !integration
+
 package clearcache_test
 
 import (

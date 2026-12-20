@@ -295,7 +295,6 @@ func runBenchmarkCommand(outputPath string) error {
 		ctx,
 		"go",
 		"test",
-		"-tags=bench",
 		"-run",
 		"^$",
 		"-bench",

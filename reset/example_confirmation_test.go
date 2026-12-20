@@ -1,3 +1,5 @@
+//go:build !functional && !integration
+
 package reset_test
 
 import (
@@ -28,7 +30,7 @@ func ExampleNewConf() {
 // ResetStatus.
 func ExampleNewConf_invalidStatus() {
 	_, err := reset.NewConf(reset.ConfFields{
-		Status: "Unknown",
+		Status: unknown,
 	})
 
 	for _, validationErr := range types.ValidationErrors(err) {

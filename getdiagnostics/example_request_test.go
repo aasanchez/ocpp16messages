@@ -1,3 +1,5 @@
+//go:build !functional && !integration
+
 package getdiagnostics_test
 
 import (
@@ -28,7 +30,7 @@ func ExampleNewReq() {
 	}
 
 	req := getdiagnostics.NewReq(getdiagnostics.ReqFields{
-		Location:      "ftp://example.com/diagnostics/",
+		Location:      testLocation,
 		Retries:       &retries,
 		RetryInterval: nil,
 		StartTime:     &startTime,

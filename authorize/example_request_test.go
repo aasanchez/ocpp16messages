@@ -1,3 +1,5 @@
+//go:build !functional && !integration
+
 package authorize_test
 
 import (

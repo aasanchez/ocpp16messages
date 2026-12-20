@@ -1,3 +1,5 @@
+//go:build !functional && !integration
+
 package changeavailability_test
 
 import (
@@ -52,7 +54,7 @@ func ExampleNewReq_errors() {
 
 	_, err = changeavailability.NewReq(changeavailability.ReqFields{
 		ConnectorId: connectorId,
-		Type:        "Unknown",
+		Type:        unknown,
 	})
 
 	for _, validationErr := range types.ValidationErrors(err) {

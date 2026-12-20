@@ -1,3 +1,5 @@
+//go:build !functional && !integration
+
 package datatransfer_test
 
 import (

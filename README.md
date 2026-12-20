@@ -334,40 +334,54 @@ The `Makefile` is the same in `ocpp16types` and `ocpp16messages`.
 [AGENTS.md](AGENTS.md) lists the tools that each target needs.
 
 ```bash
-make test           # Unit tests with coverage, in reports/coverage.out
-make test-coverage  # HTML coverage report, in reports/coverage.html
-make test-example   # Example tests (the godoc examples)
-make test-race      # All tests with the race detector
-make test-fuzz      # Each fuzzer in ./tests_fuzz for FUZZTIME (default 5s)
-make test-bench     # Benchmarks in ./tests_benchmark, in reports/bench.txt
-make test-all       # lint, test, test-example, test-fuzz, test-bench, test-race
-make lint           # golangci-lint and go vet, also with GOARCH=386
-make lint-md        # markdownlint on every Markdown file
-make format         # gci, gofumpt, golines and gofmt
-make api-diff       # Exported API changes compared with origin/main
-make release-check  # Exported API changes since the latest release
-make pkgsite        # Local documentation server on port 8080
+make test               # Coverage run of every level, then the fuzzers
+make check              # Lint, unit and functional tests, build: what CI checks
+make test-unit          # Unit tests only (*_test.go)
+make test-functional    # Functional tests only (*_functional_test.go)
+make test-race          # Every level with the race detector
+make test-coverage      # Every level under -race, each package held to its floor
+make test-coverage-html # HTML coverage report, in reports/coverage.html
+make test-example       # Example tests (the godoc examples)
+make test-fuzz          # Each fuzz target for FUZZ_TIME (default 5s)
+make test-bench         # Benchmarks, in reports/bench.txt
+make lint               # golangci-lint, go vet (also GOARCH=386), test levels
+make lint-md            # markdownlint on every Markdown file
+make format             # gci, gofumpt, golines and gofmt
+make api-diff           # Exported API changes compared with origin/main
+make release-check      # Exported API changes since the latest release
+make pkgsite            # Local documentation server on port 8080
 ```
 
-### Test suites
+### Tests
 
-`go test ./...` runs the unit tests and the example tests. The opt-in
-suites need a build tag, so a plain `go test ./...` leaves them out:
+[docs/testing.md](docs/testing.md) is the testing policy: the test levels,
+what a change owes, and how to run each level. The test level of a file
+comes from its name and its build constraint:
 
-- Fuzz tests: `./tests_fuzz`, build tag `fuzz` (`make test-fuzz`).
-- Benchmarks: `./tests_benchmark`, build tag `bench` (`make test-bench`).
-- Race tests: `./tests_race`, build tag `race`. `make test-race` runs them
-  and every other test with the race detector.
+- Unit tests: `*_test.go`, with `//go:build !functional && !integration`.
+  Runnable examples, fuzz targets and benchmarks are unit tests.
+- Functional tests: `*_functional_test.go`, with
+  `//go:build !unit && !integration`. This module has none: the messages
+  have no I/O.
 
-CI runs the race detector on every pull request and compiles the fuzz and
-benchmark suites. The Weekly workflow runs all of them.
+Fuzz targets and benchmarks sit beside the code they test. Plain
+`go test ./...` runs every level, and each fuzz target over its seeds and
+over the crashers saved in `testdata/fuzz/`. `make test-fuzz` fuzzes each
+target for `FUZZ_TIME`; `make test-bench` runs the benchmarks.
+
+CI runs every level once under the race detector, holds each package to
+90% statement coverage, and checks the level of each test file. The
+Weekly workflow fuzzes and benchmarks.
 
 ### Fuzz tests
 
-Fuzzers live in `./tests_fuzz` and are guarded by the `fuzz` build tag, so they
-do not run as part of `go test ./...`.
+Each fuzz target sits beside the constructor it tests, in the
+`fuzz_test.go` of that package, as a unit test. Plain `go test ./...` runs
+each target once over its seeds and over the crashers saved in
+`testdata/fuzz/`. Each target fuzzes one message: `Fuzz<Message>Req` or
+`Fuzz<Message>Conf`.
 
-Run fuzzers via the project helper:
+Fuzz every target for `FUZZ_TIME` with:
 
 ```sh
 make test-fuzz
@@ -375,13 +389,13 @@ make test-fuzz
 
 Tuning knobs:
 
-- `FUZZTIME` (default `5s`): per-fuzzer time budget.
+- `FUZZ_TIME` (default `5s`): time budget of each target.
 - `FUZZPROCS` (default `4`): caps fuzz worker parallelism via `GOMAXPROCS`.
 
 To run a single fuzzer directly:
 
 ```sh
-go test -tags=fuzz -run=^$ -fuzz=^FuzzAuthorizeReq$ -fuzztime=10s ./tests_fuzz
+go test -run='^$' -fuzz='^FuzzBootNotificationConf$' -fuzztime=10s ./bootnotification
 ```
 
 #### What is covered
@@ -428,8 +442,9 @@ that variable concurrently with reads of the returned message/type).
 
 #### Race tests (required for new high-value code)
 
-Race tests live in `./tests_race` behind the `race` build tag (`//go:build
-race`). They are not part of default `go test ./...`.
+Race tests sit beside the code, in the `race_test.go` of each package, as
+unit tests. CI runs every test under the race detector, so they run on
+every pull request.
 
 - Add/update race tests for:
   - Every new `NewReq` / `NewConf` constructor that copies a pointer or a
@@ -441,7 +456,7 @@ race`). They are not part of default `go test ./...`.
   - Include "immutability" tests that mutate a returned pointer/slice and
     assert the original value is unchanged.
   - Do not call `t.Fatal*` from goroutines. Use the shared concurrency helper
-    in `tests_race/helpers_test.go` (`runConcurrent`).
+    `testutil.RunConcurrent` (`internal/testutil/race.go`).
 
 Run locally via:
 
@@ -451,7 +466,8 @@ make test-race
 
 ### Benchmarks
 
-Benchmarks are opt-in and intended to catch regressions in high-value
+Benchmarks sit beside the code, in `bench_test.go`. They run only with
+`make test-bench`, and are intended to catch regressions in high-value
 constructors and worst-case payloads.
 
 Local workflow:
@@ -468,35 +484,32 @@ two runs locally with `benchstat`.
 ### CI
 
 GitHub Actions runs these workflows. They are the same in `ocpp16types` and
-`ocpp16messages`, except for the module name and the build tags of the
-opt-in suites.
+`ocpp16messages`, except for the module name.
 
 | Workflow | When it runs |
 |---|---|
 | CI | Every pull request to `main` and every push to `main` |
 | Dependency Review | Every pull request |
 | Weekly Security (`govulncheck`, `go mod verify`) | Every pull request, every push to `main`, Sundays 06:00 UTC |
-| Weekly (tests on Linux, macOS and Windows; race, fuzz and benchmarks) | Every push to `main`, Sundays 06:00 UTC, on demand |
+| Weekly (tests on Linux, macOS and Windows; fuzz and benchmarks) | Every push to `main`, Sundays 06:00 UTC, on demand |
 | Go Report Card | Every tag |
 | Release | Every pushed `v*` tag |
 
 The CI workflow has these jobs:
 
 1. Module hygiene: `go mod verify`, and `go mod tidy` must change nothing.
-2. Test, with two Go versions: `oldstable` (the `go.mod` minimum) and
-   `stable`. Unit and example tests with coverage; Codecov upload on
-   `stable`. Codecov requires 100% coverage of the project and of each
-   patch.
-3. Race detector (`make test-race`).
-4. `golangci-lint` v2.15.0 with the build tags of the opt-in suites. It runs
-   staticcheck.
-5. `go vet` with the build tags of the opt-in suites, then again with
-   `GOARCH=386`, so the code also compiles where `int` has 32 bits.
-6. Docs smoke: the example tests and markdownlint.
-7. API diff: compares the exported API with the base commit, using
-   `apidiff`. An incompatible change fails the job unless a commit declares
-   it breaking (`type!:` or a `BREAKING CHANGE:` footer).
-8. Required checks: passes only when every job above passes.
+2. Test, with two Go versions: `oldstable` (the `go.mod` minimum) and `stable`.
+   Every test level once under the race detector, each package held to its
+   coverage floor (`make test-coverage`); Codecov upload on `stable`. Codecov
+   requires 100% coverage of the project and of each patch.
+3. `golangci-lint` v2.15.0. It runs staticcheck.
+4. `go vet`, then again with `GOARCH=386`, so the code also compiles where `int`
+   has 32 bits. Then the test-levels check (`make lint-levels`).
+5. Docs smoke: the example tests and markdownlint.
+6. API diff: compares the exported API with the base commit, using `apidiff`. An
+   incompatible change fails the job unless a commit declares it breaking
+   (`type!:` or a `BREAKING CHANGE:` footer).
+7. Required checks: passes only when every job above passes.
 
 A new push to a pull request cancels the runs that are still in progress for
 the older commit. Runs on `main` are never cancelled. Every action is pinned
@@ -509,14 +522,12 @@ to a commit SHA, and golangci-lint and apidiff are pinned to fixed versions.
 ├── authorize/ … updatefirmware/   # One package per OCPP 1.6 operation
 │   ├── request.go                 # Req, ReqFields and NewReq for <Operation>.req
 │   ├── confirmation.go            # Conf, ConfFields and NewConf for <Operation>.conf
-│   ├── doc.go                     # Package documentation
-│   └── tests/                     # Public API tests (black-box)
+│   └── doc.go                     # Package documentation
 ├── internal/check/                # Error helpers for chapter 6 rules
 ├── internal/clone/                # Copies of pointers and slices
-├── internal/testutil/             # Test fixtures (not part of the API)
-├── tests_fuzz/                    # Fuzzers (build tag fuzz)
-├── tests_race/                    # Race tests (build tag race)
-└── tests_benchmark/               # Benchmarks (build tag bench)
+├── internal/testutil/             # Test fixtures and helpers (not part of the API)
+├── analysis_benchmark/            # Scaling benchmarks across packages
+└── docs/testing.md                # Testing policy
 ```
 
 The OCPP 1.6 types, such as `CiString20Type`, `DateTime`, `Integer`,
@@ -568,12 +579,6 @@ export GOPRIVATE=github.com/<your-org>/*
 export GONOSUMDB=$GOPRIVATE
 export GONOPROXY=$GOPRIVATE
 ```
-
-### Editor support (VS Code)
-
-For local development, `.vscode/settings.json` configures `gopls` to include
-`-tags=fuzz,race,bench` so the `./tests_fuzz`, `./tests_race`, and
-`./tests_benchmark` test packages are indexed in the editor.
 
 ## Documentation
 

@@ -1,3 +1,5 @@
+//go:build !functional && !integration
+
 package triggermessage_test
 
 import (
@@ -28,7 +30,7 @@ func ExampleNewConf() {
 // text into a TriggerMessageStatus.
 func ExampleNewConf_invalidStatus() {
 	_, err := triggermessage.NewConf(triggermessage.ConfFields{
-		Status: "Invalid",
+		Status: invalid,
 	})
 
 	for _, validationErr := range types.ValidationErrors(err) {

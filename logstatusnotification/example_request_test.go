@@ -1,3 +1,5 @@
+//go:build !functional && !integration
+
 package logstatusnotification_test
 
 import (
