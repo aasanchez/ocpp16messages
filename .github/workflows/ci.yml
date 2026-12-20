@@ -268,7 +268,6 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PUSH_BEFORE: ${{ github.event.before }}
-          MODULE: github.com/evcorehq/ocpp16messages
         run: |
           set -euo pipefail
 
@@ -307,12 +306,16 @@ jobs:
           git worktree add --detach "${worktree}" "${base}" >/dev/null
 
           # apidiff loads packages from the current module, so write the
-          # old API to an export file from inside the old worktree.
+          # old API to an export file from inside the old worktree. Each side
+          # reads its module path from its own go.mod, so a change of module
+          # path compares the packages, not the paths.
           (cd "${worktree}" && GOWORK=off go mod download \
-            && GOWORK=off apidiff -m -w "${RUNNER_TEMP}/old.exp" "${MODULE}")
+            && GOWORK=off apidiff -m -w "${RUNNER_TEMP}/old.exp" \
+              "$(GOWORK=off go list -m)")
           GOWORK=off go mod download
 
-          GOWORK=off apidiff -m -incompatible "${RUNNER_TEMP}/old.exp" "${MODULE}" \
+          GOWORK=off apidiff -m -incompatible "${RUNNER_TEMP}/old.exp" \
+            "$(GOWORK=off go list -m)" \
             > "${RUNNER_TEMP}/apidiff.raw"
           grep -v '^Ignoring internal package' "${RUNNER_TEMP}/apidiff.raw" \
             > reports/apidiff.txt || true
