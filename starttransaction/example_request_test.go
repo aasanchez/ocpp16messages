@@ -1,3 +1,5 @@
+//go:build !functional && !integration
+
 package starttransaction_test
 
 import (

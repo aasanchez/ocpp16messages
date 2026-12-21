@@ -1,3 +1,5 @@
+//go:build !functional && !integration
+
 package updatefirmware_test
 
 import (

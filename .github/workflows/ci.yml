@@ -71,13 +71,11 @@ jobs:
       - name: Create reports directory
         run: mkdir -p reports
 
-      - name: Run tests with coverage
-        run: |
-          set -o pipefail
-          go test -mod=readonly \
-              -coverpkg=$(go list ./... | grep -v -e /scripts -e /tests -e tests_ -e /internal/testutil | tr '\n' ',' | sed 's/,$//') \
-              -coverprofile=reports/coverage.out \
-              -v ./... | tee reports/unittest.txt
+      # Every level once, under -race, each package held to its coverage
+      # floor (docs/testing.md section 8). Integration tests need Docker,
+      # which the runner has.
+      - name: Run every test level with coverage
+        run: make test-coverage
 
       - name: Coverage summary
         run: go tool cover -func=reports/coverage.out
@@ -105,24 +103,6 @@ jobs:
           fail_ci_if_error: false
           token: ${{ env.CODECOV_TOKEN }}
 
-  race:
-    name: Race detector
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Set up Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: go.mod
-          cache: false
-
-      - name: Run race detector
-        run: make test-race
-
   golangci-lint:
     name: golangci-lint
     runs-on: ubuntu-latest
@@ -147,10 +127,10 @@ jobs:
           # Pinned, so a new release cannot break CI on a push that changed
           # nothing. Update it on purpose.
           version: v2.15.0
-          # Include the race, fuzz and bench build tags so the opt-in suites
-          # are linted too, as in the Makefile. golangci.yml enables
+          # A plain build holds the unit, functional and integration test
+          # files, so every test level is linted. golangci.yml enables
           # staticcheck, so it has no job of its own.
-          args: --config golangci.yml --build-tags=race,fuzz,bench --timeout=5m ./...
+          args: --config golangci.yml --timeout=5m ./...
 
       - name: Annotate lint findings
         if: always()
@@ -190,21 +170,22 @@ jobs:
       - name: Create reports directory
         run: mkdir -p reports
 
-      # The race, fuzz and bench build tags add the opt-in suites, such as
-      # ./tests_fuzz and ./tests_benchmark, so every push compiles them.
       - name: Run go vet
         run: |
           set -o pipefail
-          go vet -tags=race,fuzz,bench ./... 2>&1 | tee reports/vet.txt | bash scripts/annotate-go-diagnostics.sh error
+          go vet ./... 2>&1 | tee reports/vet.txt | bash scripts/annotate-go-diagnostics.sh error
 
       # int has 32 bits on 386, so this step catches code that does not
-      # compile there, such as an int constant above math.MaxInt32. The race
-      # tag is left out: it is also the tag of the race detector, which 386
-      # does not support.
+      # compile there, such as an int constant above math.MaxInt32.
       - name: Run go vet for 32-bit (GOARCH=386)
         run: |
           set -o pipefail
-          GOARCH=386 go vet -tags=fuzz,bench ./... 2>&1 | tee reports/vet-386.txt | bash scripts/annotate-go-diagnostics.sh error
+          GOARCH=386 go vet ./... 2>&1 | tee reports/vet-386.txt | bash scripts/annotate-go-diagnostics.sh error
+
+      # Each test file belongs to one test level (docs/testing.md
+      # section 4).
+      - name: Check test levels
+        run: make lint-levels
 
       - name: Upload vet artifacts
         if: always()
@@ -317,7 +298,25 @@ jobs:
           GOWORK=off apidiff -m -incompatible "${RUNNER_TEMP}/old.exp" \
             "$(GOWORK=off go list -m)" \
             > "${RUNNER_TEMP}/apidiff.raw"
-          grep -v '^Ignoring internal package' "${RUNNER_TEMP}/apidiff.raw" \
+          # A removed package that exported nothing, such as an old folder
+          # of test suites, is not an API change: in the base worktree go doc
+          # prints nothing for it, or finds no Go source to build.
+          module="$(GOWORK=off go list -m)"
+          no_source='no (source-code|buildable Go source)'
+          # The loop writes to the report; its notices go to the log on fd 3.
+          exec 3>&1
+          while IFS= read -r line; do
+            if [[ "${line}" =~ ^-\ package\ ([^:]+):\ removed$ ]]; then
+              package="${BASH_REMATCH[1]}"
+              dir=".${package#"${module}"}"
+              if exported="$(cd "${worktree}" && GOWORK=off go doc -short "${dir}" 2>&1)" \
+                && [[ -z "${exported}" ]] || [[ "${exported}" =~ ${no_source} ]]; then
+                echo "::notice::${package} exported nothing; its removal is not an API change." >&3
+                continue
+              fi
+            fi
+            printf '%s\n' "${line}"
+          done < <(grep -v '^Ignoring internal package' "${RUNNER_TEMP}/apidiff.raw") \
             > reports/apidiff.txt || true
           cat reports/apidiff.txt
 
@@ -372,7 +371,6 @@ jobs:
     needs:
       - module
       - test
-      - race
       - golangci-lint
       - vet
       - docs

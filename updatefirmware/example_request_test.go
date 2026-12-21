@@ -1,3 +1,5 @@
+//go:build !functional && !integration
+
 package updatefirmware_test
 
 import (
@@ -19,7 +21,7 @@ func ExampleNewReq() {
 	}
 
 	req := updatefirmware.NewReq(updatefirmware.ReqFields{
-		Location:      "https://example.com/firmware.bin",
+		Location:      testLocation,
 		Retries:       nil,
 		RetrieveDate:  retrieveDate,
 		RetryInterval: nil,

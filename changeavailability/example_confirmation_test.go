@@ -1,3 +1,5 @@
+//go:build !functional && !integration
+
 package changeavailability_test
 
 import (
@@ -29,7 +31,7 @@ func ExampleNewConf() {
 // text into an AvailabilityStatus.
 func ExampleNewConf_invalidStatus() {
 	_, err := changeavailability.NewConf(changeavailability.ConfFields{
-		Status: "Unknown",
+		Status: unknown,
 	})
 
 	for _, validationErr := range types.ValidationErrors(err) {

@@ -56,7 +56,6 @@ jobs:
         run: |
           set -o pipefail
           go test -mod=readonly \
-              -coverpkg=$(go list ./... | grep -v -e /scripts -e /tests -e tests_ -e /internal/testutil | tr '\n' ',' | sed 's/,$//') \
               -coverprofile=reports/coverage.out \
               -v ./... | tee reports/unittest.txt
 
@@ -95,10 +94,11 @@ jobs:
       - name: Run example tests
         run: go test -mod=readonly -run '^Example' -v ./...
 
-  # The race, fuzz and bench suites are too slow for every pull request.
-  # They run here, as in the other OCPP libraries.
+  # Fuzzing for FUZZ_TIME per target and the benchmarks are too slow for
+  # every pull request. They run here. The race detector runs on every
+  # pull request, in the coverage run.
   suites:
-    name: Race + Fuzz + Bench
+    name: Fuzz + Bench
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
@@ -112,9 +112,6 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-
-      - name: Run race detector
-        run: make test-race
 
       - name: Run fuzzers (short)
         run: FUZZPROCS=4 make test-fuzz
