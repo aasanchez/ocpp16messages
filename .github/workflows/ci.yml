@@ -298,7 +298,25 @@ jobs:
           GOWORK=off apidiff -m -incompatible "${RUNNER_TEMP}/old.exp" \
             "$(GOWORK=off go list -m)" \
             > "${RUNNER_TEMP}/apidiff.raw"
-          grep -v '^Ignoring internal package' "${RUNNER_TEMP}/apidiff.raw" \
+          # A removed package that exported nothing, such as an old folder
+          # of test suites, is not an API change: in the base worktree go doc
+          # prints nothing for it, or finds no Go source to build.
+          module="$(GOWORK=off go list -m)"
+          no_source='no (source-code|buildable Go source)'
+          # The loop writes to the report; its notices go to the log on fd 3.
+          exec 3>&1
+          while IFS= read -r line; do
+            if [[ "${line}" =~ ^-\ package\ ([^:]+):\ removed$ ]]; then
+              package="${BASH_REMATCH[1]}"
+              dir=".${package#"${module}"}"
+              if exported="$(cd "${worktree}" && GOWORK=off go doc -short "${dir}" 2>&1)" \
+                && [[ -z "${exported}" ]] || [[ "${exported}" =~ ${no_source} ]]; then
+                echo "::notice::${package} exported nothing; its removal is not an API change." >&3
+                continue
+              fi
+            fi
+            printf '%s\n' "${line}"
+          done < <(grep -v '^Ignoring internal package' "${RUNNER_TEMP}/apidiff.raw") \
             > reports/apidiff.txt || true
           cat reports/apidiff.txt
 
