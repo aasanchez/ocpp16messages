@@ -78,6 +78,10 @@ test-bench: ## Run the benchmarks for BENCH_TIME (default 1s) into reports/bench
 	@mkdir -p reports
 	@go test -mod=readonly -run '^$$' -bench=. -benchtime=$(BENCH_TIME) -benchmem ./... | tee reports/bench.txt
 
+test-scripts: ## Run the bats tests of the shell scripts (scripts/*.bats). Needs bats.
+	@echo -e "\n--- \033[1;32mScript tests\033[0m ---"
+	@bats scripts
+
 ##@ API changes
 API_BASE ?= origin/main
 APIDIFF ?= go run golang.org/x/exp/cmd/apidiff@latest
@@ -125,4 +129,4 @@ pkgsite: ## Start a local pkgsite server to browse Go documentation interactivel
 	@nohup pkgsite -http=:8080 . > /dev/null 2>&1 &
 	@echo "pkgsite server started. Open http://localhost:8080/$(MODULE)"
 
-.PHONY: help test check test-unit test-functional test-integration test-race test-coverage test-coverage-html test-example test-fuzz test-bench api-diff release-check lint lint-levels lint-md format pkgsite
+.PHONY: help test check test-unit test-functional test-integration test-race test-coverage test-coverage-html test-example test-fuzz test-bench test-scripts api-diff release-check lint lint-levels lint-md format pkgsite

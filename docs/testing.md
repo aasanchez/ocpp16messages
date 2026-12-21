@@ -208,6 +208,7 @@ query-count test. It starts with the first such invariant or listing.
 | `make test-coverage` | Every level once under `-race`, held to section 8 | Required |
 | `FUZZ_TIME=10s make test-fuzz` | Each fuzz target for `FUZZ_TIME` (default 5s) | No |
 | `make test-bench` | Benchmarks for `BENCH_TIME` (default 1s) | No |
+| `make test-scripts` | The bats tests of `scripts/*.bats` | No |
 | `make test-e2e` | Octane stories (Octane and ocpp-conformance only) | Required |
 
 CI runs the same commands. Run `make check` before pushing.
