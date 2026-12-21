@@ -15,7 +15,7 @@ SHELL := /bin/bash
 COVER_FLOOR ?= 90
 COVER_FLOOR_CMD ?= 50
 # Packages held to no floor: test helpers, scripts and generated code.
-COVER_SKIP ?= /internal/testutil$$|/scripts(/|$$)|/gen(/|$$)
+COVER_SKIP ?= /internal/testutil(/|$$)|/scripts(/|$$)|/gen(/|$$)
 # Test tooling from github.com/evcorehq/testkit, at one version.
 TESTKIT_VERSION ?= latest
 COVERFLOOR ?= go run github.com/evcorehq/testkit/cmd/coverfloor@$(TESTKIT_VERSION)

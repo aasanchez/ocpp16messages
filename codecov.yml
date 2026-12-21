@@ -8,3 +8,10 @@ coverage:
       default:
         target: 100%
         threshold: 1%
+
+# The same paths as COVER_SKIP in the Makefile: test helpers, scripts and
+# generated code are held to no coverage target (docs/testing.md section 8).
+ignore:
+  - "internal/testutil"
+  - "scripts"
+  - "**/gen"
