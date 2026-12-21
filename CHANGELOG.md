@@ -10,6 +10,9 @@ with the section names of Conventional Changelog. The project follows
 
 ### Build System
 
+- Add bats tests of the release scripts (`scripts/*.bats`, from the shared
+  template), the `make test-scripts` target and the CI job "Script tests",
+  which the required checks now include.
 - Adopt the testing policy in [docs/testing.md](docs/testing.md). The tests
   of each message package move from `<pkg>/tests/` to beside the code, and
   the fuzz, race and benchmark suites move from `tests_fuzz/`,

@@ -195,6 +195,23 @@ jobs:
           include-hidden-files: true
           path: reports/
 
+  scripts:
+    name: Script tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # bats runs the tests beside the shell scripts (scripts/*.bats). The
+      # version is pinned, so a new release cannot break CI.
+      - name: Install bats
+        run: sudo npm install --global bats@1.13.0
+
+      - name: Run the script tests
+        run: make test-scripts
+
   docs:
     name: Docs smoke
     runs-on: ubuntu-latest
@@ -373,6 +390,7 @@ jobs:
       - test
       - golangci-lint
       - vet
+      - scripts
       - docs
       - apidiff
     steps:

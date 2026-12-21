@@ -50,6 +50,7 @@ The `Makefile` is the same in `ocpp16types` and `ocpp16messages`.
 | `make test-example` | The `Example` functions |
 | `make test-fuzz` | Each fuzz target for `FUZZ_TIME` (default 5s) |
 | `make test-bench` | Benchmarks, saved to `reports/bench.txt` |
+| `make test-scripts` | The bats tests of the shell scripts (`scripts/*.bats`). Needs bats 1.13.0 |
 | `make lint` | golangci-lint, go vet (also with `GOARCH=386`) and the test-levels check. It fails on any finding |
 | `make lint-levels` | The test-levels check alone (docs/testing.md section 4) |
 | `make lint-md` | markdownlint on every Markdown file, with `.markdownlint.json`. It fails on any finding |
