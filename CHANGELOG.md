@@ -25,6 +25,8 @@ with the section names of Conventional Changelog. The project follows
   `test-unit`, `test-functional`, `test-integration`,
   `test-coverage-html`, `lint-levels`. `make test-all` is gone; `make
   check test` replaces it. No API change. ([#76])
+- `scripts/annotate-go-diagnostics.sh` also works with bash 3.2, the version of
+  macOS. Its tests failed there, so `scripts/release.sh` stopped before the tag.
 
 ## [1.3.0] - 2026-12-20
 
