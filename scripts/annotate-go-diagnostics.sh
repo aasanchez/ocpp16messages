@@ -3,11 +3,12 @@ set -euo pipefail
 
 level="${1:-error}"
 
+# The replacements have no quotes: bash 3.2 of macOS would keep them.
 encode() {
   local value="$1"
-  value="${value//'%'/'%25'}"
-  value="${value//$'\n'/'%0A'}"
-  value="${value//$'\r'/'%0D'}"
+  value="${value//'%'/%25}"
+  value="${value//$'\n'/%0A}"
+  value="${value//$'\r'/%0D}"
   printf '%s' "${value}"
 }
 
